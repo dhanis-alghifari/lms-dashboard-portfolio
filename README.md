@@ -4,13 +4,13 @@ A React and TypeScript dashboard for teams running cohort-based courses. Adminis
 
 ## Run the demo
 
-Use Node.js 24 and npm. The project includes its lockfile and sample data.
+Use Node.js 24 and [pnpm](https://pnpm.io/installation). The project includes its lockfile and sample data.
 
 ```sh
 git clone https://github.com/dhanis-alghifari/lms-dashboard-portfolio.git
 cd lms-dashboard-portfolio
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
 Open the local URL printed by Vite and select **Open demo** with the prefilled sample credentials. No account, environment file or API keys are required.
@@ -49,4 +49,4 @@ The walkthrough uses original Figma screens with simulated clicks and form entri
 | Local data and invitations | [In-memory service](src/services/api.ts) |
 | Shared UI | [Table](src/components/Table.tsx), [Dialog](src/components/Dialog.tsx) and [pagination](src/components/pagination) |
 
-Run `npm run lint` and `npm run build` to check the source. Use `npm run preview` to inspect the production build locally.
+Run `pnpm lint` and `pnpm build` to check the source. Use `pnpm preview` to inspect the production build locally.
