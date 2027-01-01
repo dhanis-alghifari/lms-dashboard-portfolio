@@ -1,5 +1,6 @@
 import type { ApiClient } from '../api';
 import { ApiError } from '../apiError';
+import { assignmentRoutes } from './assignments.demo';
 import { courseContentRoutes } from './courseContent.demo';
 import { courseRoutes } from './courses.demo';
 import type { DemoMethod } from './demoRouter';
@@ -7,7 +8,13 @@ import { liveSessionRoutes } from './liveSessions.demo';
 import { studentRoutes } from './students.demo';
 
 const RESPONSE_DELAY_MS = 150;
-const routes = [...studentRoutes, ...courseRoutes, ...courseContentRoutes, ...liveSessionRoutes];
+const routes = [
+  ...studentRoutes,
+  ...courseRoutes,
+  ...courseContentRoutes,
+  ...liveSessionRoutes,
+  ...assignmentRoutes,
+];
 
 async function send(method: DemoMethod, path: string, body?: string): Promise<unknown> {
   await new Promise((resolve) => setTimeout(resolve, RESPONSE_DELAY_MS));

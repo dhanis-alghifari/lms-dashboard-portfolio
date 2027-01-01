@@ -1,38 +1,39 @@
 import { formatDateKey } from '@/components/calendar/calendar.utils';
-import type { LiveSession } from '@/types/liveSession.types';
+import { cn } from '@/utils/cn';
+import { ACTIVITY_KINDS } from '../constants/activity.constants';
+import type { Activity } from '../types/activity.types';
 
 interface ScheduleDayContentProps {
   dateKey: string;
-  sessions: LiveSession[];
+  activities: Activity[];
   onOpen: () => void;
 }
 
-const MAX_VISIBLE_ROWS = 2;
+// Four markers fit the narrowest cell. Beyond that, the last one turns into a counter.
+const MAX_MARKERS = 4;
 
-export function ScheduleDayContent({ dateKey, sessions, onOpen }: ScheduleDayContentProps) {
-  // A third session would not fit, so the last row turns into a counter.
-  const isOverflowing = sessions.length > MAX_VISIBLE_ROWS;
-  const visible = isOverflowing ? sessions.slice(0, MAX_VISIBLE_ROWS - 1) : sessions;
-  const activityLabel = sessions.length === 1 ? '1 activity' : `${sessions.length} activities`;
+export function ScheduleDayContent({ dateKey, activities, onOpen }: ScheduleDayContentProps) {
+  const isOverflowing = activities.length > MAX_MARKERS;
+  const visible = isOverflowing ? activities.slice(0, MAX_MARKERS - 1) : activities;
+  const titles = activities.map(({ kind, title }) => `${ACTIVITY_KINDS[kind].label}: ${title}`);
 
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${formatDateKey(dateKey)}, ${activityLabel}`}
+      title={titles.join('\n')}
+      aria-label={`${formatDateKey(dateKey)}. ${titles.join(', ')}`}
       // The invisible layer makes the whole cell clickable, including the date.
-      className="group flex min-w-0 cursor-pointer flex-col gap-1 text-left text-xs outline-none after:absolute after:inset-0 hover:after:bg-white/3 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-white"
+      className="mt-auto flex h-4 cursor-pointer items-center gap-1.5 text-xs outline-none after:absolute after:inset-0 hover:after:bg-white/3 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-white"
     >
-      {visible.map((session) => (
-        <span key={session.id} className="flex w-full items-center gap-1.5">
-          <span className="bg-live-session size-2 shrink-0 rounded-full" />
-          <span className="truncate">{session.title}</span>
-        </span>
+      {visible.map(({ id, kind }) => (
+        <span
+          key={`${kind}-${id}`}
+          className={cn('size-4 shrink-0 rounded-full', ACTIVITY_KINDS[kind].dot)}
+        />
       ))}
       {isOverflowing && (
-        <span className="text-muted-foreground pl-3.5">
-          +{sessions.length - visible.length} more
-        </span>
+        <span className="text-muted-foreground">+{activities.length - visible.length}</span>
       )}
     </button>
   );

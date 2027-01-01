@@ -5,4 +5,5 @@ export const API_ENDPOINTS = {
   COURSES: '/v1/courses',
   MENTORS: '/v1/mentors',
   LIVE_SESSIONS: '/v1/live-sessions',
+  ASSIGNMENTS: '/v1/assignments',
 } as const;
