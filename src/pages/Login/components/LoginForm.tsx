@@ -1,5 +1,4 @@
-import { verifySession } from '@/services/session';
-import { clearUserSession } from '@/services/api';
+import { clearUserSession, verifySession } from '@/services/session';
 import { Form } from 'radix-ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

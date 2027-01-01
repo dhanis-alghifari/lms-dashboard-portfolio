@@ -1,46 +1,37 @@
-import { onAuthStateChanged } from 'firebase/auth';
-import { z } from 'zod';
-import { useLoginStore } from '@/store/useLoginStore';
-import { ApiError, fetchCurrentAdmin, queryClient } from './api';
-import { auth } from './firebase';
+import { isApiMode } from './dataSource';
+import { clearDemoSession, restoreDemoSession } from './demo/demoSession';
 
-const profile = z.object({ data: z.object({ id: z.string().min(1), email: z.email() }) });
-let revision = 0;
-export async function verifySession() {
-  const attempt = ++revision;
-  const user = auth?.currentUser;
-  queryClient.clear();
-  if (!user) {
-    useLoginStore.setState({ status: 'guest', user: null });
-    return;
-  }
-  useLoginStore.setState({ status: 'checking', user: null, message: '' });
-  try {
-    const { data } = profile.parse(await fetchCurrentAdmin(user));
-    if (attempt === revision && auth?.currentUser === user)
-      useLoginStore.setState({ status: 'authenticated', user: data });
-  } catch (error) {
-    if (attempt !== revision || auth?.currentUser !== user) return;
-    const denied = error instanceof ApiError && error.statusCode === 403;
-    useLoginStore.setState({
-      status: denied ? 'denied' : 'failed',
-      message: denied
-        ? 'Admin access is required.'
-        : 'Could not verify admin access. Check your connection and try again.',
-    });
-  }
-}
+// Firebase is loaded on demand so the demo never downloads or contacts it.
+const loadFirebaseSession = () => import('./http/firebaseSession');
 
 export function watchSession() {
-  if (!auth) {
-    void verifySession();
+  if (!isApiMode) {
+    restoreDemoSession();
     return;
   }
-  const unsubscribe = onAuthStateChanged(auth, () => {
-    void verifySession();
+  let isActive = true;
+  let stopWatching = () => {};
+  void loadFirebaseSession().then(({ watchFirebaseSession }) => {
+    if (isActive) stopWatching = watchFirebaseSession();
   });
   return () => {
-    revision++;
-    unsubscribe();
+    isActive = false;
+    stopWatching();
   };
+}
+
+export async function verifySession() {
+  await (await loadFirebaseSession()).verifyFirebaseSession();
+}
+
+export async function signIn(email: string, password: string) {
+  await (await loadFirebaseSession()).signInWithFirebase(email, password);
+}
+
+export async function clearUserSession() {
+  if (!isApiMode) {
+    clearDemoSession();
+    return;
+  }
+  await (await import('./http/httpClient')).clearFirebaseSession();
 }

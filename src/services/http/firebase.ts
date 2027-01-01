@@ -1,6 +1,6 @@
-import { parseApiOrigin } from '@/utils/apiOrigin';
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, browserSessionPersistence } from 'firebase/auth';
+import { isApiConfigured } from './apiConfig';
 
 const options = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -12,12 +12,6 @@ const options = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-export const apiOrigin = parseApiOrigin(import.meta.env.VITE_API_BASE_URL);
-const configured =
-  apiOrigin &&
-  [options.apiKey, options.authDomain, options.projectId, options.appId].every((value) =>
-    value?.trim()
-  );
-export const auth = configured
+export const auth = isApiConfigured
   ? initializeAuth(initializeApp(options), { persistence: browserSessionPersistence })
   : null;

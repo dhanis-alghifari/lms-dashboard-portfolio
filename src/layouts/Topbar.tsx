@@ -1,5 +1,6 @@
 import { useLoginStore } from '@/store/useLoginStore';
 import { useLogout } from '@/hooks/useLogout';
+import { isApiMode } from '@/services/dataSource';
 import logoTopBar from '@/assets/logo-topbar-kodingup.svg';
 import { DashboardBreadcrumbs } from './DashboardBreadcrumbs';
 
@@ -11,6 +12,11 @@ export function Topbar() {
       <DashboardBreadcrumbs />
 
       <div className="flex items-center gap-4 text-sm">
+        {!isApiMode && (
+          <span className="border-line text-muted-foreground rounded-full border px-2.5 py-0.5 text-xs">
+            Demo data
+          </span>
+        )}
         <span className="text-muted-foreground">{user?.email}</span>
         <button
           disabled={logout.isPending}

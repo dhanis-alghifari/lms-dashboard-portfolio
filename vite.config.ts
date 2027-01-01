@@ -4,10 +4,16 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 
+const FIREBASE_ORIGINS = [
+  'https://identitytoolkit.googleapis.com',
+  'https://securetoken.googleapis.com',
+];
+
 export default defineConfig(({ mode, command }) => {
-  const target = parseApiOrigin(
-    loadEnv(mode, process.cwd(), 'VITE_API_BASE_URL').VITE_API_BASE_URL
-  );
+  const env = loadEnv(mode, process.cwd(), ['VITE_API_BASE_URL', 'VITE_DATA_SOURCE']);
+  const isApiMode = env.VITE_DATA_SOURCE === 'api';
+  const target = isApiMode ? parseApiOrigin(env.VITE_API_BASE_URL) : null;
+  const apiOrigins = isApiMode ? [...FIREBASE_ORIGINS, command === 'build' ? target : null] : [];
   const proxy =
     command === 'serve' && target ? { '^/v1/': { target, changeOrigin: true } } : undefined;
   return {
@@ -17,7 +23,10 @@ export default defineConfig(({ mode, command }) => {
       {
         name: 'api-connect-policy',
         transformIndexHtml(html) {
-          return html.replace('__API_ORIGIN__', command === 'build' && target ? target : '');
+          return html.replace(
+            ' __API_ORIGINS__',
+            apiOrigins.map((o) => (o ? ` ${o}` : '')).join('')
+          );
         },
       },
     ],
