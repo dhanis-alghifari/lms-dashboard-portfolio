@@ -17,11 +17,11 @@ pnpm dev
 
 Open the address shown in the terminal and choose **Open demo**. Everything you create stays in your browser tab and resets when you refresh. The demo sends no requests to the real API and no emails.
 
-1. **Create a course.** Open Courses, choose Create Course and fill in the form. The new course appears at the top as Unpublished.
+1. **Create a course.** Open Courses, choose Create Course and fill in the form. The new course appears at the top as Unpublished. Use its row menu to view, edit or remove it.
 2. **Add lessons.** Open the course, create a section, then open it and add a module with a YouTube link. Use the row menu to edit, move or delete it.
 3. **Publish it.** Go back to the course and choose Publish.
-4. **Schedule a class.** Open Live Sessions, choose Create Live Session and pick Cohort 2.
-5. **Find it in the calendar.** Choose View in Schedule in the confirmation, then select the date to read the details.
+4. **Schedule a class.** Open Live Sessions, choose Create Live Session and pick Cohort 2. The row menu edits or deletes a class.
+5. **Find it in the calendar.** Choose View in Schedule in the confirmation, then select the date to read the details. Orange marks show when an assignment is due.
 6. **Check attendance.** Open Students, then View Profile in a row menu. Go back a month to see attended and missed sessions.
 
 ## Design reference
@@ -40,13 +40,13 @@ This 33-second Figma walkthrough is the design the app follows. It is a prototyp
 | Live sessions and monthly schedule | Yes | Read only, being verified |
 | Assignments, Mentors, Organizations, Settings | Coming soon | Coming soon |
 
-Editing or deleting a course, and editing or deleting a live session, are not built yet. Demo sessions have no meeting link, so **Join Meeting** is disabled.
+Demo sessions have no meeting link, so **Join Meeting** is disabled. Column headers sort the rows on the open page, because the API has no sorting for these lists.
 
 ## How it is built
 
 - **One set of screens, two data sources.** Screens call TanStack Query hooks, and each response passes a Zod schema. Sample data returns the same shapes as the API, so the demo runs the same code. See [api.ts](src/services/api.ts).
 - **Jakarta time everywhere.** Class times are entered, stored and shown in WIB, whatever timezone the computer uses. See [wibDate.ts](src/utils/wibDate.ts).
-- **One calendar for two screens.** The [Calendar](src/components/calendar/Calendar.tsx) draws the month. Schedule adds sessions and the student profile adds attendance marks.
+- **One calendar for two screens.** The [Calendar](src/components/calendar/Calendar.tsx) draws the month. Schedule adds sessions and assignment due dates, the student profile adds attendance marks, and the date fields use it as a picker.
 - **Lists you can share.** Search, cohort, page and month live in the URL.
 - **Accessible forms and dialogs.** Errors appear next to their field, dialogs close with Escape, and focus returns to the button that opened them.
 
