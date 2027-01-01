@@ -43,6 +43,12 @@ const liveSessionsPage = async () => {
   return { Component: LiveSessionsPage };
 };
 
+const schedulePage = async () => {
+  const { SchedulePage } = await import('@/pages/Schedule');
+
+  return { Component: SchedulePage };
+};
+
 // These screens have only been checked against sample data, so API mode keeps the placeholder.
 function sampleDataRoute(title: string, lazy: () => Promise<{ Component: React.ComponentType }>) {
   return isApiMode ? { element: <DashboardPlaceholder title={title} /> } : { lazy };
@@ -94,7 +100,7 @@ const router = createBrowserRouter([
       },
       {
         path: 'schedule',
-        element: <DashboardPlaceholder title="Schedule" />,
+        ...sampleDataRoute('Schedule', schedulePage),
       },
       {
         path: 'live-sessions',

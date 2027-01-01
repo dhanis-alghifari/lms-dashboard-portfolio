@@ -41,3 +41,15 @@ export function formatWibLongDate(iso: string): string {
 export function wibInputToIso(value: string): string {
   return new Date(`${value}:00+07:00`).toISOString();
 }
+
+/** The first and last instant of a range of Jakarta dates, both given as YYYY-MM-DD. */
+export function getWibRange(firstDateKey: string, lastDateKey: string) {
+  return {
+    from: new Date(`${firstDateKey}T00:00:00.000+07:00`).toISOString(),
+    to: new Date(`${lastDateKey}T23:59:59.999+07:00`).toISOString(),
+  };
+}
+
+export function getWibToday(): string {
+  return toWibDateKey(new Date().toISOString());
+}
