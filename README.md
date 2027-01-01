@@ -1,8 +1,24 @@
 # LMS Admin Dashboard
 
-A React and TypeScript dashboard for teams running cohort-based courses. Administrators can invite students, follow up on pending invitations and find enrolled learners by name or cohort.
+Education teams running several cohorts need to know who has enrolled and who still needs a follow-up. This React and TypeScript dashboard lets admins find students by cohort, update their status and track outstanding invitations.
+
+**In development** · [Try the student management demo](#run-the-demo) · [Explore the code](#explore-the-code)
+
+## Design preview · Attendance, course content and live classes
+
+This 33-second Figma walkthrough shows three **planned workflows** with simulated interactions. The current React demo covers student management.
+
+![An admin spots missed sessions, reviews five video lessons and checks a scheduled class in the cohort calendar.](media/learning-flow.gif)
+
+| Time | What does the admin need to know? | What the design shows |
+| --- | --- | --- |
+| 0:00 | Who might need a follow-up? | Check a student's monthly attendance calendar for missed sessions. |
+| 0:04 | What will Cohort 1 study? | Create *English Learning Videos*, open *Clear Pronunciation* and review the order and duration of five lessons. |
+| 0:18 | When and where does Cohort 2 meet? | Schedule *CSS Demo #4*, then open August 3 on the calendar to confirm the 7–9 PM slot and find **Join Meeting**. |
 
 ## Run the demo
+
+Try the enrollment workflow with 64 fictional students and 12 pending invitations. No account, environment file or API keys are required. Changes stay in memory and no emails are sent.
 
 Use Node.js 24 and [pnpm](https://pnpm.io/installation). The project includes its lockfile and sample data.
 
@@ -13,30 +29,19 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the local URL printed by Vite and select **Open demo** with the prefilled sample credentials. No account, environment file or API keys are required.
+Open the local URL printed by Vite and select **Open demo** with the prefilled sample credentials.
 
 1. Search for **Ari Lee**, then clear the search and filter by **Cohort 1**.
-2. Choose **Invite Student**, enter `new@example.com`, select Cohort 1 and write a message.
-3. Check the new row under **Pending**, then open its row menu and choose **Delete Invitation**.
+2. Choose **Invite Student**, enter `maya@example.com`, select Cohort 1 and write a message.
+3. Find `maya@example.com` under **Pending**, then open its row menu and choose **Delete Invitation**.
 4. Under **Enrolled**, open a row menu, choose **Update Status** and save. Reopen the dialog to see the saved status.
 5. Refresh the page to reset the sample data.
 
-The demo runs in the browser with 64 fictional students and 12 pending invitations. Changes stay in memory, never reach a server and never send email. The sign-in screen simulates a session for UI review. The profile action is unfinished, and other dashboard routes are placeholders.
+The sign-in screen simulates a session. Student profiles and other dashboard routes are still under development.
 
-## Product preview · Figma
+## Frontend decisions
 
-![Student attendance calendar, course sections and video lessons, then a live session appearing in the cohort schedule](media/learning-flow.gif)
-
-The walkthrough uses original Figma screens with simulated clicks and form entries. These three workflows are planned for the dashboard.
-
-| Admin task | What to look for |
-| --- | --- |
-| Spot missed sessions | The student calendar distinguishes attended and missed dates across a month. |
-| Review course content | Open *English Learning Videos* → *Clear Pronunciation* to check five video lessons, their order and duration. |
-| Confirm a live class | Schedule *CSS Demo #4* for Cohort 2, then open August 3 in the calendar to check the 7–9 PM time slot and meeting link. |
-
-## Implemented in the React app
-
+- **Reusable tables.** Enrolled students and pending invitations have different columns. A shared [Table](src/components/Table.tsx) uses typed column definitions for headers and loading placeholders while each view renders its own rows.
 - **Student search and filtering.** The URL stores the active tab, search, cohort, page and page size. A 400 ms debounce delays requests while the admin types. If a filtered result has fewer pages, the table returns to the last valid page.
 - **Invitations.** React Hook Form and Zod validate the form. After a successful invitation, TanStack Query invalidates the pending list and the dashboard switches to Pending with a confirmation.
 - **Local session.** A tab-scoped flag keeps the demo open across reloads. Signing out clears the query cache and returns to the login page.
