@@ -6,6 +6,7 @@ import type {
   StudentListItem,
   StudentStatus,
 } from '../types/students.types';
+import { InvitationRowActions } from './InvitationRowActions';
 import { StudentRowActions } from './StudentRowActions';
 
 interface StudentsTableProps {
@@ -14,6 +15,8 @@ interface StudentsTableProps {
   columns: TableColumn[];
   students: StudentListItem[];
   invitations: StudentInvitationItem[];
+  onStatusUpdated: (student: StudentListItem) => void;
+  onDeleteInvitation: (invitation: StudentInvitationItem) => void;
 }
 
 export function StudentsTable({
@@ -22,6 +25,8 @@ export function StudentsTable({
   columns,
   students,
   invitations,
+  onStatusUpdated,
+  onDeleteInvitation,
 }: StudentsTableProps) {
   const isEnrolled = status === 'enrolled';
   const isEmpty = isEnrolled ? students.length === 0 : invitations.length === 0;
@@ -51,7 +56,7 @@ export function StudentsTable({
           <Table.Cell>{student.organizationName}</Table.Cell>
           <Table.Cell className="text-right">
             <div className="flex justify-end">
-              <StudentRowActions studentId={student.id} />
+              <StudentRowActions student={student} onStatusUpdated={onStatusUpdated} />
             </div>
           </Table.Cell>
         </Table.Row>
@@ -69,7 +74,7 @@ export function StudentsTable({
         </Table.Cell>
         <Table.Cell className="text-right">
           <div className="flex justify-end">
-            <StudentRowActions studentId={invitation.id} />
+            <InvitationRowActions invitation={invitation} onDelete={onDeleteInvitation} />
           </div>
         </Table.Cell>
       </Table.Row>

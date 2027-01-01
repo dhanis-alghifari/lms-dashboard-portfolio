@@ -2,16 +2,16 @@ import { DropdownMenu } from 'radix-ui';
 import { cn } from '@/utils/cn';
 import { Icon } from '@/components/icons';
 import { UpdateStatusDialog } from './UpdateStatusDialog';
-import type { StatusPillVariantType } from '@/pages/Students/constants/students.constants';
+import type { StudentListItem } from '../types/students.types';
 import { useState } from 'react';
 
 interface StudentRowActionsProps {
-  studentId: string;
-  onUpdateStatus?: (newStatus: StatusPillVariantType) => void;
+  student: StudentListItem;
+  onStatusUpdated?: (student: StudentListItem) => void;
 }
 export function StudentRowActions({
-  studentId,
-  onUpdateStatus,
+  student,
+  onStatusUpdated,
 }: StudentRowActionsProps) {
   const [isUpdateOpen, setIsUpdateOpen] = useState(false);
   return (
@@ -20,6 +20,7 @@ export function StudentRowActions({
         <DropdownMenu.Trigger asChild>
           <button
             type="button"
+            aria-label={`Actions for ${student.name}`}
             className="text-muted-foreground hover:text-foreground hover:bg-line inline-flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors"
           >
             <Icon.More className="size-4" />
@@ -34,7 +35,7 @@ export function StudentRowActions({
             )}
           >
             <DropdownMenu.Item
-              onClick={() => console.log('View profile:', studentId)}
+              onClick={() => console.log('View profile:', student.id)}
               className="hover:bg-line text-foreground flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors outline-none"
             >
               <Icon.User className="size-4" />
@@ -53,7 +54,9 @@ export function StudentRowActions({
       <UpdateStatusDialog
         isOpen={isUpdateOpen}
         onOpenChange={setIsUpdateOpen}
-        onUpdateSuccess={onUpdateStatus}
+        studentId={student.id}
+        currentStatus={student.progressStatus}
+        onUpdateSuccess={() => onStatusUpdated?.(student)}
       />
     </>
   );

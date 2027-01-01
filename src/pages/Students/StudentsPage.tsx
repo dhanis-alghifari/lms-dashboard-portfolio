@@ -7,6 +7,7 @@ import { Pagination } from '@/components/pagination';
 import { StudentsTabs } from './components/StudentsTabs';
 import { StudentsFilters } from './components/StudentFilters';
 import { StudentsTable } from './components/StudentsTable';
+import { DeleteInvitationDialog } from './components/DeleteInvitationDialog';
 import { InviteStudentDialog } from './components/InviteStudentDialog';
 import { Toast } from '@/components/Toast';
 import { useToast } from '@/hooks/useToast';
@@ -18,10 +19,15 @@ import {
   useGetOrganizations,
 } from './hooks/useStudents';
 import { useStudentsFilters } from './hooks/useStudentsFilters';
-import type { StudentFilterParams } from './types/students.types';
+import type {
+  StudentFilterParams,
+  StudentInvitationItem,
+  StudentListItem,
+} from './types/students.types';
 
 export function StudentsPage() {
   const [isInviteOpen, setIsInviteOpen] = useState<boolean>(false);
+  const [invitationToDelete, setInvitationToDelete] = useState<StudentInvitationItem | null>(null);
   const { toast, showToast, hideToast } = useToast();
   const {
     currentStatus,
@@ -47,6 +53,20 @@ export function StudentsPage() {
       showToast('Demo invitation saved', `Added to Pending: ${email}`, 'success');
     },
     [setStatus, showToast]
+  );
+
+  const handleStatusUpdated = useCallback(
+    (student: StudentListItem) => {
+      showToast('Demo status saved', `Updated status for ${student.name}`, 'success');
+    },
+    [showToast]
+  );
+
+  const handleDeleteSuccess = useCallback(
+    (email: string) => {
+      showToast('Demo invitation deleted', `Removed from Pending: ${email}`, 'success');
+    },
+    [showToast]
   );
 
   const filterParams: StudentFilterParams = useMemo(
@@ -162,6 +182,8 @@ export function StudentsPage() {
               columns={activeColumns}
               students={enrolledQuery.data?.items ?? []}
               invitations={pendingQuery.data?.items ?? []}
+              onStatusUpdated={handleStatusUpdated}
+              onDeleteInvitation={setInvitationToDelete}
             />
           )}
         </Card.Body>
@@ -183,6 +205,12 @@ export function StudentsPage() {
         isOpen={isInviteOpen}
         onOpenChange={setIsInviteOpen}
         onInviteSuccess={handleInviteSuccess}
+      />
+
+      <DeleteInvitationDialog
+        invitation={invitationToDelete}
+        onClose={() => setInvitationToDelete(null)}
+        onDeleteSuccess={handleDeleteSuccess}
       />
 
       <Toast

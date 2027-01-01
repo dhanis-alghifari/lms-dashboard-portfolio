@@ -17,9 +17,11 @@ Open the local URL printed by Vite and select **Open demo** with the prefilled s
 
 1. Search for **Ari Lee**, then clear the search and filter by **Cohort 1**.
 2. Choose **Invite Student**, enter `new@example.com`, select Cohort 1 and write a message.
-3. Check the new row under **Pending**. Refresh the page to reset the sample data.
+3. Check the new row under **Pending**, then open its row menu and choose **Delete Invitation**.
+4. Under **Enrolled**, open a row menu, choose **Update Status** and save. Reopen the dialog to see the saved status.
+5. Refresh the page to reset the sample data.
 
-The demo runs in the browser with 64 fictional students and 12 pending invitations. Invitations stay in memory and never send email. The sign-in screen simulates a session for UI review. Profile and status actions are unfinished, and other dashboard routes are placeholders.
+The demo runs in the browser with 64 fictional students and 12 pending invitations. Changes stay in memory, never reach a server and never send email. The sign-in screen simulates a session for UI review. The profile action is unfinished, and other dashboard routes are placeholders.
 
 ## Product preview · Figma
 

@@ -6,8 +6,8 @@ import { Dialog } from '@/components/Dialog';
 import { StatusPill } from '@/components/StatusPill';
 import { Icon } from '@/components/icons';
 import { updateStatusSchema, type UpdateStatusFormData } from '../schema/students.schema';
+import { useUpdateStudentStatus } from '../hooks/useStudents';
 import {
-  INITIAL_UPDATE_STATUS_FORM,
   UPDATE_STATUS_OPTIONS,
   type StatusPillVariantType,
 } from '../constants/students.constants';
@@ -15,27 +15,36 @@ import {
 interface UpdateStatusDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onUpdateSuccess?: (newStatus: StatusPillVariantType) => void;
+  studentId: string;
+  currentStatus: StatusPillVariantType;
+  onUpdateSuccess?: () => void;
 }
 
 export function UpdateStatusDialog({
   isOpen,
   onOpenChange,
+  studentId,
+  currentStatus,
   onUpdateSuccess,
 }: UpdateStatusDialogProps) {
+  const updateMutation = useUpdateStudentStatus(studentId);
   const { control, handleSubmit, reset } = useForm<UpdateStatusFormData>({
     resolver: zodResolver(updateStatusSchema),
-    defaultValues: INITIAL_UPDATE_STATUS_FORM,
+    values: { status: currentStatus },
   });
 
   const onSubmit = (data: UpdateStatusFormData) => {
-    reset();
-    onOpenChange(false);
-    onUpdateSuccess?.(data.status);
+    updateMutation.mutate(data, {
+      onSuccess: () => {
+        onOpenChange(false);
+        onUpdateSuccess?.();
+      },
+    });
   };
 
   const handleClose = () => {
     reset();
+    updateMutation.reset();
     onOpenChange(false);
   };
 
@@ -94,13 +103,16 @@ export function UpdateStatusDialog({
                 )}
               />
             </div>
+            {updateMutation.isError && (
+              <p className="text-error text-xs">{updateMutation.error.message}</p>
+            )}
           </Dialog.Body>
 
           <Dialog.Footer>
             <Button variant="secondary" onClick={handleClose}>
               <Button.Label>Close</Button.Label>
             </Button>
-            <Button variant="primary" type="submit">
+            <Button variant="primary" type="submit" disabled={updateMutation.isPending}>
               <Button.Label>Save</Button.Label>
             </Button>
           </Dialog.Footer>

@@ -1,5 +1,9 @@
 import { QueryClient } from '@tanstack/react-query';
-import type { CreateStudentInvitationPayload } from '@/pages/Students/types/students.types';
+import type {
+  CreateStudentInvitationPayload,
+  UpdateStudentStatusPayload,
+} from '@/pages/Students/types/students.types';
+import type { StatusPillVariantType } from '@/pages/Students/constants/students.constants';
 import { API_ENDPOINTS } from './apiEndpoints';
 import { useLoginStore } from '@/store/useLoginStore';
 
@@ -20,6 +24,7 @@ const students = ['Ari', 'Maya', 'Sam', 'Rani', 'Ben', 'Lia', 'Kai', 'Alex'].fla
         lastName,
         email: `${firstName}.${lastName}@example.com`.toLowerCase(),
         organization: organizations[index % organizations.length],
+        progressStatus: 'ongoing' as StatusPillVariantType,
       };
     })
 );
@@ -40,6 +45,11 @@ function invitation(email: string, organizationId: number, time: number) {
 const invitations = Array.from({ length: 12 }, (_, i) =>
   invitation(`learner${i + 1}@example.com`, (i % 3) + 1, Date.now() - i * 3600000)
 );
+
+function resourceId(endpoint: string, collection: string) {
+  if (!endpoint.startsWith(`${collection}/`)) throw new Error('Unsupported demo action.');
+  return endpoint.slice(collection.length + 1);
+}
 
 export async function clearUserSession() {
   queryClient.clear();
@@ -79,5 +89,21 @@ export const api = {
     const entry = invitation(email, payload.organizationId, Date.now());
     invitations.unshift(entry);
     return entry;
+  },
+
+  async patch(endpoint: string, payload: UpdateStudentStatusPayload) {
+    const id = resourceId(endpoint, API_ENDPOINTS.STUDENTS);
+    const index = students.findIndex((item) => item.id === id);
+    if (index === -1) throw new Error('This student no longer exists.');
+    students[index] = { ...students[index], progressStatus: payload.status };
+    return students[index];
+  },
+
+  async delete(endpoint: string) {
+    const id = resourceId(endpoint, API_ENDPOINTS.STUDENT_INVITATIONS);
+    const index = invitations.findIndex((item) => item.id === id);
+    if (index === -1) throw new Error('This invitation no longer exists.');
+    invitations.splice(index, 1);
+    return null;
   },
 };

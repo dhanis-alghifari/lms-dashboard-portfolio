@@ -19,6 +19,7 @@ export const apiStudentItemSchema = z.object({
   lastName: z.string(),
   email: z.string(),
   gender: z.string().optional(),
+  progressStatus: z.enum(['ongoing', 'published', 'unpublished']).optional(),
   organization: apiOrganizationItemSchema.nullable().optional(),
 });
 
