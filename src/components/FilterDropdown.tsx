@@ -17,16 +17,20 @@ export function FilterDropdown({ value, onValueChange, children }: FilterDropdow
 }
 
 export interface FilterDropdownTriggerProps {
+  /** Names the filter for screen readers, which otherwise only hear the chosen value. */
+  label?: string;
   placeholder?: string;
   className?: string;
 }
 
 export function FilterDropdownTrigger({
+  label,
   placeholder = 'Select...',
   className,
 }: FilterDropdownTriggerProps) {
   return (
     <Select.Trigger
+      aria-label={label}
       className={cn(
         'border-input bg-main text-foreground flex h-8.5 w-42 items-center justify-between rounded-md border px-3',
         'text-sm',

@@ -3,10 +3,11 @@ import { ApiError } from '../apiError';
 import { courseContentRoutes } from './courseContent.demo';
 import { courseRoutes } from './courses.demo';
 import type { DemoMethod } from './demoRouter';
+import { liveSessionRoutes } from './liveSessions.demo';
 import { studentRoutes } from './students.demo';
 
 const RESPONSE_DELAY_MS = 150;
-const routes = [...studentRoutes, ...courseRoutes, ...courseContentRoutes];
+const routes = [...studentRoutes, ...courseRoutes, ...courseContentRoutes, ...liveSessionRoutes];
 
 async function send(method: DemoMethod, path: string, body?: string): Promise<unknown> {
   await new Promise((resolve) => setTimeout(resolve, RESPONSE_DELAY_MS));

@@ -1,4 +1,5 @@
 import { Toast as RadixToast } from 'radix-ui';
+import { Link } from 'react-router';
 import { Icon } from '@/components/icons';
 import { cn } from '@/utils/cn';
 import type { ToastVariant } from '@/hooks/useToast';
@@ -10,6 +11,8 @@ export interface ToastProps {
   description?: string;
   variant?: ToastVariant;
   duration?: number;
+  /** An optional link to where the change can be seen. */
+  action?: { label: string; to: string };
 }
 
 export function Toast({
@@ -19,6 +22,7 @@ export function Toast({
   description,
   variant = 'success',
   duration = 4000,
+  action,
 }: ToastProps) {
   const isSuccess = variant === 'success';
 
@@ -48,11 +52,20 @@ export function Toast({
               {description}
             </RadixToast.Description>
           )}
+
+          {action && (
+            <RadixToast.Action asChild altText={action.label}>
+              <Link to={action.to} className="text-primary mt-1 w-fit text-sm underline">
+                {action.label}
+              </Link>
+            </RadixToast.Action>
+          )}
         </div>
 
         <RadixToast.Close asChild>
           <button
             type="button"
+            aria-label="Close"
             className="text-muted-foreground hover:text-foreground hover:bg-line inline-flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors"
           >
             <Icon.Close className="size-4" />
