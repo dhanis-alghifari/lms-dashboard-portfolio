@@ -15,9 +15,9 @@ export function IconPlus({ className }: IconPlusProps) {
       className={cn('size-4 shrink-0', className)}
     >
       <path
-        d="M8 3.33334V12.6667M3.33334 8H12.6667"
+        d="M8 4V12M4 8H12"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

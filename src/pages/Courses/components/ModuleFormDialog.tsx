@@ -52,7 +52,7 @@ export function ModuleFormDialog({ address, module, onClose, onSaved }: ModuleFo
 
   return (
     <Dialog open onOpenChange={handleClose}>
-      <Dialog.Content maxWidth="max-w-xl">
+      <Dialog.Content>
         <Dialog.Header>
           <Dialog.Title>{module ? 'Edit Module' : 'Create Module'}</Dialog.Title>
           <Dialog.Close />
@@ -86,7 +86,7 @@ export function ModuleFormDialog({ address, module, onClose, onSaved }: ModuleFo
             )}
             <FormError message={saveMutation.error?.message} />
           </Dialog.Body>
-          <Dialog.Footer className="pt-5">
+          <Dialog.Footer>
             <Button variant="secondary" onClick={handleClose} disabled={isPending}>
               <Button.Label>Cancel</Button.Label>
             </Button>

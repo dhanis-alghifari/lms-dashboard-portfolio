@@ -1,5 +1,4 @@
-import { Button } from '@/components/Button';
-import { Dialog } from '@/components/Dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useRevokeInvitation } from '../hooks/useStudents';
 import type { StudentInvitationItem } from '../types/students.types';
 
@@ -34,35 +33,15 @@ export function RevokeInvitationDialog({
   };
 
   return (
-    <Dialog open={invitation !== null} onOpenChange={handleClose}>
-      <Dialog.Content maxWidth="max-w-[420px]">
-        <Dialog.Header>
-          <Dialog.Title>Revoke Invitation</Dialog.Title>
-          <Dialog.Close />
-        </Dialog.Header>
-
-        <Dialog.Body>
-          <p className="text-foreground text-sm">
-            Revoke the pending invitation for {invitation?.email}?
-          </p>
-          {revokeMutation.isError && (
-            <p className="text-error text-xs">{revokeMutation.error.message}</p>
-          )}
-        </Dialog.Body>
-
-        <Dialog.Footer>
-          <Button variant="secondary" onClick={handleClose}>
-            <Button.Label>Cancel</Button.Label>
-          </Button>
-          <Button
-            className="bg-error hover:bg-error/90"
-            onClick={handleRevoke}
-            disabled={revokeMutation.isPending}
-          >
-            <Button.Label>{revokeMutation.isPending ? 'Revoking…' : 'Revoke'}</Button.Label>
-          </Button>
-        </Dialog.Footer>
-      </Dialog.Content>
-    </Dialog>
+    <ConfirmDialog
+      isOpen={invitation !== null}
+      title="Revoke Invitation"
+      description={`Revoke the pending invitation for ${invitation?.email}?`}
+      confirmLabel="Revoke"
+      isPending={revokeMutation.isPending}
+      error={revokeMutation.error}
+      onConfirm={handleRevoke}
+      onClose={handleClose}
+    />
   );
 }

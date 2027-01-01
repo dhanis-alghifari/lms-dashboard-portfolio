@@ -9,20 +9,13 @@ export function IconSearch({ className }: IconSearchProps) {
     <svg
       width="16"
       height="16"
-      viewBox="0 0 16 16"
+      viewBox="0 0 24 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={cn('size-4 shrink-0', className)}
     >
       <path
-        d="M7.33333 12.6667C10.2789 12.6667 12.6667 10.2789 12.6667 7.33333C12.6667 4.38781 10.2789 2 7.33333 2C4.38781 2 2 4.38781 2 7.33333C2 10.2789 4.38781 12.6667 7.33333 12.6667Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M14 14L11.1 11.1"
+        d="M11.5 21A9.5 9.5 0 1 0 11.5 2A9.5 9.5 0 0 0 11.5 21ZM22 22L20 20"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"

@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { FormError } from '@/components/FormError';
+import { Icon } from '@/components/icons';
 import { StatusPill } from '@/components/StatusPill';
 import { useSetCoursePublished } from '../hooks/useCourses';
 import type { CourseDetail } from '../types/courses.types';
-import { ConfirmDialog } from './ConfirmDialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 
 interface CourseStatusCardProps {
   course: CourseDetail;
@@ -30,43 +31,49 @@ export function CourseStatusCard({ course, onChanged }: CourseStatusCardProps) {
   return (
     <Card className="h-fit w-90 shrink-0">
       <Card.Header className="px-5 py-4">
-        <h2 className="text-base font-semibold">Course Status</h2>
+        <h2 className="text-base font-semibold tracking-[-0.4px]">Course Status</h2>
       </Card.Header>
-      <Card.Body className="flex flex-col gap-5 p-5">
-        <div className="flex items-center justify-between text-sm">
+      <Card.Body className="flex flex-col gap-5 p-5 text-sm">
+        <div className="flex items-center justify-between">
           Publication Status
           <StatusPill variant={course.isPublished ? 'published' : 'unpublished'} />
         </div>
-        {course.isPublished ? (
-          <Button
-            className="bg-error hover:bg-error/90 cursor-pointer"
-            onClick={() => {
-              publishMutation.reset();
-              setIsConfirmOpen(true);
-            }}
+        <div className="flex items-center justify-between">
+          {/* The design links to the page students see, but the API has no address for it yet. */}
+          <span
+            title="The address of the student page isn't available yet"
+            className="flex items-center gap-1.5"
           >
-            <Button.Label>Unpublish</Button.Label>
-          </Button>
-        ) : (
-          <>
-            <div className="bg-surface flex flex-col gap-2 rounded-xl p-4">
-              <p className="text-sm">Ready to Launch?</p>
-              <p className="text-muted-foreground text-xs">
-                Publish your course to make it available to students. You can always unpublish or
-                modify content later.
-              </p>
-            </div>
-            <FormError message={publishMutation.error?.message} />
+            Visit
+            <Icon.ExternalLink className="text-muted-foreground" />
+          </span>
+          {course.isPublished ? (
             <Button
-              className="cursor-pointer"
-              disabled={isPending}
-              onClick={() => setPublished(true)}
+              variant="danger"
+              onClick={() => {
+                publishMutation.reset();
+                setIsConfirmOpen(true);
+              }}
             >
+              <Button.Label>Unpublish</Button.Label>
+            </Button>
+          ) : (
+            <Button disabled={isPending} onClick={() => setPublished(true)}>
               <Button.Label>{isPending ? 'Publishing...' : 'Publish'}</Button.Label>
             </Button>
-          </>
-        )}
+          )}
+        </div>
+        {!isConfirmOpen && <FormError message={publishMutation.error?.message} />}
       </Card.Body>
+      <Card.Footer className="p-5">
+        <div className="bg-surface flex flex-col gap-2 rounded-xl p-4">
+          <p className="text-sm">Ready to Launch?</p>
+          <p className="text-muted-foreground text-xs">
+            Publish your course to make it available to students. You can always unpublish or modify
+            content later.
+          </p>
+        </div>
+      </Card.Footer>
 
       <ConfirmDialog
         isOpen={isConfirmOpen}

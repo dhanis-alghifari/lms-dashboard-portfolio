@@ -18,17 +18,17 @@ export function IconSidebarToggle({
       focusable="false"
     >
       <path
-        d="M9.6667 9.5L7.6667 7.5L9.6667 5.5"
+        d="M11.3333 12L7.3333 8L11.3333 4"
         stroke={color}
-        strokeWidth="1.25"
+        strokeWidth="1.33"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
 
       <path
-        d="M6.3333 5.5V9.5"
+        d="M4.6667 4V12"
         stroke={color}
-        strokeWidth="1.25"
+        strokeWidth="1.33"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

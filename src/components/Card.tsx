@@ -7,7 +7,12 @@ export interface CardProps {
 
 export function Card({ children, className }: CardProps) {
   return (
-    <div className={cn('border-line bg-main w-full overflow-hidden rounded-xl border', className)}>
+    <div
+      className={cn(
+        'border-line bg-main shadow-soft w-full overflow-hidden rounded-xl border',
+        className
+      )}
+    >
       {children}
     </div>
   );
@@ -15,6 +20,15 @@ export function Card({ children, className }: CardProps) {
 
 export function CardHeader({ children, className }: CardProps) {
   return <div className={cn('border-line border-b', className)}>{children}</div>;
+}
+
+/** Title of a card that holds a list, with the number of items. */
+export function CardTitle({ children, count }: { children: React.ReactNode; count: number }) {
+  return (
+    <h2 className="text-foreground text-sm">
+      {children} ({count})
+    </h2>
+  );
 }
 
 export function CardBody({ children, className }: CardProps) {
@@ -26,5 +40,6 @@ export function CardFooter({ children, className }: CardProps) {
 }
 
 Card.Header = CardHeader;
+Card.Title = CardTitle;
 Card.Body = CardBody;
 Card.Footer = CardFooter;

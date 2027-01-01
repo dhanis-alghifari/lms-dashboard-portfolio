@@ -70,10 +70,10 @@ export function MultiSelectField({
                 disabled={disabled}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? getFieldMessageId(id) : undefined}
-                className="text-muted-foreground flex h-6 min-w-24 flex-1 cursor-pointer items-center justify-between gap-2 px-1.5 outline-none"
+                className="text-muted-foreground flex h-6 min-w-8 flex-1 cursor-pointer items-center justify-between gap-2 px-1.5 outline-none"
               >
                 <span>{selectedOptions.length === 0 && placeholder}</span>
-                <Icon.ChevronDown className="size-4 shrink-0" />
+                <Icon.ChevronDown className="text-foreground opacity-60" />
               </button>
             </Popover.Trigger>
           </div>
@@ -94,7 +94,7 @@ export function MultiSelectField({
                 <Checkbox.Root
                   checked={value.includes(option.value)}
                   onCheckedChange={() => toggleOption(option.value)}
-                  className="border-input data-[state=checked]:border-primary data-[state=checked]:bg-primary focus-visible:outline-primary grid size-4 cursor-pointer place-items-center rounded border focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="border-muted-foreground data-[state=checked]:border-primary data-[state=checked]:bg-primary focus-visible:outline-primary grid size-4 cursor-pointer place-items-center rounded border focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   <Checkbox.Indicator>
                     <Icon.Check className="text-primary-foreground size-3" />

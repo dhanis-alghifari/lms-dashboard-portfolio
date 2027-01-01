@@ -40,6 +40,8 @@ export async function fetchEnrolledStudents(filters: StudentFilterParams) {
       avatarUrl: null,
       organizationId: student.organizationId ?? null,
       organizationName: student.organization?.name ?? EMPTY_TABLE_VALUE,
+      // A student account is created when the invitation is accepted.
+      enrolledAt: student.createdAt ?? null,
       status: INITIAL_STUDENT_FILTERS.STATUS,
     };
   });

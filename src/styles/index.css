@@ -9,6 +9,7 @@
 
   --color-foreground: #fafafa;
   --color-muted-foreground: #71717b;
+  --color-subtle-foreground: #9a9cae;
 
   --color-primary: #155dfc;
   --color-primary-hover: #006ae6;
@@ -16,8 +17,10 @@
 
   --color-success: #00c950;
   --color-error: #ef4444;
-  --color-input: #52525c;
+  --color-danger: #e7000b;
+  --color-input: #27272a;
   --color-live-session: #2b7fff;
+  --color-assignment: #ff6900;
   --color-missed: #fb2c36;
 
   --shadow-soft: 0 1px 1px rgb(0 0 0 / 0.05);

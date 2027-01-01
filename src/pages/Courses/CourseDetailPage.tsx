@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
+import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { ErrorState } from '@/components/ErrorState';
 import { Pagination } from '@/components/pagination';
@@ -11,10 +12,12 @@ import { usePagination } from '@/hooks/usePagination';
 import { useToast } from '@/hooks/useToast';
 import { isNotFound } from '@/services/apiError';
 import { CardTitleBar } from './components/CardTitleBar';
-import { ConfirmDialog } from './components/ConfirmDialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ContentHeader } from './components/ContentHeader';
 import { ContentNotFound } from './components/ContentNotFound';
+import { CourseFormDialog } from './components/CourseFormDialog';
 import { CourseStatusCard } from './components/CourseStatusCard';
+import { DeleteCourseDialog } from './components/DeleteCourseDialog';
 import { SectionFormDialog } from './components/SectionFormDialog';
 import { SectionsTable } from './components/SectionsTable';
 import { useDeleteSection, useGetSections, useMoveSection } from './hooks/useCourseContent';
@@ -23,7 +26,10 @@ import type { CourseSection } from './types/courses.types';
 
 export function CourseDetailPage() {
   const { courseId = '' } = useParams();
+  const navigate = useNavigate();
   const { toast, showToast, hideToast } = useToast();
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [form, setForm] = useState<{ section: CourseSection | null } | null>(null);
   const [sectionToDelete, setSectionToDelete] = useState<CourseSection | null>(null);
   const { page, setPage, pageSize, setPageSize, offset, limit, resetPage } = usePagination();
@@ -79,10 +85,20 @@ export function CourseDetailPage() {
         course={course}
         totals={totalsQuery.data}
         updatedAt={course.updatedAt}
+        actions={
+          <>
+            <Button variant="muted" onClick={() => setIsEditOpen(true)}>
+              <Button.Label>Edit Course</Button.Label>
+            </Button>
+            <Button variant="dangerText" onClick={() => setIsDeleteOpen(true)}>
+              <Button.Label>Delete Course</Button.Label>
+            </Button>
+          </>
+        }
       />
 
-      <div className="flex items-start gap-7.5">
-        <Card className="min-w-0 flex-1">
+      <div className="flex gap-7.5">
+        <Card className="flex min-w-0 flex-1 flex-col">
           <CardTitleBar
             title="Sections"
             count={total ?? 0}
@@ -108,7 +124,7 @@ export function CourseDetailPage() {
               }}
             />
           )}
-          <Card.Footer>
+          <Card.Footer className="mt-auto">
             <Pagination
               currentPage={page}
               pageSize={pageSize}
@@ -124,6 +140,22 @@ export function CourseDetailPage() {
 
         <CourseStatusCard course={course} onChanged={showToast} />
       </div>
+
+      {isEditOpen && (
+        <CourseFormDialog
+          course={course}
+          onClose={() => setIsEditOpen(false)}
+          onSaved={(title) => showToast('Course updated', title)}
+        />
+      )}
+
+      {isDeleteOpen && (
+        <DeleteCourseDialog
+          course={course}
+          onClose={() => setIsDeleteOpen(false)}
+          onDeleted={() => void navigate('/courses', { replace: true })}
+        />
+      )}
 
       {form && (
         <SectionFormDialog

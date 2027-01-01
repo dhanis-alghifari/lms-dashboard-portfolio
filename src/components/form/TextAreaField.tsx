@@ -20,7 +20,7 @@ export function TextAreaField({ label, error, className, ...textAreaProps }: Tex
         className={cn(
           FIELD_BOX_STYLES,
           FIELD_STATE_STYLES,
-          'placeholder:text-muted-foreground h-29.5 resize-none p-3',
+          'placeholder:text-muted-foreground/80 h-29.5 resize-none p-3',
           className
         )}
         {...textAreaProps}

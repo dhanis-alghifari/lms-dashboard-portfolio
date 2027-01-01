@@ -4,9 +4,11 @@ process.env.TZ = 'America/New_York';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  formatWibInput,
   formatWibLongDate,
   formatWibTime,
   getWibRange,
+  isoToWibInput,
   toWibDateKey,
   wibInputToIso,
 } from '../src/utils/wibDate.ts';
@@ -30,4 +32,16 @@ test('a date range covers whole Jakarta days', () => {
     from: '2026-07-31T17:00:00.000Z',
     to: '2026-08-31T16:59:59.999Z',
   });
+});
+
+test('a saved time fills the form with the same Jakarta time', () => {
+  const input = isoToWibInput('2026-12-31T17:30:00Z');
+  assert.equal(input, '2027-01-01T00:30');
+  assert.equal(wibInputToIso(input), '2026-12-31T17:30:00.000Z');
+});
+
+test('a chosen date reads like the design', () => {
+  assert.equal(formatWibInput('2026-08-03T19:00'), 'August 3rd, 2026 - 07:00 PM');
+  assert.equal(formatWibInput('2026-08-11T09:05'), 'August 11th, 2026 - 09:05 AM');
+  assert.equal(formatWibInput('2026-08-22T00:00'), 'August 22nd, 2026 - 12:00 AM');
 });

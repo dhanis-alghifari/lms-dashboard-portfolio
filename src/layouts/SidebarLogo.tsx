@@ -11,15 +11,16 @@ export function SidebarLogo() {
     <div>
       <NavLink
         to="/students"
+        aria-label="KodingUp Admin"
         className={cn(
-          'flex h-7 cursor-pointer rounded-md',
+          'flex h-8.5 cursor-pointer items-center rounded-md',
           isCollapsed ? 'w-full justify-center' : 'w-fit justify-start'
         )}
       >
         {isCollapsed ? (
           <Icon.LogoKodingUp className="size-3.5 shrink-0 cursor-pointer" />
         ) : (
-          <img src={logoKodingUpAdmin} alt="" className="h-7 w-auto cursor-pointer" />
+          <img src={logoKodingUpAdmin} alt="" className="h-8.5 w-auto cursor-pointer" />
         )}
       </NavLink>
     </div>

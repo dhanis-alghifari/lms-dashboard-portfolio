@@ -17,7 +17,7 @@ export function IconChevronLeft({ className }: IconChevronLeftProps) {
       <path
         d="M10 12L6 8L10 4"
         stroke="currentColor"
-        strokeWidth="1.25"
+        strokeWidth="1.33"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

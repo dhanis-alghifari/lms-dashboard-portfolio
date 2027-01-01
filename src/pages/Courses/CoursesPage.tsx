@@ -12,11 +12,14 @@ import { useListFilters } from '@/hooks/useListFilters';
 import { usePageGuard } from '@/hooks/usePageGuard';
 import { useToast } from '@/hooks/useToast';
 import { CoursesTable } from './components/CoursesTable';
-import { CreateCourseDialog } from './components/CreateCourseDialog';
+import { CourseFormDialog } from './components/CourseFormDialog';
+import { DeleteCourseDialog } from './components/DeleteCourseDialog';
 import { useGetCourses } from './hooks/useCourses';
+import type { CourseListItem } from './types/courses.types';
 
 export function CoursesPage() {
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [form, setForm] = useState<{ course: CourseListItem | null } | null>(null);
+  const [courseToDelete, setCourseToDelete] = useState<CourseListItem | null>(null);
   const { toast, showToast, hideToast } = useToast();
   const { search, page, pageSize, setSearch, setPage, setPageSize } = useListFilters();
 
@@ -39,7 +42,11 @@ export function CoursesPage() {
   const isLoading = isSearchPending || coursesQuery.isLoading || isPageOutOfRange;
   const hasError = !isSearchPending && coursesQuery.isError;
 
-  const handleCreated = (title: string) => {
+  const handleSaved = (title: string) => {
+    if (form?.course) {
+      showToast('Course updated', title);
+      return;
+    }
     // A new course can fall outside the active search, so the search is cleared to reveal it.
     setSearch('');
     showToast('Course created', `${title} is saved as unpublished.`);
@@ -55,7 +62,7 @@ export function CoursesPage() {
           </PageHeader.Description>
         </div>
         <PageHeader.Action>
-          <Button className="cursor-pointer" onClick={() => setIsCreateOpen(true)}>
+          <Button onClick={() => setForm({ course: null })}>
             <Button.Icon>
               <Icon.Plus />
             </Button.Icon>
@@ -66,10 +73,7 @@ export function CoursesPage() {
 
       <Card>
         <Card.Header className="flex h-19 items-center justify-between px-5">
-          <h2 className="text-foreground text-base font-semibold">
-            Courses{' '}
-            <span className="text-muted-foreground text-sm font-normal">({total ?? 0})</span>
-          </h2>
+          <Card.Title count={total ?? 0}>Courses</Card.Title>
           <SearchInput
             value={search}
             onChange={setSearch}
@@ -88,6 +92,8 @@ export function CoursesPage() {
               courses={coursesQuery.data?.items ?? []}
               isLoading={isLoading}
               isSearching={debouncedQuery !== ''}
+              onEdit={(course) => setForm({ course })}
+              onRemove={setCourseToDelete}
             />
           )}
         </Card.Body>
@@ -105,11 +111,24 @@ export function CoursesPage() {
         )}
       </Card>
 
-      <CreateCourseDialog
-        isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
-        onCreated={handleCreated}
-      />
+      {form && (
+        <CourseFormDialog
+          course={form.course}
+          onClose={() => setForm(null)}
+          onSaved={handleSaved}
+        />
+      )}
+
+      {courseToDelete && (
+        <DeleteCourseDialog
+          course={courseToDelete}
+          onClose={() => setCourseToDelete(null)}
+          onDeleted={() => {
+            setCourseToDelete(null);
+            showToast('Course deleted', courseToDelete.title);
+          }}
+        />
+      )}
 
       <Toast
         isOpen={toast.isOpen}

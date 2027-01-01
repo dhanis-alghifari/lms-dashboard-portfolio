@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { Icon } from '@/components/icons';
 import { cn } from '@/utils/cn';
 import { FormField } from './FormField';
 import { getFieldMessageId } from './formField.utils';
@@ -11,6 +12,7 @@ interface ImageUploadFieldProps {
   label: string;
   value: string;
   onChange: (dataUrl: string) => void;
+  canRemove?: boolean;
   disabled?: boolean;
 }
 
@@ -27,6 +29,7 @@ export function ImageUploadField({
   label,
   value,
   onChange,
+  canRemove = true,
   disabled = false,
 }: ImageUploadFieldProps) {
   const id = useId();
@@ -63,7 +66,7 @@ export function ImageUploadField({
           void selectFile(event.dataTransfer.files[0]);
         }}
         className={cn(
-          'border-muted-foreground/40 flex items-center gap-3 rounded-lg border border-dashed p-4',
+          'border-muted-foreground/25 flex items-center gap-3 rounded-lg border border-dashed p-4',
           isDragging && 'border-primary bg-primary/10'
         )}
       >
@@ -79,25 +82,28 @@ export function ImageUploadField({
             type="button"
             disabled={disabled}
             onClick={() => inputRef.current?.click()}
-            className="bg-primary text-primary-foreground hover:bg-primary-hover h-7 shrink-0 cursor-pointer rounded-md px-3 text-xs font-medium transition-colors disabled:opacity-50"
+            className="bg-primary text-primary-foreground hover:bg-primary-hover inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors disabled:opacity-50"
           >
+            {!value && <Icon.Plus className="size-3.5" />}
             {value ? 'Replace' : 'Add files'}
           </button>
-          {value ? (
+          {value && canRemove && (
             <button
               type="button"
               disabled={disabled}
               onClick={() => onChange('')}
-              className="text-error h-7 cursor-pointer text-xs font-medium"
+              className="text-danger h-7 cursor-pointer text-xs font-medium"
             >
               Remove
             </button>
-          ) : (
+          )}
+          {!value && (
             <span className="text-muted-foreground text-sm">
               Drop a file here or click to browse (max 1 file)
             </span>
           )}
         </div>
+        {value && <span className="text-muted-foreground ml-auto text-xs">1/1</span>}
         <input
           ref={inputRef}
           id={id}

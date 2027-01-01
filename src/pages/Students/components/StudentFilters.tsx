@@ -1,3 +1,4 @@
+import { Card } from '@/components/Card';
 import { SearchInput } from '@/components/SearchInput';
 import { FilterDropdown } from '@/components/FilterDropdown';
 import type { OrganizationItem } from '@/types/organization.types';
@@ -26,17 +27,10 @@ export function StudentsFilters({
 
   return (
     <div className="flex h-19 w-full items-center justify-between px-5">
-      <h2 className="text-foreground text-base font-semibold">
-        {titleLabel}{' '}
-        <span className="text-muted-foreground text-sm font-normal">({itemCount})</span>
-      </h2>
+      <Card.Title count={itemCount}>{titleLabel}</Card.Title>
 
       <div className="flex items-center gap-2.5">
-        <SearchInput
-          value={searchValue}
-          onChange={onSearchChange}
-          placeholder="Search by name or email..."
-        />
+        <SearchInput value={searchValue} onChange={onSearchChange} />
         <FilterDropdown value={activeCohort} onValueChange={onCohortChange}>
           <FilterDropdown.Trigger placeholder="All Cohorts" />
           <FilterDropdown.Content>

@@ -13,9 +13,8 @@ interface StudentSessionCalendarProps {
   student: StudentListItem;
 }
 
-// A filled dot and an open ring stay different without relying on colour.
 const ATTENDED_DOT = 'bg-success size-1.5 rounded-full';
-const MISSED_DOT = 'border-missed size-1.5 rounded-full border-[1.5px]';
+const MISSED_DOT = 'bg-missed size-1.5 rounded-full';
 
 function DayMarks({ attended, missed }: AttendanceMarks) {
   return (

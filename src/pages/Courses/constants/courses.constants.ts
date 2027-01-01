@@ -31,25 +31,26 @@ export const INITIAL_COURSE_FORM: CourseFormData = {
 };
 
 export const COURSE_COLUMNS: TableColumn[] = [
-  { key: 'title', label: 'Title', className: 'w-88' },
-  { key: 'description', label: 'Description', className: '' },
-  { key: 'modules', label: 'Modules', className: 'w-31' },
-  { key: 'organization', label: 'Organization', className: 'w-31' },
-  { key: 'status', label: 'Status', className: 'w-36' },
+  { key: 'title', label: 'Title', className: 'w-76.25', sortable: true },
+  { key: 'description', label: 'Description', className: '', sortable: true },
+  { key: 'modules', label: 'Modules', className: 'w-30.5', sortable: true },
+  { key: 'organization', label: 'Organization', className: 'w-30.5', sortable: true },
+  { key: 'status', label: 'Status', className: 'w-30.5', sortable: true },
+  { key: 'actions', label: '', className: 'w-18.5', variant: 'action' },
 ];
 
 export const SECTION_COLUMNS: TableColumn[] = [
-  { key: 'position', label: 'Position', className: 'w-29' },
-  { key: 'name', label: 'Name', className: '' },
-  { key: 'modules', label: 'Modules', className: 'w-40' },
-  { key: 'actions', label: '', className: 'w-20', variant: 'action' },
+  { key: 'position', label: 'Position', className: 'w-29.25', sortable: true },
+  { key: 'name', label: 'Name', className: '', sortable: true },
+  { key: 'modules', label: 'Modules', className: 'w-48.75', sortable: true },
+  { key: 'actions', label: '', className: 'w-29.25', variant: 'action' },
 ];
 
 export const MODULE_COLUMNS: TableColumn[] = [
-  { key: 'position', label: 'Position', className: 'w-24' },
-  { key: 'title', label: 'Title', className: '' },
-  { key: 'type', label: 'Type', className: 'w-28' },
-  { key: 'duration', label: 'Duration', className: 'w-34' },
-  { key: 'preview', label: 'Preview', className: 'w-34' },
-  { key: 'actions', label: '', className: 'w-20', variant: 'action' },
+  { key: 'position', label: 'Position', className: 'w-26', sortable: true },
+  { key: 'title', label: 'Title', className: '', sortable: true },
+  { key: 'type', label: 'Type', className: 'w-50.75', sortable: true },
+  { key: 'duration', label: 'Duration', className: 'w-34', sortable: true },
+  { key: 'preview', label: 'Preview', className: 'w-34', sortable: true },
+  { key: 'actions', label: '', className: 'w-20.5', variant: 'action' },
 ];

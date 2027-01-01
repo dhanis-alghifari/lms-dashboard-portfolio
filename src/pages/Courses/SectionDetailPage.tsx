@@ -12,7 +12,7 @@ import { usePagination } from '@/hooks/usePagination';
 import { useToast } from '@/hooks/useToast';
 import { isNotFound } from '@/services/apiError';
 import { CardTitleBar } from './components/CardTitleBar';
-import { ConfirmDialog } from './components/ConfirmDialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ContentHeader } from './components/ContentHeader';
 import { ContentNotFound } from './components/ContentNotFound';
 import { ModuleFormDialog } from './components/ModuleFormDialog';
@@ -118,15 +118,11 @@ export function SectionDetailPage() {
         updatedAt={section.updatedAt}
         actions={
           <>
-            <Button
-              variant="secondary"
-              className="bg-line hover:bg-line/70 cursor-pointer"
-              onClick={() => setIsEditSectionOpen(true)}
-            >
+            <Button variant="muted" onClick={() => setIsEditSectionOpen(true)}>
               <Button.Label>Edit Section</Button.Label>
             </Button>
             <Button
-              className="text-error hover:bg-error/10 cursor-pointer bg-transparent shadow-none"
+              variant="dangerText"
               onClick={() => {
                 deleteSectionMutation.reset();
                 setIsDeleteSectionOpen(true);

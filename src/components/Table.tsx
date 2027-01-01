@@ -1,5 +1,7 @@
-import { Skeleton } from './Skeleton';
+import type { TableSort } from '@/hooks/useTableSort';
 import { cn } from '@/utils/cn';
+import { Icon } from './icons';
+import { Skeleton } from './Skeleton';
 
 export type TableColumnVariant = 'text' | 'user' | 'action';
 
@@ -8,6 +10,7 @@ export interface TableColumn {
   label: string;
   className: string;
   variant?: TableColumnVariant;
+  sortable?: boolean;
 }
 
 export interface TableProps {
@@ -18,12 +21,7 @@ export interface TableProps {
 export function Table({ children, className }: TableProps) {
   return (
     <div className="w-full overflow-x-auto">
-      <table
-        className={cn(
-          'border-line w-full table-fixed border-collapse text-left',
-          className
-        )}
-      >
+      <table className={cn('border-line w-full table-fixed border-collapse text-left', className)}>
         {children}
       </table>
     </div>
@@ -32,20 +30,58 @@ export function Table({ children, className }: TableProps) {
 
 export interface TableHeaderProps {
   columns: TableColumn[];
+  sort?: TableSort | null;
+  onSort?: (key: string) => void;
   className?: string;
 }
 
-export function TableHeader({ columns, className }: TableHeaderProps) {
+export function TableHeader({ columns, sort, onSort, className }: TableHeaderProps) {
   return (
-    <thead className={cn('border-line bg-line/30 border-b', className)}>
-      <tr className="text-muted-foreground h-10 text-xs font-medium">
-        {columns.map((col) => (
-          <TableHead key={col.key} className={col.className}>
-            {col.label}
-          </TableHead>
-        ))}
+    <thead className={cn('border-line bg-surface/40 border-b', className)}>
+      <tr className="h-10">
+        {columns.map((column) => {
+          const direction = sort?.key === column.key ? sort.direction : undefined;
+          return (
+            <TableHead
+              key={column.key}
+              className={column.className}
+              ariaSort={direction && (direction === 'asc' ? 'ascending' : 'descending')}
+            >
+              {column.sortable && onSort ? (
+                <TableSortButton direction={direction} onClick={() => onSort(column.key)}>
+                  {column.label}
+                </TableSortButton>
+              ) : (
+                column.label
+              )}
+            </TableHead>
+          );
+        })}
       </tr>
     </thead>
+  );
+}
+
+const SORT_ICONS = { asc: Icon.ArrowUp, desc: Icon.ArrowDown };
+
+interface TableSortButtonProps {
+  direction?: TableSort['direction'];
+  onClick: () => void;
+  children: React.ReactNode;
+}
+
+function TableSortButton({ direction, onClick, children }: TableSortButtonProps) {
+  const SortIcon = direction ? SORT_ICONS[direction] : Icon.ChevronsUpDown;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title="Sort the rows on this page"
+      className="hover:bg-line focus-visible:outline-primary -mx-2 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 whitespace-nowrap transition-colors focus-visible:outline-2"
+    >
+      {children}
+      <SortIcon className="size-[11.2px] opacity-60" />
+    </button>
   );
 }
 
@@ -70,11 +106,19 @@ export function TableRow({ children, className }: TableRowProps) {
 export interface TableHeadProps {
   children?: React.ReactNode;
   className?: string;
+  ariaSort?: React.AriaAttributes['aria-sort'];
 }
 
-export function TableHead({ children, className }: TableHeadProps) {
+export function TableHead({ children, className, ariaSort }: TableHeadProps) {
   return (
-    <th scope="col" className={cn('text-muted-foreground px-5 text-xs font-normal', className)}>
+    <th
+      scope="col"
+      aria-sort={ariaSort}
+      className={cn(
+        'border-line text-foreground border-r px-4 text-[13px] font-normal first:pl-5 last:border-r-0 last:pr-5',
+        className
+      )}
+    >
       {children}
     </th>
   );
@@ -86,7 +130,11 @@ export interface TableCellProps {
 }
 
 export function TableCell({ children, className }: TableCellProps) {
-  return <td className={cn('text-foreground px-5 text-sm font-normal', className)}>{children}</td>;
+  return (
+    <td className={cn('text-foreground px-4 text-sm font-normal first:pl-5 last:pr-5', className)}>
+      {children}
+    </td>
+  );
 }
 
 export interface TableEmptyProps {

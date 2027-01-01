@@ -11,6 +11,7 @@ export interface StudentListItem {
   avatarUrl: string | null;
   organizationId: string | null;
   organizationName: string;
+  enrolledAt: string | null;
   status: StudentStatus;
 }
 

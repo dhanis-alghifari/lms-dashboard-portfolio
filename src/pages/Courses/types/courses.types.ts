@@ -1,21 +1,22 @@
 import type { QueryParams } from '@/utils/queryParams';
 import type { OrganizationItem } from '@/types/organization.types';
 
-export interface CourseListItem {
+/** The values the course form can change. */
+export interface EditableCourse {
   id: string;
   title: string;
   description: string;
   thumbnailUrl: string | null;
+  mentorId: string;
+  organizationIds: string[];
+}
+
+export interface CourseListItem extends EditableCourse {
   organizations: OrganizationItem[];
   isPublished: boolean;
 }
 
-export interface CourseDetail {
-  id: string;
-  title: string;
-  description: string;
-  thumbnailUrl: string | null;
-  organizationIds: string[];
+export interface CourseDetail extends EditableCourse {
   isPublished: boolean;
   updatedAt: string;
 }

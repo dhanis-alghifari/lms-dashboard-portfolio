@@ -9,6 +9,7 @@ const apiCourseSchema = z.object({
   title: z.string(),
   description: z.string(),
   thumbnailUrl: z.string(),
+  mentorId: apiIdSchema.nullish(),
   // Omitted while the course is unpublished.
   publishedAt: z.string().nullish(),
   updatedAt: z.string(),
@@ -74,3 +75,5 @@ export const apiMentorListResponseSchema = z.object({
 });
 
 export const apiModuleResponseSchema = z.object({ data: apiModuleSchema });
+
+export type ApiCourse = z.infer<typeof apiCourseSchema>;

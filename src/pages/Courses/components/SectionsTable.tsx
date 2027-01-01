@@ -1,10 +1,11 @@
 import { Link } from 'react-router';
 import { Table } from '@/components/Table';
-import { formatModuleCount } from '@/utils/formatDuration';
+import { useTableSort } from '@/hooks/useTableSort';
 import { SECTION_COLUMNS } from '../constants/courses.constants';
-import { useGetSectionTotals } from '../hooks/useCourseContent';
-import type { CourseSection, SectionAddress } from '../types/courses.types';
+import { useGetSectionModuleCounts } from '../hooks/useCourseContent';
+import type { CourseSection } from '../types/courses.types';
 import { ContentRowActions } from './ContentRowActions';
+import { ModuleCount } from './ModuleCount';
 
 interface SectionsTableProps {
   courseId: string;
@@ -16,12 +17,6 @@ interface SectionsTableProps {
   onDelete: (section: CourseSection) => void;
 }
 
-function SectionModuleCount(address: SectionAddress) {
-  const { data, isLoading } = useGetSectionTotals(address);
-  if (isLoading) return <span className="text-muted-foreground">…</span>;
-  return <>{data ? formatModuleCount(data.moduleCount) : '-'}</>;
-}
-
 export function SectionsTable({
   courseId,
   sections,
@@ -31,6 +26,17 @@ export function SectionsTable({
   onMove,
   onDelete,
 }: SectionsTableProps) {
+  const moduleCounts = useGetSectionModuleCounts(courseId, sections);
+  const { sortedRows, sort, toggleSort } = useTableSort(
+    sections,
+    {
+      position: ({ position }) => position,
+      name: ({ name }) => name,
+      modules: ({ position }) => moduleCounts.get(position)?.data?.moduleCount ?? 0,
+    },
+    { key: 'position', direction: 'asc' }
+  );
+
   const renderRows = () => {
     if (isLoading) return <Table.Skeleton columns={SECTION_COLUMNS} rowCount={2} />;
     if (sections.length === 0) {
@@ -41,7 +47,7 @@ export function SectionsTable({
         />
       );
     }
-    return sections.map((section) => (
+    return sortedRows.map((section) => (
       <Table.Row key={section.position} className="h-13.25">
         <Table.Cell>{section.position}</Table.Cell>
         <Table.Cell className="truncate">
@@ -53,7 +59,7 @@ export function SectionsTable({
           </Link>
         </Table.Cell>
         <Table.Cell>
-          <SectionModuleCount courseId={courseId} sectionPosition={section.position} />
+          <ModuleCount totals={moduleCounts.get(section.position)} />
         </Table.Cell>
         <Table.Cell className="text-right">
           <ContentRowActions
@@ -71,7 +77,7 @@ export function SectionsTable({
 
   return (
     <Table>
-      <Table.Header columns={SECTION_COLUMNS} />
+      <Table.Header columns={SECTION_COLUMNS} sort={sort} onSort={toggleSort} />
       <Table.Body>{renderRows()}</Table.Body>
     </Table>
   );

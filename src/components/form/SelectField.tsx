@@ -47,8 +47,8 @@ export function SelectField({
           <span className="truncate">
             <Select.Value placeholder={placeholder} />
           </span>
-          <Select.Icon className="text-muted-foreground">
-            <Icon.ChevronDown className="size-4 shrink-0" />
+          <Select.Icon className="opacity-60">
+            <Icon.ChevronDown />
           </Select.Icon>
         </Select.Trigger>
 

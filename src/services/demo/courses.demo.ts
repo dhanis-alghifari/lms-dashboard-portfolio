@@ -69,10 +69,21 @@ function createCourse(body: unknown) {
   });
 }
 
+// Like the API, every field is optional and only the ones sent are changed.
+const courseChanges = courseBody.extend({ published: z.boolean() }).partial();
+
 function updateCourse(courseId: string, body: unknown) {
-  const { published } = parseBody(z.object({ published: z.boolean() }), body);
+  const { published, mentorId, organizationIds, ...fields } = parseBody(courseChanges, body);
+  const course = findCourse(courseId);
   const now = new Date().toISOString();
-  Object.assign(findCourse(courseId), { publishedAt: published ? now : null, updatedAt: now });
+  Object.assign(course, fields, { updatedAt: now });
+  if (mentorId !== undefined) course.mentorId = String(mentorId);
+  if (organizationIds) course.organizationIds = organizationIds.map(String);
+  if (published !== undefined) course.publishedAt = published ? now : null;
+}
+
+function deleteCourse(courseId: string) {
+  courses.splice(courses.indexOf(findCourse(courseId)), 1);
 }
 
 export const courseRoutes = [
@@ -84,6 +95,7 @@ export const courseRoutes = [
     return { data: { ...toCourseResponse(course), organizationIds: course.organizationIds } };
   }),
   route('PATCH', `${COURSES}/:courseId`, ({ params, body }) => updateCourse(params[0], body)),
+  route('DELETE', `${COURSES}/:courseId`, ({ params }) => deleteCourse(params[0])),
   route('GET', `${COURSES}/:courseId/count`, ({ params }) => ({
     data: summarize(findCourse(params[0]).sections.flatMap((section) => section.modules)),
   })),

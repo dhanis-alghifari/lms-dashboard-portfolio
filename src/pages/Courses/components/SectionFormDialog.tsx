@@ -60,7 +60,7 @@ export function SectionFormDialog({ courseId, section, onClose, onSaved }: Secti
             />
             <FormError message={saveMutation.error?.message} />
           </Dialog.Body>
-          <Dialog.Footer className="pt-5">
+          <Dialog.Footer>
             <Button variant="secondary" onClick={handleClose} disabled={isPending}>
               <Button.Label>Cancel</Button.Label>
             </Button>

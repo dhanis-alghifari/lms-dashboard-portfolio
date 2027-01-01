@@ -10,25 +10,34 @@ import { TextAreaField } from '@/components/form/TextAreaField';
 import { TextField } from '@/components/form/TextField';
 import { useOrganizations } from '@/hooks/useOrganizations';
 import { INITIAL_COURSE_FORM } from '../constants/courses.constants';
-import { useCreateCourse, useGetMentors } from '../hooks/useCourses';
+import { useGetMentors, useSaveCourse } from '../hooks/useCourses';
 import { courseFormSchema, type CourseFormData } from '../schema/course.schema';
+import type { EditableCourse } from '../types/courses.types';
 
-interface CreateCourseDialogProps {
-  isOpen: boolean;
+interface CourseFormDialogProps {
+  /** The course being edited, or null to create one. */
+  course: EditableCourse | null;
   onClose: () => void;
-  onCreated: (title: string) => void;
+  onSaved: (title: string) => void;
 }
 
-export function CreateCourseDialog({ isOpen, onClose, onCreated }: CreateCourseDialogProps) {
+function toFormValues(course: EditableCourse): CourseFormData {
+  const { title, description, thumbnailUrl, mentorId, organizationIds } = course;
+  return { title, description, thumbnailUrl: thumbnailUrl ?? '', mentorId, organizationIds };
+}
+
+// Rendered only while open, so every opening starts from fresh default values.
+export function CourseFormDialog({ course, onClose, onSaved }: CourseFormDialogProps) {
   const mentorsQuery = useGetMentors();
   const organizationsQuery = useOrganizations();
-  const createMutation = useCreateCourse();
-  const { register, control, handleSubmit, reset, formState } = useForm<CourseFormData>({
+  const saveMutation = useSaveCourse(course);
+  const { register, control, handleSubmit, formState } = useForm<CourseFormData>({
     resolver: zodResolver(courseFormSchema),
-    defaultValues: INITIAL_COURSE_FORM,
+    defaultValues: course ? toFormValues(course) : INITIAL_COURSE_FORM,
   });
   const { errors } = formState;
-  const isPending = createMutation.isPending;
+  const isPending = saveMutation.isPending;
+  const submitLabel = course ? 'Update' : 'Create';
   const hasOptionsError = mentorsQuery.isError || organizationsQuery.isError;
 
   const mentorOptions = (mentorsQuery.data ?? []).map(({ id, name }) => ({
@@ -41,32 +50,31 @@ export function CreateCourseDialog({ isOpen, onClose, onCreated }: CreateCourseD
   }));
 
   const handleClose = () => {
-    if (isPending) return;
-    reset();
-    createMutation.reset();
-    onClose();
+    if (!isPending) onClose();
   };
 
-  const onSubmit = (course: CourseFormData) => {
+  const onSubmit = (values: CourseFormData) => {
     if (isPending) return;
-    createMutation.mutate(course, {
+    saveMutation.mutate(values, {
       onSuccess: () => {
-        reset();
-        createMutation.reset();
         onClose();
-        onCreated(course.title);
+        onSaved(values.title);
       },
     });
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleClose}>
-      <Dialog.Content maxWidth="max-w-xl">
+    <Dialog open onOpenChange={handleClose}>
+      <Dialog.Content>
         <Dialog.Header>
-          <Dialog.Title>Add Course</Dialog.Title>
+          <Dialog.Title>{course ? 'Edit Course' : 'Add Course'}</Dialog.Title>
           <Dialog.Close />
         </Dialog.Header>
-        <Dialog.Description>Fill in the course details to create a new course.</Dialog.Description>
+        <Dialog.Description>
+          {course
+            ? 'Fill in the course details to edit course.'
+            : 'Fill in the course details to create a new course.'}
+        </Dialog.Description>
 
         <form noValidate onSubmit={handleSubmit(onSubmit)}>
           <Dialog.Body className="gap-6">
@@ -75,9 +83,11 @@ export function CreateCourseDialog({ isOpen, onClose, onCreated }: CreateCourseD
               control={control}
               render={({ field }) => (
                 <ImageUploadField
-                  label="Thumbnail (optional)"
+                  label="Thumbnail"
                   value={field.value}
                   onChange={field.onChange}
+                  // The API can replace a saved thumbnail but has no way to clear it.
+                  canRemove={!course?.thumbnailUrl}
                   disabled={isPending}
                 />
               )}
@@ -117,7 +127,7 @@ export function CreateCourseDialog({ isOpen, onClose, onCreated }: CreateCourseD
               render={({ field }) => (
                 <MultiSelectField
                   label="Organization"
-                  placeholder="Select organization"
+                  placeholder="Select Organization"
                   value={field.value}
                   onChange={field.onChange}
                   options={organizationOptions}
@@ -130,17 +140,17 @@ export function CreateCourseDialog({ isOpen, onClose, onCreated }: CreateCourseD
               message={
                 hasOptionsError
                   ? 'Mentors or organizations could not be loaded. Close this form and try again.'
-                  : createMutation.error?.message
+                  : saveMutation.error?.message
               }
             />
           </Dialog.Body>
 
-          <Dialog.Footer className="pt-5">
+          <Dialog.Footer>
             <Button variant="secondary" onClick={handleClose} disabled={isPending}>
               <Button.Label>Cancel</Button.Label>
             </Button>
             <Button type="submit" disabled={isPending || hasOptionsError}>
-              <Button.Label>{isPending ? 'Creating...' : 'Create'}</Button.Label>
+              <Button.Label>{isPending ? 'Saving...' : submitLabel}</Button.Label>
             </Button>
           </Dialog.Footer>
         </form>

@@ -12,19 +12,12 @@ export function IconChevronsUpDown({ className }: IconChevronsUpDownProps) {
       viewBox="0 0 16 16"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={cn('size-3.5 shrink-0', className)}
+      className={cn('size-4 shrink-0', className)}
     >
       <path
-        d="M5 6.5L8 3.5L11 6.5"
+        d="M4.67 6L8 2.67L11.33 6M4.67 10L8 13.33L11.33 10"
         stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M5 9.5L8 12.5L11 9.5"
-        stroke="currentColor"
-        strokeWidth="1.25"
+        strokeWidth="1.33"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

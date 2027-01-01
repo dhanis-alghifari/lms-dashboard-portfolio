@@ -32,16 +32,12 @@ export interface DialogContentProps {
   maxWidth?: string;
 }
 
-export function DialogContent({
-  children,
-  className,
-  maxWidth = 'max-w-[500px]',
-}: DialogContentProps) {
+export function DialogContent({ children, className, maxWidth = 'max-w-xl' }: DialogContentProps) {
   const openerRef = useRef<HTMLElement | null>(null);
 
   return (
     <RadixDialog.Portal>
-      <RadixDialog.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" />
+      <RadixDialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-md" />
 
       <RadixDialog.Content
         onOpenAutoFocus={() => {
@@ -53,7 +49,7 @@ export function DialogContent({
         }}
         className={cn(
           'fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-full -translate-x-1/2 -translate-y-1/2 overflow-y-auto',
-          'border-line bg-main text-foreground rounded-xl border p-6 shadow-2xl',
+          'border-line bg-main text-foreground rounded-lg border p-6 shadow-lg',
           maxWidth,
           className
         )}
@@ -70,7 +66,7 @@ export interface DialogHeaderProps {
 }
 
 export function DialogHeader({ children, className }: DialogHeaderProps) {
-  return <div className={cn('flex items-center justify-between pb-5', className)}>{children}</div>;
+  return <div className={cn('pr-8 pb-7.5', className)}>{children}</div>;
 }
 
 export interface DialogTitleProps {
@@ -80,7 +76,12 @@ export interface DialogTitleProps {
 
 export function DialogTitle({ children, className }: DialogTitleProps) {
   return (
-    <RadixDialog.Title className={cn('text-foreground text-lg font-semibold', className)}>
+    <RadixDialog.Title
+      className={cn(
+        'text-foreground text-lg leading-4.5 font-semibold tracking-[-0.45px]',
+        className
+      )}
+    >
       {children}
     </RadixDialog.Title>
   );
@@ -88,7 +89,9 @@ export function DialogTitle({ children, className }: DialogTitleProps) {
 
 export function DialogDescription({ children, className }: DialogTitleProps) {
   return (
-    <RadixDialog.Description className={cn('text-muted-foreground -mt-3 pb-5 text-sm', className)}>
+    <RadixDialog.Description
+      className={cn('text-muted-foreground -mt-6.5 pb-7.5 text-sm', className)}
+    >
       {children}
     </RadixDialog.Description>
   );
@@ -100,7 +103,7 @@ export function DialogCloseButton() {
       <button
         type="button"
         aria-label="Close"
-        className="text-muted-foreground hover:text-foreground hover:bg-line inline-flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors"
+        className="hover:bg-line focus-visible:outline-primary absolute top-3.75 right-3.75 inline-flex size-7 cursor-pointer items-center justify-center rounded-md opacity-60 transition hover:opacity-100 focus-visible:outline-2"
       >
         <Icon.Close className="size-4" />
       </button>
@@ -124,7 +127,7 @@ export interface DialogFooterProps {
 
 export function DialogFooter({ children, className }: DialogFooterProps) {
   return (
-    <div className={cn('flex items-center justify-end gap-3 pt-3', className)}>{children}</div>
+    <div className={cn('flex items-center justify-end gap-2.5 pt-5', className)}>{children}</div>
   );
 }
 

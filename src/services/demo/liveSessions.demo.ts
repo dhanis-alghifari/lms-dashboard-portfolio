@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { API_ENDPOINTS } from '../apiEndpoints';
+import { ApiError } from '../apiError';
 import { createDemoId } from './demoId';
 import { matchesText, paginate, parseBody, route } from './demoRouter';
 import { liveSessionsSeed } from './seed/liveSessions.seed';
@@ -58,7 +59,29 @@ function createSession(body: unknown) {
   });
 }
 
+function findSession(id: string) {
+  const session = sessions.find((item) => item.id === id);
+  if (!session) throw new ApiError(404);
+  return session;
+}
+
+function updateSession(id: string, body: unknown) {
+  const { organizationId, ...fields } = parseBody(sessionBody, body);
+  Object.assign(findSession(id), fields, {
+    organizationId: String(organizationId),
+    updatedAt: new Date().toISOString(),
+  });
+}
+
+function deleteSession(id: string) {
+  sessions.splice(sessions.indexOf(findSession(id)), 1);
+}
+
 export const liveSessionRoutes = [
   route('GET', API_ENDPOINTS.LIVE_SESSIONS, ({ query }) => listSessions(query)),
   route('POST', API_ENDPOINTS.LIVE_SESSIONS, ({ body }) => createSession(body)),
+  route('PATCH', `${API_ENDPOINTS.LIVE_SESSIONS}/:id`, ({ params, body }) =>
+    updateSession(params[0], body)
+  ),
+  route('DELETE', `${API_ENDPOINTS.LIVE_SESSIONS}/:id`, ({ params }) => deleteSession(params[0])),
 ];

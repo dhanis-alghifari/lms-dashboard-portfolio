@@ -28,6 +28,7 @@ export const studentsSeed = FIRST_NAMES.flatMap((firstName, row) =>
       email: `${firstName}.${lastName}@example.com`.toLowerCase(),
       organizationId: organization.id,
       organization,
+      createdAt: new Date(Date.now() - (60 + index) * 24 * HOUR_MS).toISOString(),
     };
   })
 );

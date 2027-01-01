@@ -20,17 +20,17 @@ export const INITIAL_INVITE_STUDENT_FORM: InviteStudentFormData = {
 };
 
 export const ENROLLED_STUDENT_COLUMNS: TableColumn[] = [
-  { key: 'studentId', label: 'Student ID', className: 'w-45.75' },
-  { key: 'student', label: 'Student', className: '' },
-  { key: 'organization', label: 'Organization Name', className: 'w-49.5' },
-  { key: 'actions', label: '', className: 'w-20', variant: 'action' },
+  { key: 'studentId', label: 'Student ID', className: 'w-45.75', sortable: true },
+  { key: 'student', label: 'Student', className: '', sortable: true },
+  { key: 'organization', label: 'Organization Name', className: 'w-49.5', sortable: true },
+  { key: 'actions', label: '', className: 'w-18.25', variant: 'action' },
 ];
 
 export const PENDING_STUDENT_COLUMNS: TableColumn[] = [
-  { key: 'email', label: 'Email', className: '' },
-  { key: 'organization', label: 'Organization Name', className: 'w-60' },
-  { key: 'invitedDate', label: 'Invited Date', className: 'w-46' },
-  { key: 'expiresAt', label: 'Expires At', className: 'w-46' },
-  { key: 'acceptedAt', label: 'Accepted At', className: 'w-41.25' },
-  { key: 'actions', label: '', className: 'w-26.25 text-right' },
+  { key: 'email', label: 'Email', className: '', sortable: true },
+  { key: 'organization', label: 'Organization Name', className: 'w-63', sortable: true },
+  { key: 'invitedDate', label: 'Invited Date', className: 'w-45', sortable: true },
+  { key: 'expiresAt', label: 'Expires At', className: 'w-45', sortable: true },
+  { key: 'acceptedAt', label: 'Accepted At', className: 'w-42', sortable: true },
+  { key: 'actions', label: '', className: 'w-25.25', variant: 'action' },
 ];

@@ -14,6 +14,14 @@ const timeFormat = new Intl.DateTimeFormat('en-US', {
   minute: '2-digit',
 });
 
+const inputTimeFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: WIB_TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+const monthFormat = new Intl.DateTimeFormat('en-US', { timeZone: WIB_TIME_ZONE, month: 'long' });
+
 const longDateFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: WIB_TIME_ZONE,
   weekday: 'short',
@@ -37,7 +45,24 @@ export function formatWibLongDate(iso: string): string {
   return longDateFormat.format(new Date(iso));
 }
 
-/** Reads a datetime-local value such as "2026-08-03T19:00" as Jakarta time. */
+/** Form fields keep a Jakarta date and time as "2026-08-03T19:00". */
+export function isoToWibInput(iso: string): string {
+  return `${toWibDateKey(iso)}T${inputTimeFormat.format(new Date(iso))}`;
+}
+
+function getOrdinal(day: number): string {
+  const isTeen = day > 10 && day < 14;
+  return `${day}${(!isTeen && ['', 'st', 'nd', 'rd'][day % 10]) || 'th'}`;
+}
+
+/** "2026-08-03T19:00" becomes "August 3rd, 2026 - 07:00 PM". */
+export function formatWibInput(value: string): string {
+  const iso = wibInputToIso(value);
+  const [year, , day] = value.slice(0, 10).split('-').map(Number);
+  return `${monthFormat.format(new Date(iso))} ${getOrdinal(day)}, ${year} - ${formatWibTime(iso)}`;
+}
+
+/** Reads a form value such as "2026-08-03T19:00" as Jakarta time. */
 export function wibInputToIso(value: string): string {
   return new Date(`${value}:00+07:00`).toISOString();
 }

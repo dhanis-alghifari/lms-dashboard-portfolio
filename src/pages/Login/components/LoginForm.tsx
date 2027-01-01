@@ -26,7 +26,7 @@ export function LoginForm() {
   return (
     <section className="text-foreground grid place-items-center">
       <div className="border-line flex min-h-78 w-full max-w-100 flex-col gap-5 rounded-xl border p-6">
-        <h1 className="text-center text-2xl/8 font-semibold">Sign in</h1>
+        <h1 className="text-center text-2xl/8 font-semibold tracking-[-0.6px]">Sign In</h1>
         {!configured && (
           <p role="alert">
             Set up Firebase Web and the API URL in .env.local following the README, then restart or
@@ -52,12 +52,12 @@ export function LoginForm() {
           </div>
         ) : (
           <Form.Root noValidate className="flex flex-col gap-5" onSubmit={handleSubmit(login)}>
-            <Form.Field name="email" className="flex flex-col gap-2">
+            <Form.Field name="email" className="flex flex-col gap-3.5">
               <Form.Label className="text-sm leading-3.5 font-medium">Email</Form.Label>
               <Form.Control asChild>
                 <input
                   {...register('email')}
-                  className="border-input bg-main placeholder:text-muted-foreground h-8.5 w-full rounded-md border px-3"
+                  className="border-input bg-main placeholder:text-muted-foreground/80 shadow-soft h-8.5 w-full rounded-md border px-3 text-[13px]"
                   autoComplete="username"
                   type="email"
                   placeholder="Enter your email"
@@ -71,13 +71,13 @@ export function LoginForm() {
               )}
             </Form.Field>
 
-            <Form.Field name="password" className="flex flex-col gap-2">
+            <Form.Field name="password" className="flex flex-col gap-3.5">
               <Form.Label className="text-sm leading-3.5 font-medium">Password</Form.Label>
               <div className="relative w-full">
                 <Form.Control asChild>
                   <input
                     {...register('password')}
-                    className="border-input bg-main placeholder:text-muted-foreground h-8.5 w-full rounded-md border px-3 pr-10"
+                    className="border-input bg-main placeholder:text-muted-foreground/80 shadow-soft h-8.5 w-full rounded-md border px-3 pr-10 text-[13px]"
                     autoComplete="current-password"
                     type={showPassword ? 'text' : 'password'}
                     placeholder="Enter your password"
@@ -104,9 +104,9 @@ export function LoginForm() {
               <button
                 type="submit"
                 disabled={isPending || !configured}
-                className="bg-primary text-primary-foreground hover:bg-primary-hover h-8.5 w-full cursor-pointer rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                className="bg-primary text-primary-foreground hover:bg-primary-hover shadow-soft h-8.5 w-full cursor-pointer rounded-md text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isPending ? 'Loading...' : 'Sign in'}
+                {isPending ? 'Loading...' : 'Sign In'}
               </button>
             </Form.Submit>
           </Form.Root>

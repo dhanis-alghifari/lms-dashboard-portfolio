@@ -51,7 +51,7 @@ export function ContentHeader({ title, course, totals, updatedAt, actions }: Con
       </div>
       <CourseThumbnail
         src={course.thumbnailUrl}
-        className="aspect-[456/300] w-2/5 max-w-114 rounded-xl"
+        className="aspect-[456/300] w-41/100 max-w-114 rounded-xl"
       />
     </header>
   );

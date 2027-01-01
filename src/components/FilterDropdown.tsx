@@ -33,14 +33,14 @@ export function FilterDropdownTrigger({
       aria-label={label}
       className={cn(
         'border-input bg-main text-foreground flex h-8.5 w-42 items-center justify-between rounded-md border px-3',
-        'text-sm',
+        'shadow-soft cursor-pointer text-[13px]',
         '[&>span[data-placeholder]]:text-muted-foreground',
         className
       )}
     >
       <Select.Value placeholder={placeholder} />
-      <Select.Icon className="text-muted-foreground">
-        <Icon.ChevronDown className="size-4 shrink-0" />
+      <Select.Icon className="opacity-60">
+        <Icon.ChevronDown />
       </Select.Icon>
     </Select.Trigger>
   );

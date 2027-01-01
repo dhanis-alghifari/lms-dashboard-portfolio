@@ -9,12 +9,14 @@ import {
   apiCourseResponseSchema,
   apiMentorListResponseSchema,
   apiTotalsResponseSchema,
+  type ApiCourse,
 } from '../schema/coursesApi.schema';
 import type {
   ContentTotals,
   CourseDetail,
   CourseFilterParams,
   CourseListItem,
+  EditableCourse,
   ListPage,
   MentorOption,
 } from '../types/courses.types';
@@ -25,21 +27,32 @@ export function getCoursePath(courseId: string) {
   return `${API_ENDPOINTS.COURSES}/${courseId}`;
 }
 
+function toCourse(course: ApiCourse) {
+  return {
+    id: course.id,
+    title: course.title,
+    description: course.description,
+    thumbnailUrl: course.thumbnailUrl || null,
+    mentorId: course.mentorId ?? '',
+    isPublished: Boolean(course.publishedAt),
+  };
+}
+
 export async function fetchCourses(filters: CourseFilterParams): Promise<ListPage<CourseListItem>> {
   const response = await api.get(`${API_ENDPOINTS.COURSES}?${createQueryParams(filters)}`);
   const { data, meta } = apiCourseListResponseSchema.parse(response);
 
   return {
-    items: data.map((course) => ({
-      id: course.id,
-      title: course.title,
-      description: course.description,
-      thumbnailUrl: course.thumbnailUrl || null,
-      organizations: (course.organizationCourses ?? []).flatMap(({ organization }) =>
+    items: data.map((course) => {
+      const organizations = (course.organizationCourses ?? []).flatMap(({ organization }) =>
         organization ? [organization] : []
-      ),
-      isPublished: Boolean(course.publishedAt),
-    })),
+      );
+      return {
+        ...toCourse(course),
+        organizations,
+        organizationIds: organizations.map(({ id }) => id),
+      };
+    }),
     total: meta.total,
   };
 }
@@ -47,12 +60,8 @@ export async function fetchCourses(filters: CourseFilterParams): Promise<ListPag
 export async function fetchCourse(courseId: string): Promise<CourseDetail> {
   const { data } = apiCourseResponseSchema.parse(await api.get(getCoursePath(courseId)));
   return {
-    id: data.id,
-    title: data.title,
-    description: data.description,
-    thumbnailUrl: data.thumbnailUrl || null,
+    ...toCourse(data),
     organizationIds: data.organizationIds ?? [],
-    isPublished: Boolean(data.publishedAt),
     updatedAt: data.updatedAt,
   };
 }
@@ -77,6 +86,22 @@ export async function fetchMentors(): Promise<MentorOption[]> {
 
 export function createCourse({ mentorId, organizationIds, ...fields }: CourseFormData) {
   return api.post(API_ENDPOINTS.COURSES, buildApiBody(fields, { mentorId, organizationIds }));
+}
+
+export function updateCourse(
+  current: EditableCourse,
+  { mentorId, organizationIds, thumbnailUrl, ...fields }: CourseFormData
+) {
+  const hasNewThumbnail = thumbnailUrl !== (current.thumbnailUrl ?? '');
+  const body = buildApiBody(
+    { ...fields, thumbnailUrl: hasNewThumbnail ? thumbnailUrl : undefined },
+    { mentorId, organizationIds }
+  );
+  return api.patch(getCoursePath(current.id), body);
+}
+
+export function deleteCourse(courseId: string) {
+  return api.delete(getCoursePath(courseId));
 }
 
 export function setCoursePublished(courseId: string, published: boolean) {

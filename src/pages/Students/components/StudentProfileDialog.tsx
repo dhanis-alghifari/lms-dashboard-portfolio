@@ -1,6 +1,9 @@
+import { VisuallyHidden } from 'radix-ui';
 import { Avatar } from '@/components/Avatar';
 import { Card } from '@/components/Card';
 import { Dialog } from '@/components/Dialog';
+import { Icon } from '@/components/icons';
+import { toWibDateKey } from '@/utils/wibDate';
 import type { StudentListItem } from '../types/students.types';
 import { StudentSessionCalendar } from './StudentSessionCalendar';
 
@@ -9,36 +12,46 @@ interface StudentProfileDialogProps {
   onClose: () => void;
 }
 
-// Part of the design, but the API has no field for these yet.
+// The design shows a country and a progress status too. The API has no status field, so the
+// status badge is left out, while the country keeps its place.
 const NOT_AVAILABLE = '-';
 
 export function StudentProfileDialog({ student, onClose }: StudentProfileDialogProps) {
+  const enrolledOn = student.enrolledAt ? toWibDateKey(student.enrolledAt) : NOT_AVAILABLE;
   const details = [
-    { label: 'Student ID', value: student.studentId },
-    { label: 'Status', value: NOT_AVAILABLE },
-    { label: 'Country', value: NOT_AVAILABLE },
-    { label: 'Enrolled At', value: NOT_AVAILABLE },
-    { label: 'Cohort', value: student.organizationName },
+    { label: 'Student ID', value: student.studentId, icon: <Icon.IdCard /> },
+    { label: 'Country', value: NOT_AVAILABLE, icon: <Icon.Location /> },
+    { label: 'Enrolled', value: `Enrolled At ${enrolledOn}`, icon: <Icon.Calendar /> },
+    { label: 'Cohort', value: student.organizationName, icon: <Icon.Briefcase /> },
   ];
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <Dialog.Content maxWidth="max-w-200">
-        <div className="flex justify-end">
-          <Dialog.Close />
-        </div>
-        <div className="flex flex-col items-center gap-5 pb-10">
+      <Dialog.Content maxWidth="max-w-200" className="rounded-xl">
+        <Dialog.Close />
+        <div className="flex flex-col items-center gap-3.5 pt-9 pb-9">
           <Avatar
             initials={student.initials}
             src={student.avatarUrl}
             alt={student.name}
-            className="bg-surface size-24 text-4xl font-semibold"
+            className="mb-1.5 size-24 text-4xl font-semibold"
           />
-          <Dialog.Title className="text-center wrap-anywhere">{student.name}</Dialog.Title>
+          <div className="flex items-center gap-1">
+            <Dialog.Title className="text-center leading-7 tracking-normal wrap-anywhere">
+              {student.name}
+            </Dialog.Title>
+            {/* Students can only join through an invitation sent to their email address. */}
+            <span role="img" aria-label="Verified email" title="Verified email">
+              <Icon.Verified className="text-live-session size-5" />
+            </span>
+          </div>
           <dl className="flex flex-wrap justify-center gap-x-4.5 gap-y-2 text-sm">
-            {details.map(({ label, value }) => (
-              <div key={label} className="flex gap-1.5">
-                <dt className="text-muted-foreground">{label}</dt>
+            {details.map(({ label, value, icon }) => (
+              <div key={label} title={label} className="flex items-center gap-1.5">
+                <dt className="text-muted-foreground">
+                  {icon}
+                  <VisuallyHidden.Root>{label}</VisuallyHidden.Root>
+                </dt>
                 <dd className="wrap-anywhere">{value}</dd>
               </div>
             ))}
@@ -47,7 +60,9 @@ export function StudentProfileDialog({ student, onClose }: StudentProfileDialogP
 
         <Card>
           <Card.Header className="px-5 py-4">
-            <h2 className="text-base font-semibold">Course Calendar &amp; Session Logs</h2>
+            <h2 className="text-base font-semibold tracking-[-0.4px]">
+              Course Calendar &amp; Session Logs
+            </h2>
           </Card.Header>
           <StudentSessionCalendar student={student} />
         </Card>

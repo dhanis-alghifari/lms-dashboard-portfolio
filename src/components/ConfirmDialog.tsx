@@ -34,13 +34,13 @@ export function ConfirmDialog({
           <Dialog.Title>{title}</Dialog.Title>
           <Dialog.Close />
         </Dialog.Header>
-        <Dialog.Description className="wrap-anywhere">{description}</Dialog.Description>
+        <Dialog.Description className="pb-0 wrap-anywhere">{description}</Dialog.Description>
         <FormError message={error?.message} />
         <Dialog.Footer>
           <Button variant="secondary" onClick={handleClose} disabled={isPending}>
             <Button.Label>Cancel</Button.Label>
           </Button>
-          <Button className="bg-error hover:bg-error/90" onClick={onConfirm} disabled={isPending}>
+          <Button variant="danger" onClick={onConfirm} disabled={isPending}>
             <Button.Label>{isPending ? 'Please wait...' : confirmLabel}</Button.Label>
           </Button>
         </Dialog.Footer>

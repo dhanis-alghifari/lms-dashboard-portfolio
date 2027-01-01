@@ -21,6 +21,13 @@ export function IconCalendar({ className }: IconCalendarProps) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      <path
+        d="M8 9.13H8.01M5.53 9.13H5.54M5.53 11.13H5.54"
+        stroke="currentColor"
+        strokeWidth="1.33"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

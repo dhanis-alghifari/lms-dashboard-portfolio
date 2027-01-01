@@ -10,6 +10,7 @@ export const apiStudentItemSchema = z.object({
   email: z.string(),
   gender: z.string().nullish(),
   organizationId: apiIdSchema.nullish(),
+  createdAt: z.string().nullish(),
   organization: apiOrganizationItemSchema.pick({ name: true }).nullish(),
 });
 

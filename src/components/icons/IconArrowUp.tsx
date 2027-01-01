@@ -15,9 +15,9 @@ export function IconArrowUp({ className }: IconArrowUpProps) {
       className={cn('size-4 shrink-0', className)}
     >
       <path
-        d="M8 12.67V3.33M3.67 7.67L8 3.33L12.33 7.67"
+        d="M8 12.67V3.33M3.33 8L8 3.33L12.67 8"
         stroke="currentColor"
-        strokeWidth="1.2"
+        strokeWidth="1.33"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

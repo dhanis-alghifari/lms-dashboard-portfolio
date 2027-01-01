@@ -110,16 +110,12 @@ export function StudentsPage() {
         <div className="flex flex-col gap-2">
           <PageHeader.Title>Students</PageHeader.Title>
           <PageHeader.Description>
-            Manage enrolled students and pending invitations
+            Track student progress and update student profiles
           </PageHeader.Description>
         </div>
 
         <PageHeader.Action>
-          <Button
-            variant="primary"
-            className="cursor-pointer"
-            onClick={() => setIsInviteOpen(true)}
-          >
+          <Button onClick={() => setIsInviteOpen(true)}>
             <Button.Icon>
               <Icon.Plus />
             </Button.Icon>

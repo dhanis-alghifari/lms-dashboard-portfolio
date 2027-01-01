@@ -9,6 +9,8 @@ import { api } from './api';
 import { API_ENDPOINTS } from './apiEndpoints';
 import { apiIdSchema, buildApiBody } from './apiId';
 
+const getSessionPath = (id: string) => `${API_ENDPOINTS.LIVE_SESSIONS}/${apiIdSchema.parse(id)}`;
+
 const apiLiveSessionListResponseSchema = z.object({
   data: z.array(
     z.object({
@@ -61,4 +63,14 @@ export async function fetchLiveSessionsBetween(
 // On the real API this also creates a Zoom meeting.
 export function createLiveSession({ organizationId, ...session }: NewLiveSession) {
   return api.post(API_ENDPOINTS.LIVE_SESSIONS, buildApiBody({ ...session }, { organizationId }));
+}
+
+// The API changes its own record only. An existing Zoom meeting keeps its original time.
+export function updateLiveSession(id: string, { organizationId, ...session }: NewLiveSession) {
+  return api.patch(getSessionPath(id), buildApiBody({ ...session }, { organizationId }));
+}
+
+// On the real API this also deletes the Zoom meeting.
+export function deleteLiveSession(id: string) {
+  return api.delete(getSessionPath(id));
 }

@@ -3,15 +3,28 @@ import { VisuallyHidden } from 'radix-ui';
 import { Icon } from '@/components/icons';
 import { cn } from '@/utils/cn';
 import type { CalendarDay, CalendarMonth, CalendarVariant } from './calendar.types';
-import { formatMonth, getCalendarWeeks, isSupportedMonth, shiftMonth } from './calendar.utils';
+import {
+  formatDateKey,
+  formatMonth,
+  getCalendarWeeks,
+  isSupportedMonth,
+  shiftMonth,
+} from './calendar.utils';
 
 export interface CalendarProps {
-  /** compact fits in a dialog and starts on Sunday, expanded fills a page and starts on Monday. */
+  /**
+   * compact fits in a dialog, expanded fills a page and picker fits in a popover. As in the
+   * design, only the expanded one starts its week on Monday.
+   */
   variant: CalendarVariant;
   month: CalendarMonth;
   onMonthChange: (month: CalendarMonth) => void;
   /** Today as YYYY-MM-DD, in the timezone the caller works with. */
   today?: string;
+  /** Turns every date into a button. */
+  onSelectDate?: (dateKey: string) => void;
+  /** The chosen date as YYYY-MM-DD. */
+  selectedDate?: string;
   /** Adds content under a date. Empty positions of the compact variant don't call it. */
   renderDay?: (day: CalendarDay) => React.ReactNode;
   className?: string;
@@ -44,9 +57,23 @@ const VARIANTS = {
     headRow: 'bg-surface/40 h-10 text-[13px]',
     headCell: 'border-line border-r border-b font-normal last:border-r-0',
     cell: 'border-line h-24 border-r border-b p-0 last:border-r-0',
-    day: 'relative flex h-24 flex-col gap-2 p-4',
+    day: 'relative flex h-23.75 flex-col gap-2 p-4',
     number: 'text-sm leading-5 font-semibold',
     today: 'bg-surface/40',
+  },
+  picker: {
+    weekStartsOn: 0,
+    titleFormat: 'long',
+    toolbar: 'justify-between pb-2',
+    title: 'text-sm font-medium',
+    previous: '-order-1',
+    next: '',
+    headRow: 'text-muted-foreground h-8 text-xs',
+    headCell: 'font-normal',
+    cell: 'p-0.5',
+    day: 'grid h-8 w-full place-items-center rounded-md',
+    number: 'text-[13px]',
+    today: '',
   },
 } as const;
 
@@ -55,6 +82,8 @@ export function Calendar({
   month,
   onMonthChange,
   today,
+  onSelectDate,
+  selectedDate,
   renderDay,
   className,
 }: CalendarProps) {
@@ -66,7 +95,7 @@ export function Calendar({
 
   const renderMonthButton = (label: string, step: 1 | -1) => {
     const target = shiftMonth(month, step);
-    const ArrowIcon = step === 1 ? Icon.ChevronRight : Icon.ChevronLeft;
+    const ArrowIcon = step === 1 ? Icon.CaretRight : Icon.CaretLeft;
     return (
       <button
         type="button"
@@ -77,7 +106,7 @@ export function Calendar({
           step === 1 ? styles.next : styles.previous
         )}
       >
-        <ArrowIcon className="size-4" />
+        <ArrowIcon />
         <VisuallyHidden.Root>{label}</VisuallyHidden.Root>
       </button>
     );
@@ -86,8 +115,9 @@ export function Calendar({
   const renderDate = (date: CalendarDay) => {
     if (variant === 'compact' && date.isOutsideMonth) return null;
     const isToday = date.dateKey === today;
-    return (
-      <div className={cn(styles.day, isToday && styles.today)}>
+    const isSelected = date.dateKey === selectedDate;
+    const content = (
+      <>
         <time
           dateTime={date.dateKey}
           aria-current={isToday ? 'date' : undefined}
@@ -95,14 +125,34 @@ export function Calendar({
             'text-muted-foreground',
             styles.number,
             date.isOutsideMonth && 'opacity-50',
-            isToday && 'text-foreground'
+            isToday && 'text-foreground',
+            isSelected && 'text-primary-foreground opacity-100'
           )}
         >
           {date.day}
         </time>
         {renderDay?.(date)}
-      </div>
+      </>
     );
+
+    if (onSelectDate) {
+      return (
+        <button
+          type="button"
+          aria-label={formatDateKey(date.dateKey)}
+          aria-pressed={isSelected}
+          onClick={() => onSelectDate(date.dateKey)}
+          className={cn(
+            styles.day,
+            'hover:bg-line focus-visible:outline-primary cursor-pointer transition-colors focus-visible:outline-2',
+            isSelected && 'bg-primary hover:bg-primary-hover'
+          )}
+        >
+          {content}
+        </button>
+      );
+    }
+    return <div className={cn(styles.day, isToday && styles.today)}>{content}</div>;
   };
 
   return (

@@ -21,7 +21,7 @@ export function TextField({ label, error, hint, className, ...inputProps }: Text
         className={cn(
           FIELD_BOX_STYLES,
           FIELD_STATE_STYLES,
-          'placeholder:text-muted-foreground h-8.5 px-3 scheme-dark'
+          'placeholder:text-muted-foreground/80 h-8.5 px-3 scheme-dark'
         )}
         {...inputProps}
       />

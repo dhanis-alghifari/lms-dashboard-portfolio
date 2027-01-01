@@ -1,4 +1,5 @@
 import { Table } from '@/components/Table';
+import { useTableSort } from '@/hooks/useTableSort';
 import { formatDuration } from '@/utils/formatDuration';
 import { MODULE_COLUMNS } from '../constants/courses.constants';
 import type { CourseModule } from '../types/courses.types';
@@ -22,6 +23,18 @@ export function ModulesTable({
   onMove,
   onDelete,
 }: ModulesTableProps) {
+  const { sortedRows, sort, toggleSort } = useTableSort(
+    modules,
+    {
+      position: ({ position }) => position,
+      title: ({ title }) => title,
+      type: ({ type }) => type,
+      duration: ({ durationSeconds }) => durationSeconds ?? 0,
+      preview: ({ videoUrl }) => (videoUrl ? 0 : 1),
+    },
+    { key: 'position', direction: 'asc' }
+  );
+
   const renderRows = () => {
     if (isLoading) return <Table.Skeleton columns={MODULE_COLUMNS} rowCount={5} />;
     if (modules.length === 0) {
@@ -32,7 +45,7 @@ export function ModulesTable({
         />
       );
     }
-    return modules.map((module) => (
+    return sortedRows.map((module) => (
       <Table.Row key={module.position}>
         <Table.Cell>{module.position}</Table.Cell>
         <Table.Cell>
@@ -60,7 +73,7 @@ export function ModulesTable({
 
   return (
     <Table className="min-w-200">
-      <Table.Header columns={MODULE_COLUMNS} />
+      <Table.Header columns={MODULE_COLUMNS} sort={sort} onSort={toggleSort} />
       <Table.Body>{renderRows()}</Table.Body>
     </Table>
   );

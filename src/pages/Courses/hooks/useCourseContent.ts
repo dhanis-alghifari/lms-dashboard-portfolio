@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  queryOptions,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { COURSE_QUERY_KEYS } from '../constants/courses.constants';
 import {
   createModule,
@@ -36,11 +42,24 @@ export function useGetSection(address: SectionAddress) {
   });
 }
 
-export function useGetSectionTotals(address: SectionAddress) {
-  return useQuery({
+const sectionTotalsOptions = (address: SectionAddress) =>
+  queryOptions({
     queryKey: COURSE_QUERY_KEYS.sectionTotals(address),
     queryFn: () => fetchSectionTotals(address),
   });
+
+export function useGetSectionTotals(address: SectionAddress) {
+  return useQuery(sectionTotalsOptions(address));
+}
+
+/** Module counts by section position. */
+export function useGetSectionModuleCounts(courseId: string, sections: CourseSection[]) {
+  const results = useQueries({
+    queries: sections.map(({ position }) =>
+      sectionTotalsOptions({ courseId, sectionPosition: position })
+    ),
+  });
+  return new Map(sections.map(({ position }, index) => [position, results[index]]));
 }
 
 export function useGetModules(address: SectionAddress, page: PageParams) {

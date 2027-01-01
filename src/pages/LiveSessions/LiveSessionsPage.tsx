@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { CohortFilter } from '@/components/CohortFilter';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ErrorState } from '@/components/ErrorState';
 import { Icon } from '@/components/icons';
 import { PageHeader } from '@/components/PageHeader';
@@ -11,18 +12,20 @@ import { Toast } from '@/components/Toast';
 import { useActiveCohort } from '@/hooks/useActiveCohort';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useListFilters } from '@/hooks/useListFilters';
-import { useGetLiveSessions } from '@/hooks/useLiveSessions';
+import { useDeleteLiveSession, useGetLiveSessions } from '@/hooks/useLiveSessions';
 import { usePageGuard } from '@/hooks/usePageGuard';
 import { useToast } from '@/hooks/useToast';
-import type { NewLiveSession } from '@/types/liveSession.types';
+import type { LiveSession, NewLiveSession } from '@/types/liveSession.types';
 import { createQueryParams } from '@/utils/queryParams';
 import { toWibDateKey } from '@/utils/wibDate';
-import { CreateLiveSessionDialog } from './components/CreateLiveSessionDialog';
+import { LiveSessionFormDialog } from './components/LiveSessionFormDialog';
 import { LiveSessionsTable } from './components/LiveSessionsTable';
 
 export function LiveSessionsPage() {
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [schedulePath, setSchedulePath] = useState('/schedule');
+  const [form, setForm] = useState<{ session: LiveSession | null } | null>(null);
+  const [sessionToDelete, setSessionToDelete] = useState<LiveSession | null>(null);
+  const [schedulePath, setSchedulePath] = useState<string | null>(null);
+  const deleteMutation = useDeleteLiveSession();
   const { toast, showToast, hideToast } = useToast();
   const filters = useListFilters();
   const { search, page, pageSize, setPage } = filters;
@@ -59,12 +62,25 @@ export function LiveSessionsPage() {
     else void sessionsQuery.refetch();
   };
 
-  const handleCreated = ({ title, organizationId, startAt }: NewLiveSession) => {
+  const handleSaved = ({ title, organizationId, startAt }: NewLiveSession) => {
     const month = toWibDateKey(startAt).slice(0, 7);
     setSchedulePath(`/schedule?${createQueryParams({ month, cohort: organizationId })}`);
-    // The new session can belong to another cohort, so the list moves there to reveal it.
-    filters.updateFilters({ cohort: organizationId, search: '' });
-    showToast('Live session created', title);
+    // The saved session can belong to another cohort, so the list moves there to reveal it.
+    if (!form?.session || organizationId !== cohortId) {
+      filters.updateFilters({ cohort: organizationId, search: '' });
+    }
+    showToast(form?.session ? 'Live session updated' : 'Live session created', title);
+  };
+
+  const handleDelete = () => {
+    if (!sessionToDelete || deleteMutation.isPending) return;
+    deleteMutation.mutate(sessionToDelete.id, {
+      onSuccess: () => {
+        setSessionToDelete(null);
+        setSchedulePath(null);
+        showToast('Live session deleted', sessionToDelete.title);
+      },
+    });
   };
 
   return (
@@ -75,11 +91,7 @@ export function LiveSessionsPage() {
           <PageHeader.Description>Manage and update live sessions</PageHeader.Description>
         </div>
         <PageHeader.Action>
-          <Button
-            className="cursor-pointer"
-            disabled={cohorts.length === 0}
-            onClick={() => setIsCreateOpen(true)}
-          >
+          <Button disabled={cohorts.length === 0} onClick={() => setForm({ session: null })}>
             <Button.Icon>
               <Icon.Plus />
             </Button.Icon>
@@ -90,10 +102,7 @@ export function LiveSessionsPage() {
 
       <Card>
         <Card.Header className="flex h-19 items-center justify-between px-5">
-          <h2 className="text-foreground text-base font-semibold">
-            Live Sessions{' '}
-            <span className="text-muted-foreground text-sm font-normal">({total ?? 0})</span>
-          </h2>
+          <Card.Title count={total ?? 0}>Live Sessions</Card.Title>
           <div className="flex items-center gap-2.5">
             <SearchInput
               value={search}
@@ -113,6 +122,11 @@ export function LiveSessionsPage() {
               cohorts={cohorts}
               isLoading={isLoading}
               isSearching={debouncedQuery !== ''}
+              onEdit={(session) => setForm({ session })}
+              onDelete={(session) => {
+                deleteMutation.reset();
+                setSessionToDelete(session);
+              }}
             />
           )}
         </Card.Body>
@@ -130,13 +144,25 @@ export function LiveSessionsPage() {
         )}
       </Card>
 
-      {isCreateOpen && (
-        <CreateLiveSessionDialog
+      {form && (
+        <LiveSessionFormDialog
+          session={form.session}
           cohorts={cohorts}
-          onClose={() => setIsCreateOpen(false)}
-          onCreated={handleCreated}
+          onClose={() => setForm(null)}
+          onSaved={handleSaved}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={sessionToDelete !== null}
+        title="Delete Live Session"
+        description={`Delete "${sessionToDelete?.title}" and its meeting? This can't be undone.`}
+        confirmLabel="Delete"
+        isPending={deleteMutation.isPending}
+        error={deleteMutation.error}
+        onConfirm={handleDelete}
+        onClose={() => setSessionToDelete(null)}
+      />
 
       <Toast
         isOpen={toast.isOpen}
@@ -144,7 +170,7 @@ export function LiveSessionsPage() {
         title={toast.title}
         description={toast.description}
         variant={toast.variant}
-        action={{ label: 'View in Schedule', to: schedulePath }}
+        action={schedulePath ? { label: 'View in Schedule', to: schedulePath } : undefined}
         duration={8000}
       />
     </div>

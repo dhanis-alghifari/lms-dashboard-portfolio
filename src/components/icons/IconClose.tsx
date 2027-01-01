@@ -17,7 +17,7 @@ export function IconClose({ className }: IconCloseProps) {
       <path
         d="M12 4L4 12M4 4L12 12"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.33"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
