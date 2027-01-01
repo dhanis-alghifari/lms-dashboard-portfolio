@@ -9,6 +9,7 @@ export const apiStudentItemSchema = z.object({
   lastName: z.string().nullish(),
   email: z.string(),
   gender: z.string().nullish(),
+  organizationId: apiIdSchema.nullish(),
   organization: apiOrganizationItemSchema.pick({ name: true }).nullish(),
 });
 
@@ -31,6 +32,21 @@ export const apiStudentInvitationItemSchema = z.object({
 
 export const apiStudentInvitationListResponseSchema = z.object({
   data: z.array(apiStudentInvitationItemSchema),
+  meta: z.object({
+    total: z.number().nonnegative(),
+  }),
+});
+
+export const apiStudentSessionListResponseSchema = z.object({
+  data: z.array(
+    z.object({
+      liveSessionId: apiIdSchema,
+      startAt: z.iso.datetime(),
+      endAt: z.iso.datetime(),
+      isRequired: z.boolean(),
+      segments: z.array(z.object({ joinedAt: z.iso.datetime(), leftAt: z.iso.datetime() })),
+    })
+  ),
   meta: z.object({
     total: z.number().nonnegative(),
   }),

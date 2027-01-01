@@ -19,13 +19,15 @@ const LAST_NAMES = ['Lee', 'Hart', 'Kim', 'Park', 'Ray', 'Tan', 'Bell', 'Wong'];
 export const studentsSeed = FIRST_NAMES.flatMap((firstName, row) =>
   LAST_NAMES.map((lastName, column) => {
     const index = row * LAST_NAMES.length + column;
+    const organization = organizationsSeed[index % organizationsSeed.length];
     return {
       id: String(index + 1),
       code: `STU-${1001 + index}`,
       firstName,
       lastName,
       email: `${firstName}.${lastName}@example.com`.toLowerCase(),
-      organization: organizationsSeed[index % organizationsSeed.length],
+      organizationId: organization.id,
+      organization,
     };
   })
 );

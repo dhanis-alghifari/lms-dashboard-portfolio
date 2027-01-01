@@ -5,6 +5,7 @@ import type { StudentStatus } from '../types/students.types';
 export const STUDENTS_QUERY_KEYS = {
   ENROLLED: 'enrolled-students',
   PENDING: 'pending-invitations',
+  SESSIONS: 'student-sessions',
 } as const;
 
 export const INITIAL_STUDENT_FILTERS = {
@@ -23,6 +24,13 @@ export const ENROLLED_STUDENT_COLUMNS: TableColumn[] = [
   { key: 'student', label: 'Student', className: '' },
   { key: 'organization', label: 'Organization Name', className: 'w-49.5' },
 ];
+
+export const STUDENT_ACTIONS_COLUMN: TableColumn = {
+  key: 'actions',
+  label: '',
+  className: 'w-20',
+  variant: 'action',
+};
 
 export const PENDING_STUDENT_COLUMNS: TableColumn[] = [
   { key: 'email', label: 'Email', className: '' },

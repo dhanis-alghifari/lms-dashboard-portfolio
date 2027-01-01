@@ -21,6 +21,12 @@ const sessionBody = z
     message: 'endAt must be after startAt',
   });
 
+export function getFinishedSessions(organizationId: string) {
+  return sessions.filter(
+    (session) => session.organizationId === organizationId && Date.parse(session.endAt) < Date.now()
+  );
+}
+
 // Like the API, the list is empty without a cohort and starts with the newest session.
 function listSessions(query: URLSearchParams) {
   const organizationId = query.get('organizationId');

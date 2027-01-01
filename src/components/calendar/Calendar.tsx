@@ -30,7 +30,7 @@ const VARIANTS = {
     headRow: 'h-7 text-sm',
     headCell: 'font-normal',
     cell: 'h-14 p-0',
-    day: 'mx-auto flex h-14 max-w-14 flex-col items-center justify-center gap-1 rounded-lg',
+    day: 'mx-auto flex h-14 max-w-14 flex-col items-center gap-1 rounded-lg pt-3.5',
     number: 'text-xl',
     today: '',
   },

@@ -3,6 +3,7 @@ import { API_ENDPOINTS } from '@/services/apiEndpoints';
 import { apiIdSchema, buildApiBody } from '@/services/apiId';
 import { createQueryParams } from '@/utils/queryParams';
 import { INITIAL_STUDENT_FILTERS } from '../constants/students.constants';
+import type { StudentSession } from '../types/attendance.types';
 import type {
   CreateStudentInvitationPayload,
   StudentFilterParams,
@@ -12,6 +13,7 @@ import type {
 } from '../types/students.types';
 import {
   apiStudentListResponseSchema,
+  apiStudentSessionListResponseSchema,
   apiStudentInvitationListResponseSchema,
 } from '../schema/studentsApi.schema';
 
@@ -36,6 +38,7 @@ export async function fetchEnrolledStudents(filters: StudentFilterParams) {
       email: student.email,
       initials,
       avatarUrl: null,
+      organizationId: student.organizationId ?? null,
       organizationName: student.organization?.name ?? EMPTY_TABLE_VALUE,
       status: INITIAL_STUDENT_FILTERS.STATUS,
     };
@@ -72,6 +75,21 @@ export async function fetchPendingInvitations(filters: StudentFilterParams) {
     items: invitations,
     total: response.meta?.total ?? 0,
   };
+}
+
+/** Loads every finished session the student was expected at in one cohort. */
+export async function fetchStudentSessions(studentId: string, organizationId: string) {
+  const sessions: StudentSession[] = [];
+  const path = `${API_ENDPOINTS.STUDENTS}/${apiIdSchema.parse(studentId)}/attendances`;
+  while (true) {
+    const params = createQueryParams({ organizationId, offset: sessions.length, limit: 100 });
+    const response = await api.get(`${path}?${params}`);
+    const { data, meta } = apiStudentSessionListResponseSchema.parse(response);
+    sessions.push(
+      ...data.map(({ liveSessionId, ...session }) => ({ id: liveSessionId, ...session }))
+    );
+    if (!data.length || sessions.length >= meta.total) return sessions;
+  }
 }
 
 export function sendStudentInvitation({ organizationId, email }: CreateStudentInvitationPayload) {

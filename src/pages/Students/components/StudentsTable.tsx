@@ -7,6 +7,7 @@ import type {
   StudentStatus,
 } from '../types/students.types';
 import { InvitationRowActions } from './InvitationRowActions';
+import { StudentRowActions } from './StudentRowActions';
 
 interface StudentsTableProps {
   isLoading?: boolean;
@@ -16,6 +17,8 @@ interface StudentsTableProps {
   invitations: StudentInvitationItem[];
 
   onRevokeInvitation: (invitation: StudentInvitationItem) => void;
+  /** Leave out to hide the row menu. */
+  onViewProfile?: (student: StudentListItem) => void;
 }
 
 export function StudentsTable({
@@ -26,6 +29,7 @@ export function StudentsTable({
   invitations,
 
   onRevokeInvitation,
+  onViewProfile,
 }: StudentsTableProps) {
   const isEnrolled = status === 'enrolled';
   const isEmpty = isEnrolled ? students.length === 0 : invitations.length === 0;
@@ -53,6 +57,11 @@ export function StudentsTable({
             </div>
           </Table.Cell>
           <Table.Cell>{student.organizationName}</Table.Cell>
+          {onViewProfile && (
+            <Table.Cell className="text-right">
+              <StudentRowActions student={student} onViewProfile={onViewProfile} />
+            </Table.Cell>
+          )}
         </Table.Row>
       ));
     }

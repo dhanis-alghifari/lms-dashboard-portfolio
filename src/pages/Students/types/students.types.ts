@@ -9,6 +9,7 @@ export interface StudentListItem {
   email: string;
   initials: string;
   avatarUrl: string | null;
+  organizationId: string | null;
   organizationName: string;
   status: StudentStatus;
 }

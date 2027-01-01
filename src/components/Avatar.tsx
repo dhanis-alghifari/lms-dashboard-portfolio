@@ -21,10 +21,7 @@ export function Avatar({ src, alt, initials, className }: AvatarProps) {
         <RadixAvatar.Image src={src} alt={alt || initials} className="size-full object-cover" />
       )}
 
-      <RadixAvatar.Fallback
-        delayMs={300}
-        className="text-foreground flex size-full items-center justify-center text-xs font-medium"
-      >
+      <RadixAvatar.Fallback delayMs={300} className="flex size-full items-center justify-center">
         {initials}
       </RadixAvatar.Fallback>
     </RadixAvatar.Root>

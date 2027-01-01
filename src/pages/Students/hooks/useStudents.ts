@@ -1,12 +1,17 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { skipToken, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { STUDENTS_QUERY_KEYS } from '../constants/students.constants';
 import {
   revokeStudentInvitation,
   fetchEnrolledStudents,
   fetchPendingInvitations,
+  fetchStudentSessions,
   sendStudentInvitation,
 } from '../http/students.http';
-import type { StudentFilterParams, CreateStudentInvitationPayload } from '../types/students.types';
+import type {
+  StudentFilterParams,
+  CreateStudentInvitationPayload,
+  StudentListItem,
+} from '../types/students.types';
 
 export function useGetPendingInvitations(filters: StudentFilterParams, isEnabled: boolean = true) {
   return useQuery({
@@ -21,6 +26,13 @@ export function useGetEnrolledStudents(filters: StudentFilterParams, isEnabled: 
     queryKey: [STUDENTS_QUERY_KEYS.ENROLLED, filters],
     queryFn: () => fetchEnrolledStudents(filters),
     enabled: isEnabled,
+  });
+}
+
+export function useGetStudentSessions({ id, organizationId }: StudentListItem) {
+  return useQuery({
+    queryKey: [STUDENTS_QUERY_KEYS.SESSIONS, id, organizationId],
+    queryFn: organizationId ? () => fetchStudentSessions(id, organizationId) : skipToken,
   });
 }
 

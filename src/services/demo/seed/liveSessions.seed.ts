@@ -27,8 +27,8 @@ const TOPICS = [
   ['English Code Review', 'Give clear and polite feedback on code.'],
   ['Working with APIs', 'Load data and handle slow or failed requests.'],
 ];
-const DAYS_BETWEEN_SESSIONS = 5;
-const FIRST_SESSION_DAYS_AGO = 25;
+const DAYS_BETWEEN_SESSIONS = 4;
+const FIRST_SESSION_DAYS_AGO = 27;
 
 // Dates are counted from today, so the calendar has sessions whenever the demo is opened.
 function getDateKey(daysFromToday: number) {
