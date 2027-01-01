@@ -37,14 +37,16 @@ export const apiStudentInvitationListResponseSchema = z.object({
   }),
 });
 
+const apiDateTimeSchema = z.iso.datetime({ offset: true });
+
 export const apiStudentSessionListResponseSchema = z.object({
   data: z.array(
     z.object({
       liveSessionId: apiIdSchema,
-      startAt: z.iso.datetime(),
-      endAt: z.iso.datetime(),
+      startAt: apiDateTimeSchema,
+      endAt: apiDateTimeSchema,
       isRequired: z.boolean(),
-      segments: z.array(z.object({ joinedAt: z.iso.datetime(), leftAt: z.iso.datetime() })),
+      segments: z.array(z.object({ joinedAt: apiDateTimeSchema, leftAt: apiDateTimeSchema })),
     })
   ),
   meta: z.object({

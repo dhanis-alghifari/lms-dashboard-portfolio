@@ -23,14 +23,8 @@ export const ENROLLED_STUDENT_COLUMNS: TableColumn[] = [
   { key: 'studentId', label: 'Student ID', className: 'w-45.75' },
   { key: 'student', label: 'Student', className: '' },
   { key: 'organization', label: 'Organization Name', className: 'w-49.5' },
+  { key: 'actions', label: '', className: 'w-20', variant: 'action' },
 ];
-
-export const STUDENT_ACTIONS_COLUMN: TableColumn = {
-  key: 'actions',
-  label: '',
-  className: 'w-20',
-  variant: 'action',
-};
 
 export const PENDING_STUDENT_COLUMNS: TableColumn[] = [
   { key: 'email', label: 'Email', className: '' },

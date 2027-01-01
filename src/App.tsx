@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { isApiMode } from '@/services/dataSource';
 import { watchSession } from '@/services/session';
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router';
 import { useLoginStore } from '@/store/useLoginStore';
@@ -49,11 +48,6 @@ const schedulePage = async () => {
   return { Component: SchedulePage };
 };
 
-// These screens have only been checked against sample data, so API mode keeps the placeholder.
-function sampleDataRoute(title: string, lazy: () => Promise<{ Component: React.ComponentType }>) {
-  return isApiMode ? { element: <DashboardPlaceholder title={title} /> } : { lazy };
-}
-
 function SessionLoading() {
   return <p role="status">Checking your session…</p>;
 }
@@ -88,23 +82,23 @@ const router = createBrowserRouter([
       },
       {
         path: 'courses',
-        ...sampleDataRoute('Courses', coursesPage),
+        lazy: coursesPage,
       },
       {
         path: 'courses/:courseId',
-        ...sampleDataRoute('Courses', courseDetailPage),
+        lazy: courseDetailPage,
       },
       {
         path: 'courses/:courseId/sections/:sectionPosition',
-        ...sampleDataRoute('Courses', sectionDetailPage),
+        lazy: sectionDetailPage,
       },
       {
         path: 'schedule',
-        ...sampleDataRoute('Schedule', schedulePage),
+        lazy: schedulePage,
       },
       {
         path: 'live-sessions',
-        ...sampleDataRoute('Live Sessions', liveSessionsPage),
+        lazy: liveSessionsPage,
       },
       {
         path: 'assignments',

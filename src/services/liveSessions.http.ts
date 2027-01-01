@@ -18,8 +18,11 @@ const apiLiveSessionListResponseSchema = z.object({
       description: z.string(),
       startAt: z.string(),
       endAt: z.string(),
-      // Omitted when the meeting has no link yet.
-      zoomJoinUrl: z.url({ protocol: /^https$/ }).nullish(),
+      // Omitted without a meeting. An unsafe link is dropped instead of failing the whole list.
+      zoomJoinUrl: z
+        .url({ protocol: /^https$/ })
+        .nullish()
+        .catch(null),
     })
   ),
   meta: z.object({ total: z.number().nonnegative() }),

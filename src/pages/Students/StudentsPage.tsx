@@ -11,15 +11,10 @@ import { RevokeInvitationDialog } from './components/RevokeInvitationDialog';
 import { StudentProfileDialog } from './components/StudentProfileDialog';
 import { InviteStudentDialog } from './components/InviteStudentDialog';
 import { Toast } from '@/components/Toast';
-import { isApiMode } from '@/services/dataSource';
 import { useToast } from '@/hooks/useToast';
 import { useOrganizations } from '@/hooks/useOrganizations';
 import { useDebounce } from '@/hooks/useDebounce';
-import {
-  ENROLLED_STUDENT_COLUMNS,
-  PENDING_STUDENT_COLUMNS,
-  STUDENT_ACTIONS_COLUMN,
-} from './constants/students.constants';
+import { ENROLLED_STUDENT_COLUMNS, PENDING_STUDENT_COLUMNS } from './constants/students.constants';
 import { useGetEnrolledStudents, useGetPendingInvitations } from './hooks/useStudents';
 import { useStudentsFilters } from './hooks/useStudentsFilters';
 import type {
@@ -27,11 +22,6 @@ import type {
   StudentInvitationItem,
   StudentListItem,
 } from './types/students.types';
-
-// Profiles have only been checked against sample data, so API mode leaves them out for now.
-const ENROLLED_COLUMNS = isApiMode
-  ? ENROLLED_STUDENT_COLUMNS
-  : [...ENROLLED_STUDENT_COLUMNS, STUDENT_ACTIONS_COLUMN];
 
 export function StudentsPage() {
   const [openStudent, setOpenStudent] = useState<StudentListItem | null>(null);
@@ -104,7 +94,7 @@ export function StudentsPage() {
     }
   }, [isPageOutOfRange, isFetching, lastPage, setPage]);
 
-  const activeColumns = isEnrolledTab ? ENROLLED_COLUMNS : PENDING_STUDENT_COLUMNS;
+  const activeColumns = isEnrolledTab ? ENROLLED_STUDENT_COLUMNS : PENDING_STUDENT_COLUMNS;
 
   const handleRetryStudents = useCallback(() => {
     void refetchStudents();
@@ -185,7 +175,7 @@ export function StudentsPage() {
 
               onRevokeInvitation={setInvitationToRevoke}
 
-              onViewProfile={isApiMode ? undefined : setOpenStudent}
+              onViewProfile={setOpenStudent}
             />
           )}
         </Card.Body>

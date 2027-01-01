@@ -17,8 +17,7 @@ interface StudentsTableProps {
   invitations: StudentInvitationItem[];
 
   onRevokeInvitation: (invitation: StudentInvitationItem) => void;
-  /** Leave out to hide the row menu. */
-  onViewProfile?: (student: StudentListItem) => void;
+  onViewProfile: (student: StudentListItem) => void;
 }
 
 export function StudentsTable({
@@ -57,11 +56,9 @@ export function StudentsTable({
             </div>
           </Table.Cell>
           <Table.Cell>{student.organizationName}</Table.Cell>
-          {onViewProfile && (
-            <Table.Cell className="text-right">
-              <StudentRowActions student={student} onViewProfile={onViewProfile} />
-            </Table.Cell>
-          )}
+          <Table.Cell className="text-right">
+            <StudentRowActions student={student} onViewProfile={onViewProfile} />
+          </Table.Cell>
         </Table.Row>
       ));
     }

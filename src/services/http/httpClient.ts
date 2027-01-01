@@ -2,6 +2,7 @@ import { signOut, type User } from 'firebase/auth';
 import { z } from 'zod';
 import { useLoginStore } from '@/store/useLoginStore';
 import type { ApiClient } from '../api';
+import { API_ENDPOINTS } from '../apiEndpoints';
 import { ApiError } from '../apiError';
 import { queryClient } from '../queryClient';
 import { apiOrigin } from './apiConfig';
@@ -60,9 +61,16 @@ function currentAdmin() {
   return auth.currentUser;
 }
 
+// Invitations are the only writes verified against the real API. Everything else stays read-only
+// because it would change live data, and a new live session also creates a Zoom meeting.
+function write(path: string, method: Method, body?: string) {
+  if (!path.startsWith(API_ENDPOINTS.STUDENT_INVITATIONS)) throw new ApiError(405);
+  return request(currentAdmin(), path, method, body);
+}
+
 export const httpClient: ApiClient = {
   get: (path) => request(currentAdmin(), path, 'GET'),
-  post: async (path, body) => void (await request(currentAdmin(), path, 'POST', body)),
-  patch: async (path, body) => void (await request(currentAdmin(), path, 'PATCH', body)),
-  delete: async (path) => void (await request(currentAdmin(), path, 'DELETE')),
+  post: async (path, body) => void (await write(path, 'POST', body)),
+  patch: async (path, body) => void (await write(path, 'PATCH', body)),
+  delete: async (path) => void (await write(path, 'DELETE')),
 };

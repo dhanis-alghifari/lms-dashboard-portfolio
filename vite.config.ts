@@ -23,9 +23,11 @@ export default defineConfig(({ mode, command }) => {
       {
         name: 'api-connect-policy',
         transformIndexHtml(html) {
-          return html.replace(
-            ' __API_ORIGINS__',
-            apiOrigins.map((o) => (o ? ` ${o}` : '')).join('')
+          return (
+            html
+              .replace(' __API_ORIGINS__', apiOrigins.map((o) => (o ? ` ${o}` : '')).join(''))
+              // Course thumbnails from the API are hosted elsewhere. The demo only uses its own.
+              .replace(' __IMAGE_SOURCES__', isApiMode ? ' https:' : '')
           );
         },
       },

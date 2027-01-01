@@ -3,6 +3,7 @@ const MESSAGES: Record<number, string> = {
   401: 'Session expired. Please sign in again.',
   403: 'This account does not have permission for this action.',
   404: 'This record is no longer available.',
+  405: 'Changes are turned off here while the dashboard is connected to the real API.',
   409: 'The record has changed or already exists. Refresh the list and try again.',
   422: 'This item is not ready to be used yet.',
 };

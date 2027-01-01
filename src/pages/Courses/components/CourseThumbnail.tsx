@@ -9,7 +9,15 @@ interface CourseThumbnailProps {
 // The course title is always shown next to the image, so the image itself is decorative.
 export function CourseThumbnail({ src, className }: CourseThumbnailProps) {
   if (src) {
-    return <img src={src} alt="" className={cn('shrink-0 rounded-lg object-cover', className)} />;
+    return (
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        className={cn('shrink-0 rounded-lg object-cover', className)}
+      />
+    );
   }
   return (
     <div

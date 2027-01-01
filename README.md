@@ -35,9 +35,9 @@ This 33-second Figma walkthrough is the design the app follows. It is a prototyp
 | Area | Demo | Real API |
 | --- | --- | --- |
 | Find students, send and revoke invitations | Yes | Yes |
-| Student profile with attendance calendar | Yes | Not connected yet |
-| Courses, sections and video lessons | Yes | Not connected yet |
-| Live sessions and monthly schedule | Yes | Not connected yet |
+| Student profile with attendance calendar | Yes | Read only, being verified |
+| Courses, sections and video lessons | Yes | Read only, being verified |
+| Live sessions and monthly schedule | Yes | Read only, being verified |
 | Assignments, Mentors, Organizations, Settings | Coming soon | Coming soon |
 
 Editing or deleting a course, and editing or deleting a live session, are not built yet. Demo sessions have no meeting link, so **Join Meeting** is disabled.
@@ -76,7 +76,7 @@ cp .env.example .env.local
 3. Fill in the Firebase Web API key, auth domain, project ID and app ID. Storage, messaging and analytics settings are optional. Restart with `pnpm dev` after changes.
 4. Sign in with your own email and password. The dashboard verifies admin access before loading student records. Without configuration, the login page shows setup instructions.
 
-**Live data.** Sending an invitation emails the recipient a 24-hour link. Revoking an invitation invalidates that link. Use a test environment for testing.
+**Live data.** Courses and live sessions are read only here. Saving shows a message and sends nothing, because a new live session would create a real Zoom meeting. Sending an invitation emails the recipient a 24-hour link. Revoking an invitation invalidates that link. Use a test environment for testing.
 
 ## Deployment and secrets
 
