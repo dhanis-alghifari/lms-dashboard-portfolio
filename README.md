@@ -1,21 +1,27 @@
-# LMS Dashboard
+# LMS Admin Dashboard
 
-A cohort administrator uses this dashboard to invite students and track enrollment. The product design also shows how administrators organize course material and schedule live teaching sessions.
+A React and TypeScript dashboard for teams running cohort-based courses. Administrators can invite students, follow up on pending invitations and find enrolled learners by name or cohort.
 
-![Design walkthrough showing a course title, a video lesson, a live session and its calendar entry](media/learning-flow.svg)
+## Product preview · Figma
 
-**Design preview · illustrative content.** The sequence follows screens in the LMS Figma design. An administrator creates a course with a title and mentor, reviews its video material, sets a live session’s start and end times, and checks the cohort schedule. The animation uses fictional lesson and session details.
+![Student attendance calendar, course sections and video lessons, then a live session appearing in the cohort schedule](media/learning-flow.gif)
 
-## Implementation progress
+The walkthrough uses original Figma screens with simulated clicks and form entries. These three workflows are planned for the dashboard.
 
-| Area | Current progress |
+| Admin task | What to look for |
 | --- | --- |
-| Student management | Implemented in the development project. Enrolled and Pending views, search, cohort filtering, pagination and invitations with success feedback. |
-| Authentication | Firebase sign-in and protected dashboard routes implemented. |
-| Course creation, learning material and scheduling | Shown in the design preview. Implementation is pending. |
+| Spot missed sessions | The student calendar distinguishes attended and missed dates across a month. |
+| Review course content | Open *English Learning Videos* → *Clear Pronunciation* to check five video lessons, their order and duration. |
+| Confirm a live class | Schedule *CSS Demo #4* for Cohort 2, then open August 3 in the calendar to check the 7–9 PM time slot and meeting link. |
 
-## Code sample
+## Implemented in the React app
 
-The Students table uses [a pagination helper](src/components/pagination/getPaginationItems.ts) to determine which page numbers to show. This public repository contains selected source and the design walkthrough. The runnable application is still in development.
+- **Student search and filtering.** The URL stores the active tab, search, cohort, page and page size. A 400 ms debounce delays requests while the admin types. If a filtered result has fewer pages, the table returns to the last valid page.
+- **Invitations.** React Hook Form and Zod validate the form. After a successful invitation, TanStack Query invalidates the pending list and the dashboard switches to Pending with a confirmation.
+- **Session handling.** Firebase Authentication protects dashboard routes. An expired session clears cached queries and returns the user to sign-in.
 
-**Stack** · React, TypeScript, Vite, Tailwind CSS, Radix UI, TanStack Query, React Hook Form and Zod.
+### Code sample
+
+The [pagination helper](src/components/pagination/getPaginationItems.ts) calculates which page numbers and ellipses to display independently of React. For page 6 of 12, it returns `… 4 5 6 7 8 …` so the current page stays centered.
+
+This public portfolio contains the design walkthrough and a selected TypeScript sample. The full application is in development.
