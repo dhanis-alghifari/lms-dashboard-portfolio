@@ -1,7 +1,8 @@
 import * as z from 'zod';
+export const apiIdSchema = z.string().regex(/^[1-9][0-9]{0,18}$/);
 
 export const apiOrganizationItemSchema = z.object({
-  id: z.string(),
+  id: apiIdSchema,
   name: z.string(),
 });
 
@@ -13,14 +14,13 @@ export const apiOrganizationListResponseSchema = z.object({
 });
 
 export const apiStudentItemSchema = z.object({
-  id: z.string(),
-  code: z.string(),
+  id: apiIdSchema,
+  code: z.string().nullish(),
   firstName: z.string(),
-  lastName: z.string(),
+  lastName: z.string().nullish(),
   email: z.string(),
-  gender: z.string().optional(),
-  progressStatus: z.enum(['ongoing', 'published', 'unpublished']).optional(),
-  organization: apiOrganizationItemSchema.nullable().optional(),
+  gender: z.string().nullish(),
+  organization: apiOrganizationItemSchema.pick({ name: true }).nullish(),
 });
 
 export const apiStudentListResponseSchema = z.object({
@@ -31,9 +31,9 @@ export const apiStudentListResponseSchema = z.object({
 });
 
 export const apiStudentInvitationItemSchema = z.object({
-  id: z.string(),
+  id: apiIdSchema,
   email: z.string(),
-  organization: apiOrganizationItemSchema.nullable().optional(),
+  organization: apiOrganizationItemSchema.pick({ name: true }).nullish(),
   createdAt: z.string(),
   expiresAt: z.string(),
   updatedAt: z.string().optional(),

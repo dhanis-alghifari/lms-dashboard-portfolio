@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
+import { watchSession } from '@/services/session';
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router';
-import { useAuth } from '@/store/useLoginStore';
+import { useLoginStore } from '@/store/useLoginStore';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { DashboardPlaceholder } from './layouts/DashboardPlaceholder';
 
@@ -16,8 +18,14 @@ const studentsPage = async () => {
   };
 };
 
+function SessionLoading() {
+  return <p role="status">Checking your session…</p>;
+}
+
 function ProtectedRoute() {
-  if (!useAuth()) {
+  const status = useLoginStore((state) => state.status);
+  if (status === 'checking') return <SessionLoading />;
+  if (status !== 'authenticated') {
     return <Navigate to="/login" replace />;
   }
 
@@ -28,9 +36,11 @@ const router = createBrowserRouter([
   {
     path: '/login',
     lazy: loginPage,
+    HydrateFallback: SessionLoading,
   },
   {
     element: <ProtectedRoute />,
+    HydrateFallback: SessionLoading,
     children: [
       {
         index: true,
@@ -78,6 +88,7 @@ const router = createBrowserRouter([
 ]);
 
 function App() {
+  useEffect(watchSession, []);
   return <RouterProvider router={router} />;
 }
 

@@ -7,7 +7,7 @@ import { Pagination } from '@/components/pagination';
 import { StudentsTabs } from './components/StudentsTabs';
 import { StudentsFilters } from './components/StudentFilters';
 import { StudentsTable } from './components/StudentsTable';
-import { DeleteInvitationDialog } from './components/DeleteInvitationDialog';
+import { RevokeInvitationDialog } from './components/RevokeInvitationDialog';
 import { InviteStudentDialog } from './components/InviteStudentDialog';
 import { Toast } from '@/components/Toast';
 import { useToast } from '@/hooks/useToast';
@@ -19,15 +19,11 @@ import {
   useGetOrganizations,
 } from './hooks/useStudents';
 import { useStudentsFilters } from './hooks/useStudentsFilters';
-import type {
-  StudentFilterParams,
-  StudentInvitationItem,
-  StudentListItem,
-} from './types/students.types';
+import type { StudentFilterParams, StudentInvitationItem } from './types/students.types';
 
 export function StudentsPage() {
   const [isInviteOpen, setIsInviteOpen] = useState<boolean>(false);
-  const [invitationToDelete, setInvitationToDelete] = useState<StudentInvitationItem | null>(null);
+  const [invitationToRevoke, setInvitationToRevoke] = useState<StudentInvitationItem | null>(null);
   const { toast, showToast, hideToast } = useToast();
   const {
     currentStatus,
@@ -49,22 +45,15 @@ export function StudentsPage() {
 
   const handleInviteSuccess = useCallback(
     (email: string) => {
-      setStatus('pending');
-      showToast('Demo invitation saved', `Added to Pending: ${email}`, 'success');
+      setStatus('pending', true);
+      showToast('Invitation sent', `Added to Pending: ${email}`, 'success');
     },
     [setStatus, showToast]
   );
 
-  const handleStatusUpdated = useCallback(
-    (student: StudentListItem) => {
-      showToast('Demo status saved', `Updated status for ${student.name}`, 'success');
-    },
-    [showToast]
-  );
-
-  const handleDeleteSuccess = useCallback(
+  const handleRevokeSuccess = useCallback(
     (email: string) => {
-      showToast('Demo invitation deleted', `Removed from Pending: ${email}`, 'success');
+      showToast('Invitation revoked', `Removed from Pending: ${email}`, 'success');
     },
     [showToast]
   );
@@ -118,7 +107,7 @@ export function StudentsPage() {
         <div className="flex flex-col gap-2">
           <PageHeader.Title>Students</PageHeader.Title>
           <PageHeader.Description>
-            Track student progress and update student profiles
+            Manage enrolled students and pending invitations
           </PageHeader.Description>
         </div>
 
@@ -140,9 +129,7 @@ export function StudentsPage() {
 
       {hasOrganizationsError && (
         <div className="border-line bg-surface flex items-center justify-between gap-4 rounded-md border px-4 py-3">
-          <p className="text-muted-foreground text-sm">
-            Organization options could not be loaded.
-          </p>
+          <p className="text-muted-foreground text-sm">Organization options could not be loaded.</p>
           <Button variant="secondary" onClick={handleRetryOrganizations}>
             <Button.Label>Try Again</Button.Label>
           </Button>
@@ -182,8 +169,8 @@ export function StudentsPage() {
               columns={activeColumns}
               students={enrolledQuery.data?.items ?? []}
               invitations={pendingQuery.data?.items ?? []}
-              onStatusUpdated={handleStatusUpdated}
-              onDeleteInvitation={setInvitationToDelete}
+
+              onRevokeInvitation={setInvitationToRevoke}
             />
           )}
         </Card.Body>
@@ -207,10 +194,10 @@ export function StudentsPage() {
         onInviteSuccess={handleInviteSuccess}
       />
 
-      <DeleteInvitationDialog
-        invitation={invitationToDelete}
-        onClose={() => setInvitationToDelete(null)}
-        onDeleteSuccess={handleDeleteSuccess}
+      <RevokeInvitationDialog
+        invitation={invitationToRevoke}
+        onClose={() => setInvitationToRevoke(null)}
+        onRevokeSuccess={handleRevokeSuccess}
       />
 
       <Toast

@@ -1,109 +1,74 @@
 import { QueryClient } from '@tanstack/react-query';
-import type {
-  CreateStudentInvitationPayload,
-  UpdateStudentStatusPayload,
-} from '@/pages/Students/types/students.types';
-import type { StatusPillVariantType } from '@/pages/Students/constants/students.constants';
-import { API_ENDPOINTS } from './apiEndpoints';
+import { signOut, type User } from 'firebase/auth';
 import { useLoginStore } from '@/store/useLoginStore';
+import { auth, apiOrigin } from './firebase';
 
-export const queryClient = new QueryClient();
-const organizations = ['Cohort 1', 'Cohort 2', 'Cohort 3'].map((name, index) => ({
-  id: String(index + 1),
-  name,
-}));
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: false, networkMode: 'always' },
+    mutations: { retry: false, networkMode: 'always' },
+  },
+});
 
-const students = ['Ari', 'Maya', 'Sam', 'Rani', 'Ben', 'Lia', 'Kai', 'Alex'].flatMap(
-  (firstName, row) =>
-    ['Lee', 'Hart', 'Kim', 'Park', 'Ray', 'Tan', 'Bell', 'Wong'].map((lastName, column) => {
-      const index = row * 8 + column;
-      return {
-        id: String(index + 1),
-        code: `STU-${1001 + index}`,
-        firstName,
-        lastName,
-        email: `${firstName}.${lastName}@example.com`.toLowerCase(),
-        organization: organizations[index % organizations.length],
-        progressStatus: 'ongoing' as StatusPillVariantType,
-      };
-    })
-);
-
-function invitation(email: string, organizationId: number, time: number) {
-  const organization = organizations.find((item) => item.id === String(organizationId));
-  if (!organization) throw new Error('Select a valid cohort.');
-  return {
-    id: crypto.randomUUID(),
-    email,
-    organization,
-    createdAt: new Date(time).toISOString(),
-    expiresAt: new Date(time + 7 * 86400000).toISOString(),
-    acceptedAt: null,
-  };
+const messages: Record<number, string> = {
+  400: 'Check the submitted details and try again.',
+  401: 'Session expired. Please sign in again.',
+  403: 'This account does not have permission for this action.',
+  404: 'This record is no longer available.',
+  409: 'The record has changed or already exists. Refresh the list and try again.',
+};
+export class ApiError extends Error {
+  readonly statusCode: number;
+  constructor(statusCode: number) {
+    super(messages[statusCode] ?? 'Request failed. Check your connection and try again.');
+    this.statusCode = statusCode;
+  }
 }
 
-const invitations = Array.from({ length: 12 }, (_, i) =>
-  invitation(`learner${i + 1}@example.com`, (i % 3) + 1, Date.now() - i * 3600000)
-);
-
-function resourceId(endpoint: string, collection: string) {
-  if (!endpoint.startsWith(`${collection}/`)) throw new Error('Unsupported demo action.');
-  return endpoint.slice(collection.length + 1);
-}
-
-export async function clearUserSession() {
+export async function clearUserSession(message = '') {
+  useLoginStore.setState({ status: 'guest', user: null, message });
   queryClient.clear();
-  useLoginStore.getState().setLogout();
+  if (auth) await signOut(auth);
 }
 
-// Preserve the response contract so the same Zod parsers and query hooks run in the demo.
-export const api = {
-  async get(endpoint: string) {
-    const [path, search] = endpoint.split('?');
-    if (path === API_ENDPOINTS.ORGANIZATIONS) {
-      return { data: organizations, meta: { total: organizations.length } };
-    }
-    if (path !== API_ENDPOINTS.STUDENTS && path !== API_ENDPOINTS.STUDENT_INVITATIONS) {
-      throw new Error('This resource is unavailable in the local demo.');
-    }
-    const params = new URLSearchParams(search);
-    const cohort = params.get('organizationId');
-    const query = params.get('query')?.trim().toLowerCase() ?? '';
-    const offset = Number(params.get('offset') ?? 0);
-    const limit = Number(params.get('limit') ?? 10);
-    const rows = path === API_ENDPOINTS.STUDENTS ? students : invitations;
-    const matches = rows.filter((row) => {
-      const name = 'firstName' in row ? `${row.firstName} ${row.lastName}` : '';
-      return (!cohort || cohort === row.organization.id) &&
-        `${name} ${row.email}`.toLowerCase().includes(query);
+async function request(user: User, path: string, method: 'GET' | 'POST', body?: string) {
+  try {
+    const token = await user.getIdToken();
+    if (!apiOrigin || auth?.currentUser !== user) throw new ApiError(401);
+    const response = await fetch((import.meta.env.DEV ? '' : apiOrigin) + path, {
+      method,
+      body,
+      headers: {
+        Authorization: 'Bearer ' + token,
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      cache: 'no-store',
+      redirect: 'error',
+      credentials: 'omit',
+      signal: AbortSignal.timeout(20000),
     });
-    return { data: matches.slice(offset, offset + limit), meta: { total: matches.length } };
-  },
+    if (auth.currentUser !== user) throw new ApiError(401);
+    if (!response.ok) throw new ApiError(response.status);
+    // Never retain the signed onboarding URL from an invitation response.
+    if (method === 'GET') return (await response.json()) as unknown;
+    if (response.status !== (body ? 201 : 204)) throw new ApiError(0);
+  } catch (error) {
+    const failure = error instanceof ApiError ? error : new ApiError(0);
+    if (failure.statusCode === 401 && auth?.currentUser === user)
+      await clearUserSession(failure.message);
+    throw failure;
+  }
+}
 
-  async post(path: string, payload: CreateStudentInvitationPayload) {
-    if (path !== API_ENDPOINTS.STUDENT_INVITATIONS) throw new Error('Unsupported demo action.');
-    const email = payload.email.trim().toLowerCase();
-    if (invitations.some((item) => item.email === email)) {
-      throw new Error('An invitation is already pending for this email.');
-    }
-    const entry = invitation(email, payload.organizationId, Date.now());
-    invitations.unshift(entry);
-    return entry;
-  },
+export function fetchCurrentAdmin(user: User) {
+  return request(user, '/v1/admins/current', 'GET');
+}
 
-  async patch(endpoint: string, payload: UpdateStudentStatusPayload) {
-    const id = resourceId(endpoint, API_ENDPOINTS.STUDENTS);
-    const index = students.findIndex((item) => item.id === id);
-    if (index === -1) throw new Error('This student no longer exists.');
-    students[index] = { ...students[index], progressStatus: payload.status };
-    return students[index];
-  },
-
-  async delete(endpoint: string) {
-    const id = resourceId(endpoint, API_ENDPOINTS.STUDENT_INVITATIONS);
-    const index = invitations.findIndex((item) => item.id === id);
-    if (index === -1) throw new Error('This invitation no longer exists.');
-    invitations.splice(index, 1);
-    return null;
-  },
+function currentAdmin() {
+  if (!auth?.currentUser || !useLoginStore.getState().user) throw new ApiError(401);
+  return auth.currentUser;
+}
+export const api = {
+  get: (path: string) => request(currentAdmin(), path, 'GET'),
+  post: (path: string, body?: string) => request(currentAdmin(), path, 'POST', body),
 };

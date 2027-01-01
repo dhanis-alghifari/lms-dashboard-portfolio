@@ -4,10 +4,10 @@ import type { StudentInvitationItem } from '../types/students.types';
 
 interface InvitationRowActionsProps {
   invitation: StudentInvitationItem;
-  onDelete: (invitation: StudentInvitationItem) => void;
+  onRevoke: (invitation: StudentInvitationItem) => void;
 }
 
-export function InvitationRowActions({ invitation, onDelete }: InvitationRowActionsProps) {
+export function InvitationRowActions({ invitation, onRevoke }: InvitationRowActionsProps) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
@@ -26,11 +26,11 @@ export function InvitationRowActions({ invitation, onDelete }: InvitationRowActi
           className="border-line bg-main text-foreground z-50 min-w-40 overflow-hidden rounded-lg border p-1 shadow-md"
         >
           <DropdownMenu.Item
-            onClick={() => onDelete(invitation)}
+            onClick={() => onRevoke(invitation)}
             className="hover:bg-line text-error flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors outline-none"
           >
             <Icon.Close className="size-4" />
-            <span>Delete Invitation</span>
+            <span>Revoke Invitation</span>
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

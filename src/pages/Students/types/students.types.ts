@@ -1,5 +1,4 @@
 import type { QueryParams } from '@/utils/queryParams';
-import type { StatusPillVariantType } from '../constants/students.constants';
 
 export type StudentStatus = 'enrolled' | 'pending';
 
@@ -17,7 +16,6 @@ export interface StudentListItem {
   avatarUrl: string | null;
   organizationName: string;
   status: StudentStatus;
-  progressStatus: StatusPillVariantType;
 }
 
 export interface StudentInvitationItem {
@@ -38,14 +36,10 @@ export interface StudentFilterParams extends QueryParams {
 }
 
 export interface StudentInvitationFilterParams extends StudentFilterParams {
-  accepted: false;
+  status: 'pending';
 }
 
 export interface CreateStudentInvitationPayload {
-  organizationId: number;
+  organizationId: string;
   email: string;
-}
-
-export interface UpdateStudentStatusPayload {
-  status: StatusPillVariantType;
 }

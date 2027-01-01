@@ -3,6 +3,6 @@ import { clearUserSession } from '@/services/api';
 
 export function useLogout() {
   return useMutation({
-    mutationFn: clearUserSession,
+    mutationFn: () => clearUserSession(),
   });
 }

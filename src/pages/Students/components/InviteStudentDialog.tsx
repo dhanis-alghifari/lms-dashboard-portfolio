@@ -15,7 +15,11 @@ interface InviteStudentDialogProps {
   onInviteSuccess?: (invitedEmail: string) => void;
 }
 
-export function InviteStudentDialog({ isOpen, onOpenChange, onInviteSuccess }: InviteStudentDialogProps) {
+export function InviteStudentDialog({
+  isOpen,
+  onOpenChange,
+  onInviteSuccess,
+}: InviteStudentDialogProps) {
   const {
     data: organizations = [],
     isError: hasOrganizationsError,
@@ -34,9 +38,10 @@ export function InviteStudentDialog({ isOpen, onOpenChange, onInviteSuccess }: I
   });
 
   const onSubmit = (data: InviteStudentFormData) => {
+    if (inviteMutation.isPending) return;
     inviteMutation.mutate(
       {
-        organizationId: Number(data.organization),
+        organizationId: data.organization,
         email: data.email,
       },
       {
@@ -51,6 +56,7 @@ export function InviteStudentDialog({ isOpen, onOpenChange, onInviteSuccess }: I
   };
 
   const handleClose = () => {
+    if (inviteMutation.isPending) return;
     reset();
     inviteMutation.reset();
     onOpenChange(false);
@@ -76,6 +82,7 @@ export function InviteStudentDialog({ isOpen, onOpenChange, onInviteSuccess }: I
               </label>
               <input
                 id="invite-email"
+                disabled={inviteMutation.isPending}
                 type="email"
                 placeholder="email@email.com"
                 {...register('email')}
@@ -96,7 +103,7 @@ export function InviteStudentDialog({ isOpen, onOpenChange, onInviteSuccess }: I
                   <Select.Root
                     value={field.value}
                     onValueChange={field.onChange}
-                    disabled={hasOrganizationsError}
+                    disabled={hasOrganizationsError || inviteMutation.isPending}
                   >
                     <Select.Trigger
                       id="invite-org"
@@ -138,29 +145,16 @@ export function InviteStudentDialog({ isOpen, onOpenChange, onInviteSuccess }: I
                   <span className="text-error text-xs">
                     Organization options could not be loaded.
                   </span>
-                  <Button variant="secondary" onClick={handleRetryOrganizations}>
+                  <Button type="button" variant="secondary" onClick={handleRetryOrganizations}>
                     <Button.Label>Try Again</Button.Label>
                   </Button>
                 </div>
               )}
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="invite-message" className="text-foreground text-sm font-medium">
-                Invitation Message
-              </label>
-              <textarea
-                id="invite-message"
-                rows={4}
-                placeholder="Write invitation message"
-                {...register('message')}
-                className="border-input bg-main text-foreground placeholder:text-muted-foreground w-full resize-none rounded-md border p-3 text-sm outline-none"
-              />
-              {errors.message && (
-                <span className="text-error text-xs">{errors.message.message}</span>
-              )}
-            </div>
-
+            <p className="text-muted-foreground text-sm">
+              This sends an email with a link valid for 24 hours.
+            </p>
             {inviteMutation.isError && (
               <p className="bg-error/10 text-error rounded-md px-3 py-2 text-xs">
                 {inviteMutation.error.message ||

@@ -33,9 +33,13 @@ export function useStudentsFilters() {
   const currentPage = parsePage(searchParams.get('page'), pageSize);
 
   const setStatus = useCallback(
-    (status: StudentStatus) => {
+    (status: StudentStatus, clearFilters = false) => {
       setSearchParams(
         (prev) => {
+          if (clearFilters) {
+            prev.delete('search');
+            prev.delete('cohort');
+          }
           prev.set('status', status);
           prev.set('page', String(INITIAL_PAGE));
           return prev;
