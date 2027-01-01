@@ -2,6 +2,25 @@
 
 A React and TypeScript dashboard for teams running cohort-based courses. Administrators can invite students, follow up on pending invitations and find enrolled learners by name or cohort.
 
+## Run the demo
+
+Use Node.js 24 and npm. The project includes its lockfile and sample data.
+
+```sh
+git clone https://github.com/dhanis-alghifari/lms-dashboard-portfolio.git
+cd lms-dashboard-portfolio
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite and select **Open demo** with the prefilled sample credentials. No account, environment file or API keys are required.
+
+1. Search for **Ari Lee**, then clear the search and filter by **Cohort 1**.
+2. Choose **Invite Student**, enter `new@example.com`, select Cohort 1 and write a message.
+3. Check the new row under **Pending**. Refresh the page to reset the sample data.
+
+The demo runs in the browser with 64 fictional students and 12 pending invitations. Invitations stay in memory and never send email. The sign-in screen simulates a session for UI review. Profile and status actions are unfinished, and other dashboard routes are placeholders.
+
 ## Product preview · Figma
 
 ![Student attendance calendar, course sections and video lessons, then a live session appearing in the cohort schedule](media/learning-flow.gif)
@@ -18,10 +37,16 @@ The walkthrough uses original Figma screens with simulated clicks and form entri
 
 - **Student search and filtering.** The URL stores the active tab, search, cohort, page and page size. A 400 ms debounce delays requests while the admin types. If a filtered result has fewer pages, the table returns to the last valid page.
 - **Invitations.** React Hook Form and Zod validate the form. After a successful invitation, TanStack Query invalidates the pending list and the dashboard switches to Pending with a confirmation.
-- **Session handling.** Firebase Authentication protects dashboard routes. An expired session clears cached queries and returns the user to sign-in.
+- **Local session.** A tab-scoped flag keeps the demo open across reloads. Signing out clears the query cache and returns to the login page.
 
-### Code sample
+## Explore the code
 
-The [pagination helper](src/components/pagination/getPaginationItems.ts) calculates which page numbers and ellipses to display independently of React. For page 6 of 12, it returns `… 4 5 6 7 8 …` so the current page stays centered.
+| Area | Entry point |
+| --- | --- |
+| Routes and dashboard shell | [App.tsx](src/App.tsx) and [layouts](src/layouts) |
+| Student list and filters | [StudentsPage](src/pages/Students/StudentsPage.tsx) and [URL state](src/pages/Students/hooks/useStudentsFilters.ts) |
+| Queries and response validation | [TanStack Query hooks](src/pages/Students/hooks/useStudents.ts) and [Zod schemas](src/pages/Students/schema/studentsApi.schema.ts) |
+| Local data and invitations | [In-memory service](src/services/api.ts) |
+| Shared UI | [Table](src/components/Table.tsx), [Dialog](src/components/Dialog.tsx) and [pagination](src/components/pagination) |
 
-This public portfolio contains the design walkthrough and a selected TypeScript sample. The full application is in development.
+Run `npm run lint` and `npm run build` to check the source. Use `npm run preview` to inspect the production build locally.
