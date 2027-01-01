@@ -20,13 +20,13 @@ const courseBody = z.object({
   organizationIds: z.array(z.number()).min(1, 'organizationIds is required'),
 });
 
-function findCourse(courseId: string) {
+export function findCourse(courseId: string) {
   const course = courses.find((item) => item.id === courseId);
   if (!course) throw new ApiError(404);
   return course;
 }
 
-function summarize(modules: DemoModule[]) {
+export function summarize(modules: DemoModule[]) {
   return {
     totalModules: modules.length,
     totalDuration: modules.reduce((total, module) => total + (module.duration ?? 0), 0),
@@ -69,10 +69,21 @@ function createCourse(body: unknown) {
   });
 }
 
+function updateCourse(courseId: string, body: unknown) {
+  const { published } = parseBody(z.object({ published: z.boolean() }), body);
+  const now = new Date().toISOString();
+  Object.assign(findCourse(courseId), { publishedAt: published ? now : null, updatedAt: now });
+}
+
 export const courseRoutes = [
   route('GET', MENTORS, ({ query }) => ({ data: paginate(mentorsSeed, query).data })),
   route('GET', COURSES, ({ query }) => listCourses(query)),
   route('POST', COURSES, ({ body }) => createCourse(body)),
+  route('GET', `${COURSES}/:courseId`, ({ params }) => {
+    const course = findCourse(params[0]);
+    return { data: { ...toCourseResponse(course), organizationIds: course.organizationIds } };
+  }),
+  route('PATCH', `${COURSES}/:courseId`, ({ params, body }) => updateCourse(params[0], body)),
   route('GET', `${COURSES}/:courseId/count`, ({ params }) => ({
     data: summarize(findCourse(params[0]).sections.flatMap((section) => section.modules)),
   })),

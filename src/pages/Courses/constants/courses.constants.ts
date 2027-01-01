@@ -37,3 +37,19 @@ export const COURSE_COLUMNS: TableColumn[] = [
   { key: 'organization', label: 'Organization', className: 'w-31' },
   { key: 'status', label: 'Status', className: 'w-36' },
 ];
+
+export const SECTION_COLUMNS: TableColumn[] = [
+  { key: 'position', label: 'Position', className: 'w-29' },
+  { key: 'name', label: 'Name', className: '' },
+  { key: 'modules', label: 'Modules', className: 'w-40' },
+  { key: 'actions', label: '', className: 'w-20', variant: 'action' },
+];
+
+export const MODULE_COLUMNS: TableColumn[] = [
+  { key: 'position', label: 'Position', className: 'w-24' },
+  { key: 'title', label: 'Title', className: '' },
+  { key: 'type', label: 'Type', className: 'w-28' },
+  { key: 'duration', label: 'Duration', className: 'w-34' },
+  { key: 'preview', label: 'Preview', className: 'w-34' },
+  { key: 'actions', label: '', className: 'w-20', variant: 'action' },
+];

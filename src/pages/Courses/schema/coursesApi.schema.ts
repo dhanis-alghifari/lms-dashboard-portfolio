@@ -72,3 +72,5 @@ export const apiMentorListResponseSchema = z.object({
     z.object({ id: apiIdSchema, firstName: z.string(), lastName: z.string().nullish() })
   ),
 });
+
+export const apiModuleResponseSchema = z.object({ data: apiModuleSchema });

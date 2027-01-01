@@ -25,6 +25,18 @@ const coursesPage = async () => {
   return { Component: CoursesPage };
 };
 
+const courseDetailPage = async () => {
+  const { CourseDetailPage } = await import('@/pages/Courses');
+
+  return { Component: CourseDetailPage };
+};
+
+const sectionDetailPage = async () => {
+  const { SectionDetailPage } = await import('@/pages/Courses');
+
+  return { Component: SectionDetailPage };
+};
+
 // These screens have only been checked against sample data, so API mode keeps the placeholder.
 function sampleDataRoute(title: string, lazy: () => Promise<{ Component: React.ComponentType }>) {
   return isApiMode ? { element: <DashboardPlaceholder title={title} /> } : { lazy };
@@ -65,6 +77,14 @@ const router = createBrowserRouter([
       {
         path: 'courses',
         ...sampleDataRoute('Courses', coursesPage),
+      },
+      {
+        path: 'courses/:courseId',
+        ...sampleDataRoute('Courses', courseDetailPage),
+      },
+      {
+        path: 'courses/:courseId/sections/:sectionPosition',
+        ...sampleDataRoute('Courses', sectionDetailPage),
       },
       {
         path: 'schedule',
