@@ -2,11 +2,6 @@ import type { QueryParams } from '@/utils/queryParams';
 
 export type StudentStatus = 'enrolled' | 'pending';
 
-export interface OrganizationItem {
-  id: string;
-  name: string;
-}
-
 export interface StudentListItem {
   id: string;
   studentId: string;

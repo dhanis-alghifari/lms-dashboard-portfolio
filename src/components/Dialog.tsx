@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Dialog as RadixDialog } from 'radix-ui';
 import { cn } from '@/utils/cn';
 import { Icon } from '@/components/icons';
@@ -16,6 +17,15 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
   );
 }
 
+// Dialogs are opened from state, so Radix has no trigger to return focus to. A menu item is gone
+// by the time its dialog closes, so focus goes back to the button that labels the menu.
+function findDialogOpener() {
+  const active = document.activeElement;
+  const menuButtonId = active?.closest('[role="menu"]')?.getAttribute('aria-labelledby');
+  const opener = menuButtonId ? document.getElementById(menuButtonId) : active;
+  return opener instanceof HTMLElement ? opener : null;
+}
+
 export interface DialogContentProps {
   children: React.ReactNode;
   className?: string;
@@ -27,13 +37,22 @@ export function DialogContent({
   className,
   maxWidth = 'max-w-[500px]',
 }: DialogContentProps) {
+  const openerRef = useRef<HTMLElement | null>(null);
+
   return (
     <RadixDialog.Portal>
       <RadixDialog.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" />
 
       <RadixDialog.Content
+        onOpenAutoFocus={() => {
+          openerRef.current = findDialogOpener();
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          openerRef.current?.focus();
+        }}
         className={cn(
-          'fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2',
+          'fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-full -translate-x-1/2 -translate-y-1/2 overflow-y-auto',
           'border-line bg-main text-foreground rounded-xl border p-6 shadow-2xl',
           maxWidth,
           className
@@ -67,11 +86,20 @@ export function DialogTitle({ children, className }: DialogTitleProps) {
   );
 }
 
+export function DialogDescription({ children, className }: DialogTitleProps) {
+  return (
+    <RadixDialog.Description className={cn('text-muted-foreground -mt-3 pb-5 text-sm', className)}>
+      {children}
+    </RadixDialog.Description>
+  );
+}
+
 export function DialogCloseButton() {
   return (
     <RadixDialog.Close asChild>
       <button
         type="button"
+        aria-label="Close"
         className="text-muted-foreground hover:text-foreground hover:bg-line inline-flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors"
       >
         <Icon.Close className="size-4" />
@@ -103,6 +131,7 @@ export function DialogFooter({ children, className }: DialogFooterProps) {
 Dialog.Content = DialogContent;
 Dialog.Header = DialogHeader;
 Dialog.Title = DialogTitle;
+Dialog.Description = DialogDescription;
 Dialog.Close = DialogCloseButton;
 Dialog.Body = DialogBody;
 Dialog.Footer = DialogFooter;

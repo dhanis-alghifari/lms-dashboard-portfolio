@@ -5,7 +5,6 @@ import type { StudentStatus } from '../types/students.types';
 export const STUDENTS_QUERY_KEYS = {
   ENROLLED: 'enrolled-students',
   PENDING: 'pending-invitations',
-  ORGANIZATIONS: 'organizations',
 } as const;
 
 export const INITIAL_STUDENT_FILTERS = {
@@ -33,5 +32,3 @@ export const PENDING_STUDENT_COLUMNS: TableColumn[] = [
   { key: 'acceptedAt', label: 'Accepted At', className: 'w-41.25' },
   { key: 'actions', label: '', className: 'w-26.25 text-right' },
 ];
-
-export type StatusPillVariantType = 'ongoing' | 'published' | 'unpublished';

@@ -1,20 +1,18 @@
 import { api } from '@/services/api';
 import { API_ENDPOINTS } from '@/services/apiEndpoints';
+import { apiIdSchema, buildApiBody } from '@/services/apiId';
 import { createQueryParams } from '@/utils/queryParams';
 import { INITIAL_STUDENT_FILTERS } from '../constants/students.constants';
 import type {
   CreateStudentInvitationPayload,
-  OrganizationItem,
   StudentFilterParams,
   StudentInvitationFilterParams,
   StudentInvitationItem,
   StudentListItem,
 } from '../types/students.types';
 import {
-  apiIdSchema,
   apiStudentListResponseSchema,
   apiStudentInvitationListResponseSchema,
-  apiOrganizationListResponseSchema,
 } from '../schema/studentsApi.schema';
 
 const EMPTY_TABLE_VALUE = '-';
@@ -76,22 +74,8 @@ export async function fetchPendingInvitations(filters: StudentFilterParams) {
   };
 }
 
-export async function fetchOrganizations() {
-  const organizations: OrganizationItem[] = [];
-  while (true) {
-    const params = createQueryParams({ offset: organizations.length, limit: 100 });
-    const response = await api.get(API_ENDPOINTS.ORGANIZATIONS + '?' + params);
-    const { data, meta } = apiOrganizationListResponseSchema.parse(response);
-    organizations.push(...data);
-    if (!data.length || organizations.length >= meta.total) return organizations;
-  }
-}
-
 export function sendStudentInvitation({ organizationId, email }: CreateStudentInvitationPayload) {
-  // The API requires a JSON number. Validate decimal digits before inserting them to avoid Number rounding.
-  const digits = apiIdSchema.parse(organizationId);
-  const body = `{"organizationId":${digits},"email":${JSON.stringify(email)}}`;
-  return api.post(API_ENDPOINTS.STUDENT_INVITATIONS, body);
+  return api.post(API_ENDPOINTS.STUDENT_INVITATIONS, buildApiBody({ email }, { organizationId }));
 }
 
 export function revokeStudentInvitation(invitationId: string) {

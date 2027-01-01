@@ -6,8 +6,9 @@ import { Dialog } from '@/components/Dialog';
 import { Icon } from '@/components/icons';
 import { INITIAL_INVITE_STUDENT_FORM } from '../constants/students.constants';
 import { inviteStudentSchema, type InviteStudentFormData } from '../schema/students.schema';
-import { useGetOrganizations, useInviteStudent } from '../hooks/useStudents';
-import type { OrganizationItem } from '../types/students.types';
+import { useInviteStudent } from '../hooks/useStudents';
+import { useOrganizations } from '@/hooks/useOrganizations';
+import type { OrganizationItem } from '@/types/organization.types';
 
 interface InviteStudentDialogProps {
   isOpen: boolean;
@@ -24,7 +25,7 @@ export function InviteStudentDialog({
     data: organizations = [],
     isError: hasOrganizationsError,
     refetch: refetchOrganizations,
-  } = useGetOrganizations();
+  } = useOrganizations();
   const inviteMutation = useInviteStudent();
   const {
     register,

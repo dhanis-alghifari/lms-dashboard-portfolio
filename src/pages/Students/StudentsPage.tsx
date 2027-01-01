@@ -11,13 +11,10 @@ import { RevokeInvitationDialog } from './components/RevokeInvitationDialog';
 import { InviteStudentDialog } from './components/InviteStudentDialog';
 import { Toast } from '@/components/Toast';
 import { useToast } from '@/hooks/useToast';
+import { useOrganizations } from '@/hooks/useOrganizations';
 import { useDebounce } from '@/hooks/useDebounce';
 import { ENROLLED_STUDENT_COLUMNS, PENDING_STUDENT_COLUMNS } from './constants/students.constants';
-import {
-  useGetEnrolledStudents,
-  useGetPendingInvitations,
-  useGetOrganizations,
-} from './hooks/useStudents';
+import { useGetEnrolledStudents, useGetPendingInvitations } from './hooks/useStudents';
 import { useStudentsFilters } from './hooks/useStudentsFilters';
 import type { StudentFilterParams, StudentInvitationItem } from './types/students.types';
 
@@ -76,7 +73,7 @@ export function StudentsPage() {
     data: organizations = [],
     isError: hasOrganizationsError,
     refetch: refetchOrganizations,
-  } = useGetOrganizations();
+  } = useOrganizations();
 
   const { isLoading, isSuccess, isFetching, refetch: refetchStudents } = activeQuery;
   const totalStudentsData = isSearchPending ? 0 : (activeQuery.data?.total ?? 0);

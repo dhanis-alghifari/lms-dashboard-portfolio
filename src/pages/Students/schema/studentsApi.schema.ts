@@ -1,17 +1,6 @@
 import * as z from 'zod';
-export const apiIdSchema = z.string().regex(/^[1-9][0-9]{0,18}$/);
-
-export const apiOrganizationItemSchema = z.object({
-  id: apiIdSchema,
-  name: z.string(),
-});
-
-export const apiOrganizationListResponseSchema = z.object({
-  data: z.array(apiOrganizationItemSchema),
-  meta: z.object({
-    total: z.number().nonnegative(),
-  }),
-});
+import { apiIdSchema } from '@/services/apiId';
+import { apiOrganizationItemSchema } from '@/services/organizations.http';
 
 export const apiStudentItemSchema = z.object({
   id: apiIdSchema,
@@ -47,7 +36,6 @@ export const apiStudentInvitationListResponseSchema = z.object({
   }),
 });
 
-export type ApiOrganizationListResponse = z.infer<typeof apiOrganizationListResponseSchema>;
 export type ApiStudentListResponse = z.infer<typeof apiStudentListResponseSchema>;
 export type ApiStudentInvitationListResponse = z.infer<
   typeof apiStudentInvitationListResponseSchema

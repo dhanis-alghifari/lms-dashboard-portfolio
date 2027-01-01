@@ -1,5 +1,4 @@
 import { cn } from '@/utils/cn';
-import type { StatusPillVariantType } from '@/pages/Students/constants/students.constants';
 
 const STATUS_CONFIG = {
   ongoing: {
@@ -19,14 +18,13 @@ const STATUS_CONFIG = {
   },
 } as const;
 
+export type StatusPillVariantType = keyof typeof STATUS_CONFIG;
+
 export interface StatusPillProps {
   variant?: StatusPillVariantType;
   className?: string;
 }
-export function StatusPill({
-  variant = 'ongoing',
-  className,
-}: StatusPillProps) {
+export function StatusPill({ variant = 'ongoing', className }: StatusPillProps) {
   const config = STATUS_CONFIG[variant];
   return (
     <span

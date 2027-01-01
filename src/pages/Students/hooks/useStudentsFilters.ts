@@ -1,25 +1,10 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router';
-import { INITIAL_PAGE, INITIAL_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/hooks/usePagination';
+import { INITIAL_PAGE } from '@/hooks/usePagination';
+import { parsePage, parsePageSize } from '@/utils/parsePagination';
 import { INITIAL_STUDENT_FILTERS } from '../constants/students.constants';
 import { parseStudentStatus } from '../utils/parseStudentStatus';
 import type { StudentStatus } from '../types/students.types';
-
-export function parsePage(value: string | null, pageSize = INITIAL_PAGE_SIZE): number {
-  const page = Number(value);
-  if (Number.isSafeInteger(page) && page >= INITIAL_PAGE && Number.isSafeInteger(page * pageSize)) {
-    return page;
-  }
-  return INITIAL_PAGE;
-}
-
-export function parsePageSize(value: string | null): number {
-  const size = Number(value);
-  if (PAGE_SIZE_OPTIONS.includes(size)) {
-    return size;
-  }
-  return INITIAL_PAGE_SIZE;
-}
 
 export function useStudentsFilters() {
   const [searchParams, setSearchParams] = useSearchParams();

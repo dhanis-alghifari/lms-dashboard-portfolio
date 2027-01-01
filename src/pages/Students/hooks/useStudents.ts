@@ -3,7 +3,6 @@ import { STUDENTS_QUERY_KEYS } from '../constants/students.constants';
 import {
   revokeStudentInvitation,
   fetchEnrolledStudents,
-  fetchOrganizations,
   fetchPendingInvitations,
   sendStudentInvitation,
 } from '../http/students.http';
@@ -22,13 +21,6 @@ export function useGetEnrolledStudents(filters: StudentFilterParams, isEnabled: 
     queryKey: [STUDENTS_QUERY_KEYS.ENROLLED, filters],
     queryFn: () => fetchEnrolledStudents(filters),
     enabled: isEnabled,
-  });
-}
-
-export function useGetOrganizations() {
-  return useQuery({
-    queryKey: [STUDENTS_QUERY_KEYS.ORGANIZATIONS],
-    queryFn: fetchOrganizations,
   });
 }
 
