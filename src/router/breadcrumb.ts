@@ -76,6 +76,10 @@ export function getBreadcrumbItems(
   const currentPage = DASHBOARD_PAGES.find((page) => page.path === currentPath);
 
   if (!currentPage) {
+    if (currentPath === '/mentors/create') {
+      return [{ label: 'Mentors', to: '/mentors' }, { label: 'Create' }];
+    }
+
     const assignmentId = /^\/assignments\/([^/]+)$/.exec(currentPath)?.[1];
     if (assignmentId) {
       return [

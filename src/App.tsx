@@ -60,6 +60,18 @@ const assignmentDetailPage = async () => {
   return { Component: AssignmentDetailPage };
 };
 
+const mentorsPage = async () => {
+  const { MentorsPage } = await import('@/pages/Mentors');
+
+  return { Component: MentorsPage };
+};
+
+const mentorFormPage = async () => {
+  const { MentorFormPage } = await import('@/pages/Mentors');
+
+  return { Component: MentorFormPage };
+};
+
 const organizationsPage = async () => {
   const { OrganizationsPage } = await import('@/pages/Organizations');
 
@@ -138,7 +150,11 @@ const router = createBrowserRouter([
       },
       {
         path: 'mentors',
-        element: <DashboardPlaceholder title="Mentors" />,
+        lazy: mentorsPage,
+      },
+      {
+        path: 'mentors/create',
+        lazy: mentorFormPage,
       },
       {
         path: 'organizations',
