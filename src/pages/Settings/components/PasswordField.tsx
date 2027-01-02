@@ -15,8 +15,8 @@ export function PasswordField({ label, error, id, className, ...inputProps }: Pa
   const [isVisible, setIsVisible] = useState(false);
 
   return (
-    <div className="flex flex-col gap-2.5 lg:flex-row">
-      <label htmlFor={inputId} className="text-sm leading-3.5 font-medium lg:w-56 lg:shrink-0 lg:pt-2.5">
+    <div className="flex gap-2.5">
+      <label htmlFor={inputId} className="text-sm leading-3.5 font-medium w-56 shrink-0 pt-2.5">
         {label}
       </label>
       <div className="min-w-0 flex-1">
