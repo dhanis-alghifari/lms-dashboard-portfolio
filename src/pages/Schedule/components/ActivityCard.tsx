@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/icons';
 import { cn } from '@/utils/cn';
@@ -58,6 +59,14 @@ export function ActivityCard({ activity }: { activity: Activity }) {
           {description}
         </p>
       </div>
+      {kind === 'assignment' && (
+        <Link
+          to={`/assignments/${activity.id}`}
+          className="text-primary self-start text-sm font-medium hover:underline"
+        >
+          View assignment
+        </Link>
+      )}
       {session && <JoinMeeting joinUrl={session.joinUrl} />}
     </li>
   );
