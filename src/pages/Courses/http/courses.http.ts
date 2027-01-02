@@ -7,7 +7,6 @@ import type { CourseFormData } from '../schema/course.schema';
 import {
   apiCourseListResponseSchema,
   apiCourseResponseSchema,
-  apiMentorListResponseSchema,
   apiTotalsResponseSchema,
   type ApiCourse,
 } from '../schema/coursesApi.schema';
@@ -18,7 +17,6 @@ import type {
   CourseListItem,
   EditableCourse,
   ListPage,
-  MentorOption,
 } from '../types/courses.types';
 
 export function getCoursePath(courseId: string) {
@@ -72,15 +70,6 @@ export async function fetchTotals(path: string): Promise<ContentTotals> {
 
 export function fetchCourseTotals(courseId: string) {
   return fetchTotals(getCoursePath(courseId));
-}
-
-export async function fetchMentors(): Promise<MentorOption[]> {
-  const params = createQueryParams({ offset: 0, limit: 100 });
-  const response = await api.get(`${API_ENDPOINTS.MENTORS}?${params}`);
-  return apiMentorListResponseSchema.parse(response).data.map((mentor) => ({
-    id: mentor.id,
-    name: `${mentor.firstName} ${mentor.lastName ?? ''}`.trim(),
-  }));
 }
 
 export function createCourse({ mentorId, organizationIds, ...fields }: CourseFormData) {

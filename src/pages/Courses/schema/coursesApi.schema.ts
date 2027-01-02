@@ -65,12 +65,6 @@ export const apiModuleListResponseSchema = z.object({
   meta: listMetaSchema,
 });
 
-export const apiMentorListResponseSchema = z.object({
-  data: z.array(
-    z.object({ id: apiIdSchema, firstName: z.string(), lastName: z.string().nullish() })
-  ),
-});
-
 export const apiModuleResponseSchema = z.object({ data: apiModuleSchema });
 
 export type ApiCourse = z.infer<typeof apiCourseSchema>;

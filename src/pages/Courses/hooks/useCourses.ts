@@ -12,7 +12,6 @@ import {
   fetchCourse,
   fetchCourses,
   fetchCourseTotals,
-  fetchMentors,
   setCoursePublished,
   updateCourse,
 } from '../http/courses.http';
@@ -40,10 +39,6 @@ export function useGetCourseTotals(courseId: string) {
 export function useGetModuleCounts(courses: CourseListItem[]) {
   const results = useQueries({ queries: courses.map(({ id }) => courseTotalsOptions(id)) });
   return new Map(courses.map(({ id }, index) => [id, results[index]]));
-}
-
-export function useGetMentors() {
-  return useQuery({ queryKey: COURSE_QUERY_KEYS.mentors, queryFn: fetchMentors });
 }
 
 export function useSaveCourse(course: EditableCourse | null) {

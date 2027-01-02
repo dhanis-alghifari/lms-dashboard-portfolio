@@ -8,9 +8,10 @@ import { MultiSelectField } from '@/components/form/MultiSelectField';
 import { SelectField } from '@/components/form/SelectField';
 import { TextAreaField } from '@/components/form/TextAreaField';
 import { TextField } from '@/components/form/TextField';
+import { useMentors } from '@/hooks/useMentors';
 import { useOrganizations } from '@/hooks/useOrganizations';
 import { INITIAL_COURSE_FORM } from '../constants/courses.constants';
-import { useGetMentors, useSaveCourse } from '../hooks/useCourses';
+import { useSaveCourse } from '../hooks/useCourses';
 import { courseFormSchema, type CourseFormData } from '../schema/course.schema';
 import type { EditableCourse } from '../types/courses.types';
 
@@ -26,7 +27,7 @@ function toFormValues(course: EditableCourse): CourseFormData {
 }
 
 export function CourseFormDialog({ course, onClose, onSaved }: CourseFormDialogProps) {
-  const mentorsQuery = useGetMentors();
+  const mentorsQuery = useMentors();
   const organizationsQuery = useOrganizations();
   const saveMutation = useSaveCourse(course);
   const { register, control, handleSubmit, formState } = useForm<CourseFormData>({
@@ -38,9 +39,9 @@ export function CourseFormDialog({ course, onClose, onSaved }: CourseFormDialogP
   const submitLabel = course ? 'Update' : 'Create';
   const hasOptionsError = mentorsQuery.isError || organizationsQuery.isError;
 
-  const mentorOptions = (mentorsQuery.data ?? []).map(({ id, name }) => ({
+  const mentorOptions = (mentorsQuery.data ?? []).map(({ id, fullName }) => ({
     value: id,
-    label: name,
+    label: fullName,
   }));
   const organizationOptions = (organizationsQuery.data ?? []).map(({ id, name }) => ({
     value: id,

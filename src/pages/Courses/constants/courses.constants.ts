@@ -7,7 +7,6 @@ const courseDetailKey = (courseId: string) => ['courses', 'detail', courseId] as
 export const COURSE_QUERY_KEYS = {
   lists: ['courses', 'list'] as const,
   list: (filters: CourseFilterParams) => ['courses', 'list', filters] as const,
-  mentors: ['mentors'] as const,
   detail: courseDetailKey,
   courseTotals: (courseId: string) => [...courseDetailKey(courseId), 'totals'] as const,
   sections: (courseId: string, page: PageParams) =>

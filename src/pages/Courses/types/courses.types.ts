@@ -42,11 +42,6 @@ export interface CourseModule {
   isPreparing: boolean;
 }
 
-export interface MentorOption {
-  id: string;
-  name: string;
-}
-
 export interface ListPage<Item> {
   items: Item[];
   total: number;
