@@ -1,15 +1,15 @@
-import { isApiMode } from '@/services/dataSource';
-import { isApiConfigured } from '@/services/http/apiConfig';
+import { useMutation } from '@tanstack/react-query';
 import { signIn } from '@/services/session';
 import { useLoginStore } from '@/store/useLoginStore';
-import type { LoginSchemaType } from '../schema/login.schema';
+import type { LoginSchemaType } from '@/pages/Login/schema/login.schema';
 
 export function useLogin() {
-  const session = useLoginStore();
+  const setAuth = useLoginStore((state) => state.setAuth);
 
-  function login({ email, password }: LoginSchemaType) {
-    return signIn(email, password);
-  }
-
-  return { ...session, login, configured: !isApiMode || isApiConfigured };
+  return useMutation({
+    mutationFn: (data: LoginSchemaType) => signIn(data.email, data.password),
+    onSuccess: (user) => {
+      setAuth(user);
+    },
+  });
 }

@@ -1,8 +1,7 @@
 import { initializeApp } from 'firebase/app';
-import { initializeAuth, browserSessionPersistence } from 'firebase/auth';
-import { isApiConfigured } from './apiConfig';
+import { getAuth } from 'firebase/auth';
 
-const options = {
+const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
@@ -12,6 +11,6 @@ const options = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-export const auth = isApiConfigured
-  ? initializeAuth(initializeApp(options), { persistence: browserSessionPersistence })
-  : null;
+const app = initializeApp(firebaseConfig);
+
+export const auth = getAuth(app);

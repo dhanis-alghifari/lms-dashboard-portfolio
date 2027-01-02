@@ -15,7 +15,9 @@ export default defineConfig(({ mode, command }) => {
   const target = isApiMode ? parseApiOrigin(env.VITE_API_BASE_URL) : null;
   const apiOrigins = isApiMode ? [...FIREBASE_ORIGINS, command === 'build' ? target : null] : [];
   const proxy =
-    command === 'serve' && target ? { '^/v1/': { target, changeOrigin: true } } : undefined;
+    command === 'serve' && target
+      ? { '/v1': { target, changeOrigin: true, headers: { Origin: target, Referer: target } } }
+      : undefined;
   return {
     plugins: [
       react(),
@@ -23,12 +25,9 @@ export default defineConfig(({ mode, command }) => {
       {
         name: 'api-connect-policy',
         transformIndexHtml(html) {
-          return (
-            html
-              .replace(' __API_ORIGINS__', apiOrigins.map((o) => (o ? ` ${o}` : '')).join(''))
-              // Course thumbnails from the API are hosted elsewhere. The demo only uses its own.
-              .replace(' __IMAGE_SOURCES__', isApiMode ? ' https:' : '')
-          );
+          return html
+            .replace(' __API_ORIGINS__', apiOrigins.map((o) => (o ? ` ${o}` : '')).join(''))
+            .replace(' __IMAGE_SOURCES__', isApiMode ? ' https:' : '');
         },
       },
     ],

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { watchSession } from '@/services/session';
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router';
-import { useLoginStore } from '@/store/useLoginStore';
+import { useAuthStatus } from '@/store/useLoginStore';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { DashboardPlaceholder } from './layouts/DashboardPlaceholder';
 
@@ -59,9 +59,9 @@ function SessionLoading() {
 }
 
 function ProtectedRoute() {
-  const status = useLoginStore((state) => state.status);
-  if (status === 'checking') return <SessionLoading />;
-  if (status !== 'authenticated') {
+  const status = useAuthStatus();
+  if (status === 'initializing') return <SessionLoading />;
+  if (status === 'unauthenticated') {
     return <Navigate to="/login" replace />;
   }
 

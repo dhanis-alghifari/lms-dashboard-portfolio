@@ -1,42 +1,40 @@
+import { useLoginStore, type LoginUser } from '@/store/useLoginStore';
 import { isApiMode } from './dataSource';
-import { clearDemoSession, openDemoSession, restoreDemoSession } from './demo/demoSession';
+import { closeDemoSession, getDemoUser, openDemoSession } from './demo/demoSession';
+import { isApiConfigured } from './http/apiConfig';
+import { queryClient } from './queryClient';
 
-// Firebase is loaded on demand so the demo never downloads or contacts it.
 const loadFirebaseSession = () => import('./http/firebaseSession');
 
 export function watchSession() {
-  if (!isApiMode) {
-    restoreDemoSession();
+  if (!isApiMode || !isApiConfigured) {
+    useLoginStore.getState().setAuth(isApiMode ? null : getDemoUser());
     return;
   }
-  let isActive = true;
-  let stopWatching = () => {};
-  void loadFirebaseSession().then(({ watchFirebaseSession }) => {
-    if (isActive) stopWatching = watchFirebaseSession();
-  });
+
+  const watcher = loadFirebaseSession().then((session) => session.watchFirebaseSession());
   return () => {
-    isActive = false;
-    stopWatching();
+    watcher.then((stopWatching) => stopWatching());
   };
 }
 
-export async function verifySession() {
-  await (await loadFirebaseSession()).verifyFirebaseSession();
-}
+export async function signIn(email: string, password: string): Promise<LoginUser> {
+  if (!isApiMode) return openDemoSession();
 
-export async function signIn(email: string, password: string) {
-  // The demo opens without checking, sending or keeping what was typed.
-  if (!isApiMode) {
-    openDemoSession();
-    return;
-  }
-  await (await loadFirebaseSession()).signInWithFirebase(email, password);
+  const { signInWithFirebase } = await loadFirebaseSession();
+  return signInWithFirebase(email, password);
 }
 
 export async function clearUserSession() {
-  if (!isApiMode) {
-    clearDemoSession();
-    return;
+  try {
+    if (isApiMode) {
+      const { signOutFromFirebase } = await loadFirebaseSession();
+      await signOutFromFirebase();
+    } else {
+      closeDemoSession();
+    }
+  } finally {
+    queryClient.clear();
+    useLoginStore.getState().setLogout();
   }
-  await (await import('./http/httpClient')).clearFirebaseSession();
 }

@@ -1,13 +1,33 @@
 import { create } from 'zustand';
 
+export type AuthStatus = 'initializing' | 'authenticated' | 'unauthenticated';
+
+export interface LoginUser {
+  email: string | null;
+}
+
 type LoginStore = {
-  status: 'checking' | 'guest' | 'authenticated' | 'denied' | 'failed';
-  user: { id: string; email: string } | null;
-  message: string;
+  status: AuthStatus;
+  user: LoginUser | null;
+  setAuth: (user: LoginUser | null) => void;
+  setLogout: () => void;
 };
 
-export const useLoginStore = create<LoginStore>(() => ({
-  status: 'checking',
+export const useLoginStore = create<LoginStore>((set) => ({
+  status: 'initializing',
   user: null,
-  message: '',
+  setAuth: (user) =>
+    set({
+      user,
+      status: user ? 'authenticated' : 'unauthenticated',
+    }),
+  setLogout: () =>
+    set({
+      user: null,
+      status: 'unauthenticated',
+    }),
 }));
+
+export function useAuthStatus() {
+  return useLoginStore((state) => state.status);
+}

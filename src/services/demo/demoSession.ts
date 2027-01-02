@@ -1,23 +1,17 @@
-import { useLoginStore } from '@/store/useLoginStore';
-import { queryClient } from '../queryClient';
+import type { LoginUser } from '@/store/useLoginStore';
 
 const SESSION_KEY = 'lms-demo-session';
-const DEMO_ADMIN = { id: '1', email: 'demo.admin@example.com' };
+const DEMO_ADMIN: LoginUser = { email: 'demo.admin@example.com' };
 
-export function restoreDemoSession() {
-  const isOpen = sessionStorage.getItem(SESSION_KEY) === 'open';
-  useLoginStore.setState(
-    isOpen ? { status: 'authenticated', user: DEMO_ADMIN } : { status: 'guest', user: null }
-  );
+export function getDemoUser() {
+  return sessionStorage.getItem(SESSION_KEY) === 'open' ? DEMO_ADMIN : null;
 }
 
 export function openDemoSession() {
   sessionStorage.setItem(SESSION_KEY, 'open');
-  useLoginStore.setState({ status: 'authenticated', user: DEMO_ADMIN, message: '' });
+  return DEMO_ADMIN;
 }
 
-export function clearDemoSession() {
+export function closeDemoSession() {
   sessionStorage.removeItem(SESSION_KEY);
-  useLoginStore.setState({ status: 'guest', user: null, message: '' });
-  queryClient.clear();
 }

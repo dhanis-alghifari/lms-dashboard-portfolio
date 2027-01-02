@@ -74,7 +74,7 @@ cp .env.example .env.local
 1. Set `VITE_DATA_SOURCE=api`. Any other value keeps the demo.
 2. Set `VITE_API_BASE_URL` to the trusted HTTPS API origin provided by your team, without a path or query. This host receives your Firebase ID token.
 3. Fill in the Firebase Web API key, auth domain, project ID and app ID. Storage, messaging and analytics settings are optional. Restart with `pnpm dev` after changes.
-4. Sign in with your own email and password. The dashboard verifies admin access before loading student records. Without configuration, the login page shows setup instructions.
+4. Sign in with your own email and password. The API decides what the account may open. Without configuration, the login page shows setup instructions.
 
 **Live data.** Courses, live sessions and student status are read only here. Saving shows a message and sends nothing, because a new live session would create a real Zoom meeting. Sending an invitation emails the recipient a 24-hour link. Revoking an invitation invalidates that link. Use a test environment for testing.
 
