@@ -46,7 +46,7 @@ export function AssignmentStatusCard({
           <Link
             to={`/assignments/${assignment.id}/edit`}
             className={cn(
-              'inline-flex h-8.5 items-center rounded-md border px-3',
+              'inline-flex h-8.5 w-26 items-center justify-center rounded-md border px-3',
               'border-line bg-main text-foreground hover:bg-line text-[13px] font-medium'
             )}
           >

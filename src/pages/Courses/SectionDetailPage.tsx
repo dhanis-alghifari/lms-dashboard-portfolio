@@ -13,7 +13,7 @@ import { isNotFound } from '@/services/apiError';
 import { CardTitleBar } from './components/CardTitleBar';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ContentHeader } from './components/ContentHeader';
-import { ContentNotFound } from './components/ContentNotFound';
+import { ContentNotFound } from '@/components/ContentNotFound';
 import { ModuleFormDialog } from './components/ModuleFormDialog';
 import { ModulesTable } from './components/ModulesTable';
 import { SectionFormDialog } from './components/SectionFormDialog';
