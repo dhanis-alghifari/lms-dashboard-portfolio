@@ -1,35 +1,134 @@
-import { useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm, type FieldErrors } from 'react-hook-form';
+import { useNavigate } from 'react-router';
+import { Button } from '@/components/Button';
 import { PageHeader } from '@/components/PageHeader';
+import { TextAreaField } from '@/components/form/TextAreaField';
+import { TextField } from '@/components/form/TextField';
 import { AvatarUploadField } from './components/AvatarUploadField';
 import { LogoUploadField } from './components/LogoUploadField';
 import { TagInput } from './components/TagInput';
+import { INITIAL_MENTOR_FORM } from './constants/mentors.constants';
+import { mentorFormSchema, type MentorFormData } from './schema/mentor.schema';
 
 export function MentorFormPage() {
-  const [avatar, setAvatar] = useState('');
-  const [logo, setLogo] = useState('');
+  const navigate = useNavigate();
+  const {
+    register,
+    control,
+    handleSubmit,
+    setFocus,
+    formState: { errors },
+  } = useForm<MentorFormData>({
+    resolver: zodResolver(mentorFormSchema),
+    defaultValues: INITIAL_MENTOR_FORM,
+    shouldFocusError: false,
+  });
 
-  const [expertises, setExpertises] = useState<string[]>([]);
+  const handleBack = () => navigate('/mentors');
+
+  const handleInvalid = (fieldErrors: FieldErrors<MentorFormData>) => {
+    const firstError = mentorFormSchema.keyof().options.find((name) => fieldErrors[name]);
+    if (firstError) setFocus(firstError);
+  };
 
   return (
-    <>
-      <PageHeader>
+    <form
+      className="w-full min-w-0 [font-optical-sizing:none]"
+      onSubmit={handleSubmit(handleBack, handleInvalid)}
+    >
+      <PageHeader className="flex-wrap gap-4">
         <div className="space-y-2">
           <PageHeader.Title>Create Mentor</PageHeader.Title>
           <PageHeader.Description>Create a new mentor profile</PageHeader.Description>
         </div>
+        <PageHeader.Action className="gap-2.5">
+          <Button variant="secondary" className="shadow-none" onClick={handleBack}>
+            Cancel
+          </Button>
+          <Button type="submit" className="shadow-none">
+            Create
+          </Button>
+        </PageHeader.Action>
       </PageHeader>
-      <AvatarUploadField value={avatar} onChange={setAvatar} />
-      <div className="max-w-89.25">
-        <LogoUploadField label="Company Thumbnail" value={logo} onChange={setLogo} />
-      </div>
-      <div className="max-w-136.5">
-        <TagInput
-          label="Expertise"
-          placeholder="Enter expertise"
-          value={expertises}
-          onChange={setExpertises}
+      <div className="flex flex-col gap-5">
+        <Controller
+          control={control}
+          name="avatarUrl"
+          render={({ field, fieldState }) => (
+            <div ref={(element) => field.ref(element?.querySelector('button'))}>
+              <AvatarUploadField
+                value={field.value}
+                onChange={field.onChange}
+                error={fieldState.error?.message}
+              />
+            </div>
+          )}
+        />
+        <div className="grid gap-5 md:grid-cols-3">
+          <TextField
+            label="First Name"
+            placeholder="Enter first name"
+            {...register('firstName')}
+            error={errors.firstName?.message}
+          />
+          <TextField
+            label="Last Name"
+            placeholder="Enter last name"
+            {...register('lastName')}
+            error={errors.lastName?.message}
+          />
+          <Controller
+            control={control}
+            name="companyLogoUrl"
+            render={({ field, fieldState }) => (
+              <div ref={(element) => field.ref(element?.querySelector('button'))}>
+                <LogoUploadField
+                  label="Company Thumbnail"
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={fieldState.error?.message}
+                />
+              </div>
+            )}
+          />
+        </div>
+        <div className="grid gap-5 md:grid-cols-2">
+          <TextField
+            label="Title"
+            placeholder="Enter title"
+            {...register('title')}
+            error={errors.title?.message}
+          />
+          <Controller
+            control={control}
+            name="expertises"
+            render={({ field, fieldState }) => (
+              <div ref={(element) => field.ref(element?.querySelector('input'))}>
+                <TagInput
+                  label="Expertise"
+                  placeholder="Enter expertise"
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={fieldState.error?.message}
+                />
+              </div>
+            )}
+          />
+        </div>
+        <TextAreaField
+          label="Description"
+          placeholder="Enter description"
+          {...register('shortDescription')}
+          error={errors.shortDescription?.message}
+        />
+        <TextAreaField
+          label="Content"
+          className="h-196 rounded-lg"
+          {...register('longDescription')}
+          error={errors.longDescription?.message}
         />
       </div>
-    </>
+    </form>
   );
 }
