@@ -35,3 +35,7 @@ export async function fetchOrganizationPage(filters: OrganizationFilterParams) {
   const { data, meta } = apiOrganizationPageSchema.parse(response);
   return { items: data, total: meta.total };
 }
+
+export function createOrganization(name: string): Promise<void> {
+  return api.post(API_ENDPOINTS.ORGANIZATIONS, JSON.stringify({ name }));
+}
