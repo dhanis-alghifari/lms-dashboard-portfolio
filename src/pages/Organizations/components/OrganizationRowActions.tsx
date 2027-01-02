@@ -8,7 +8,11 @@ interface OrganizationRowActionsProps {
   onDelete: (organization: Organization) => void;
 }
 
-export function OrganizationRowActions({ organization, onEdit, onDelete }: OrganizationRowActionsProps) {
+export function OrganizationRowActions({
+  organization,
+  onEdit,
+  onDelete,
+}: OrganizationRowActionsProps) {
   return (
     <RowMenu itemName={organization.name}>
       <RowMenu.Item icon={<Icon.Edit />} onSelect={() => onEdit(organization)}>

@@ -10,6 +10,15 @@ const organizationBody = z.object({
   name: z.string().trim().min(1, 'Organization name is required'),
 });
 
+function parseOrganizationName(body: unknown, currentId?: string) {
+  const { name } = parseBody(organizationBody, body);
+  const isTaken = organizations.some(
+    (item) => item.id !== currentId && item.name.toLowerCase() === name.toLowerCase()
+  );
+  if (isTaken) throw new ApiError(409);
+  return name;
+}
+
 export function findOrganization(id: string): DemoOrganization | undefined {
   return organizations.find((organization) => organization.id === id);
 }
@@ -20,19 +29,14 @@ export const organizationRoutes: DemoRoute[] = [
     return paginate(rows, query);
   }),
   route('POST', API_ENDPOINTS.ORGANIZATIONS, ({ body }) => {
-    const { name } = parseBody(organizationBody, body);
+    const name = parseOrganizationName(body);
     const now = new Date().toISOString();
     organizations.unshift({ id: createDemoId(), name, createdAt: now, updatedAt: now });
   }),
   route('PATCH', `${API_ENDPOINTS.ORGANIZATIONS}/:id`, ({ params: [id], body }) => {
     const organization = findOrganization(id);
     if (!organization) throw new ApiError(404);
-    const { name } = parseBody(organizationBody, body);
-    const isTaken = organizations.some(
-      (item) => item.id !== id && item.name.toLowerCase() === name.toLowerCase()
-    );
-    if (isTaken) throw new ApiError(409);
-    organization.name = name;
+    organization.name = parseOrganizationName(body, id);
     organization.updatedAt = new Date().toISOString();
   }),
   route('DELETE', `${API_ENDPOINTS.ORGANIZATIONS}/:id`, ({ params: [id] }) => {

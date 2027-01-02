@@ -20,10 +20,14 @@ export function OrganizationsTable({
   onEdit,
   onDelete,
 }: OrganizationsTableProps) {
-  const { sortedRows, sort, toggleSort } = useTableSort(organizations, {
-    name: ({ name }) => name,
-    createdAt: ({ createdAt }) => createdAt,
-  });
+  const { sortedRows, sort, toggleSort } = useTableSort(
+    organizations,
+    {
+      name: ({ name }) => name,
+      createdAt: ({ createdAt }) => createdAt,
+    },
+    { key: 'name', direction: 'desc' }
+  );
 
   const renderRows = () => {
     if (isLoading) return <Table.Skeleton columns={ORGANIZATION_COLUMNS} />;
@@ -31,12 +35,7 @@ export function OrganizationsTable({
       const message = isSearching ? 'No organizations match your search' : 'No organizations yet';
       return <Table.Empty colSpan={ORGANIZATION_COLUMNS.length} message={message} />;
     }
-    const rows = sort
-      ? sortedRows
-      : organizations.toSorted((a, b) =>
-          b.name.localeCompare(a.name, 'en', { numeric: true, sensitivity: 'base' })
-        );
-    return rows.map((organization) => (
+    return sortedRows.map((organization) => (
       <Table.Row key={organization.id} className="h-13.25">
         <Table.Cell>
           <p className="truncate">{organization.name}</p>
@@ -51,11 +50,7 @@ export function OrganizationsTable({
 
   return (
     <Table className="min-w-128">
-      <Table.Header
-        columns={ORGANIZATION_COLUMNS}
-        sort={sort ?? { key: 'name', direction: 'desc' }}
-        onSort={toggleSort}
-      />
+      <Table.Header columns={ORGANIZATION_COLUMNS} sort={sort} onSort={toggleSort} />
       <Table.Body>{renderRows()}</Table.Body>
     </Table>
   );
