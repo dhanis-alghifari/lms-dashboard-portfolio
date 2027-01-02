@@ -18,6 +18,7 @@ import { IconCourses } from './IconCourses';
 import { IconDatePicker } from './IconDatePicker';
 import { IconEdit } from './IconEdit';
 import { IconExternalLink } from './IconExternalLink';
+import { IconEye } from './IconEye';
 import { IconEyeClose } from './IconEyeClose';
 import { IconEyeOpen } from './IconEyeOpen';
 import { IconHeading } from './IconHeading';
@@ -69,6 +70,7 @@ export const Icon = {
   DatePicker: IconDatePicker,
   Edit: IconEdit,
   ExternalLink: IconExternalLink,
+  Eye: IconEye,
   EyeClose: IconEyeClose,
   EyeOpen: IconEyeOpen,
   Heading: IconHeading,
