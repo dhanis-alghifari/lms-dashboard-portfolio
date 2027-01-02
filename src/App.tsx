@@ -35,6 +35,12 @@ const sectionDetailPage = async () => {
   return { Component: SectionDetailPage };
 };
 
+const courseVisitPage = async () => {
+  const { CourseVisitPage } = await import('@/pages/Courses');
+
+  return { Component: CourseVisitPage };
+};
+
 const liveSessionsPage = async () => {
   const { LiveSessionsPage } = await import('@/pages/LiveSessions');
 
@@ -128,6 +134,10 @@ const router = createBrowserRouter([
       {
         path: 'courses/:courseId',
         lazy: courseDetailPage,
+      },
+      {
+        path: 'courses/:courseId/visit',
+        lazy: courseVisitPage,
       },
       {
         path: 'courses/:courseId/sections/:sectionPosition',

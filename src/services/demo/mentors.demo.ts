@@ -42,6 +42,9 @@ export const mentorRoutes = [
     const changes = parseBody(mentorChanges, body);
     Object.assign(mentor, changes, { updatedAt: new Date().toISOString() });
   }),
+  route('DELETE', `${MENTORS}/:mentorId`, ({ params }) => {
+    mentors.splice(mentors.indexOf(findMentor(params[0])), 1);
+  }),
   route('POST', MENTORS, ({ body }) => {
     const fields = parseBody(mentorBody, body);
     const now = new Date().toISOString();

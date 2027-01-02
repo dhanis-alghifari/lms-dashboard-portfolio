@@ -54,6 +54,15 @@ function getStudentStatusLabel(searchParams: URLSearchParams): string {
 }
 
 function getCourseItems(currentPath: string): BreadcrumbItem[] {
+  const visitedCourseId = /^\/courses\/([^/]+)\/visit$/.exec(currentPath)?.[1];
+  if (visitedCourseId) {
+    return [
+      { label: 'Courses', to: '/courses' },
+      { label: visitedCourseId, to: `/courses/${visitedCourseId}` },
+      { label: 'Visit' },
+    ];
+  }
+
   const match = /^\/courses\/([^/]+)(?:\/sections\/([^/]+))?$/.exec(currentPath);
   if (!match) return [];
   const [, courseId, sectionPosition] = match;

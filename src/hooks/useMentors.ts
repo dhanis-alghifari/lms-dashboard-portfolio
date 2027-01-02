@@ -1,7 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MentorFormData } from '@/pages/Mentors/schema/mentor.schema';
 import type { Mentor } from '@/types/mentor.types';
-import { createMentor, fetchMentor, fetchMentors, updateMentor } from '@/services/mentors.http';
+import {
+  createMentor,
+  deleteMentor,
+  fetchMentor,
+  fetchMentors,
+  updateMentor,
+} from '@/services/mentors.http';
 
 const MENTOR_KEY = ['mentors'];
 
@@ -20,6 +26,14 @@ export function useSaveMentor(mentor: Mentor | null) {
       return createMentor(values);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: MENTOR_KEY }),
+  });
+}
+
+export function useDeleteMentor() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteMentor,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...MENTOR_KEY, 'list'] }),
   });
 }
 

@@ -31,10 +31,11 @@ export function SelectField({
   disabled = false,
 }: SelectFieldProps) {
   const id = useId();
+  const isAvailable = options.some((option) => option.value === value);
 
   return (
     <FormField id={id} label={label} error={error}>
-      <Select.Root value={value} onValueChange={onChange} disabled={disabled}>
+      <Select.Root value={isAvailable ? value : ''} onValueChange={onChange} disabled={disabled}>
         <Select.Trigger
           id={id}
           aria-invalid={Boolean(error)}

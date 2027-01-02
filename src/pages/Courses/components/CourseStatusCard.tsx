@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { FormError } from '@/components/FormError';
@@ -32,13 +33,13 @@ export function CourseStatusCard({ course, onChanged }: CourseStatusCardProps) {
     <PublishCard title="Course Status" isPublished={course.isPublished}>
       <div className="flex flex-col gap-5 p-5">
         <div className="flex items-center justify-between">
-          <span
-            title="The address of the student page isn't available yet"
-            className="flex items-center gap-1.5"
+          <Link
+            to={`/courses/${course.id}/visit`}
+            className="hover:text-primary flex items-center gap-1.5"
           >
             Visit
             <Icon.ExternalLink className="text-muted-foreground" />
-          </span>
+          </Link>
           {course.isPublished ? (
             <Button
               variant="danger"

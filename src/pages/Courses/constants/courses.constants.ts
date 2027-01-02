@@ -51,3 +51,5 @@ export const MODULE_COLUMNS: TableColumn[] = [
   { key: 'preview', label: 'Preview', className: 'w-33.75' },
   { key: 'actions', label: '', className: 'w-20.25', variant: 'action' },
 ];
+
+export const VISIT_PAGE = { offset: 0, limit: 100 };

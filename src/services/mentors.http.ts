@@ -63,6 +63,10 @@ export function createMentor(values: MentorFormData) {
   return api.post(API_ENDPOINTS.MENTORS, JSON.stringify(body));
 }
 
+export function deleteMentor(mentorId: string) {
+  return api.delete(`${API_ENDPOINTS.MENTORS}/${encodeURIComponent(mentorId)}`);
+}
+
 export async function fetchMentors() {
   const mentors: Mentor[] = [];
   while (true) {

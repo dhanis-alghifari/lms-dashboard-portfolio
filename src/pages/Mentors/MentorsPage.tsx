@@ -14,10 +14,10 @@ import { MentorDialog } from './components/MentorDialog';
 export function MentorsPage() {
   const navigate = useNavigate();
   const { state } = useLocation();
-  const [isCreated, setIsCreated] = useState(state === 'Mentor created');
+  const [message, setMessage] = useState<string | null>(state);
 
   useEffect(() => {
-    if (state === 'Mentor created') navigate('/mentors', { replace: true });
+    if (state) navigate('/mentors', { replace: true });
   }, [state, navigate]);
 
   const mentorsQuery = useMentors();
@@ -72,7 +72,11 @@ export function MentorsPage() {
         </PageHeader.Action>
       </PageHeader>
       <div className="grid gap-6 xl:grid-cols-2 [&_ul]:-mb-0.5">{renderMentors()}</div>
-      <Toast isOpen={isCreated} title="Mentor created" onOpenChange={setIsCreated} />
+      <Toast
+        isOpen={Boolean(message)}
+        title={message ?? ''}
+        onOpenChange={() => setMessage(null)}
+      />
       {selectedMentor && (
         <MentorDialog
           mentor={selectedMentor}
