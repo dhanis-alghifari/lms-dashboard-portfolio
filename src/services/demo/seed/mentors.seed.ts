@@ -1,3 +1,16 @@
+import booksImage from '@/assets/mentors/biography-books.webp';
+import classImage from '@/assets/mentors/biography-class.webp';
+import deskImage from '@/assets/mentors/biography-desk.webp';
+import bagasPhoto from '@/assets/mentors/bagas.webp';
+import claraPhoto from '@/assets/mentors/clara.webp';
+import lenteraLogo from '@/assets/mentors/logo-lentera.svg';
+import nusaKaryaLogo from '@/assets/mentors/logo-nusakarya.svg';
+import ruangBahasaLogo from '@/assets/mentors/logo-ruangbahasa.svg';
+import sagaraLogo from '@/assets/mentors/logo-sagara.svg';
+import nadiaPhoto from '@/assets/mentors/nadia.webp';
+import rakaPhoto from '@/assets/mentors/raka.webp';
+import yusufPhoto from '@/assets/mentors/yusuf.webp';
+
 export interface DemoMentor {
   id: string;
   firstName: string;
@@ -12,109 +25,131 @@ export interface DemoMentor {
   updatedAt: string;
 }
 
-const logo =
-  'data:image/svg+xml,' +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="teal" d="M12 1 23 12 12 23 1 12Z"/></svg>'
-  );
+const SEEDED_AT = '2026-01-01T00:00:00Z';
 
-const avatar = (color: string) =>
-  'data:image/svg+xml,' +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${color}"/><circle cx="32" cy="24" r="13" fill="white"/><circle cx="32" cy="65" r="24" fill="white"/></svg>`
-  );
+const BAGAS_BIOGRAPHY = `I grew up above my parents' repair shop, where every broken radio came with the same question: *what was this supposed to do before it stopped?* I did not own a computer until I was seventeen, so I learned to program on paper first and typed my notes into a library machine on Saturdays. That habit of thinking before typing never left me.
+
+![Stack of old books on a wooden table](${booksImage})
+
+The library had one shelf of programming books, most of them older than I was. I read the same C manual three times, then wrote a small stock counter for the shop. It saved my father an hour every evening, and it taught me that useful software can be very small.
+
+Since then I have spent **15 years** building applications for phones, browsers, servers and desktops. I like the parts nobody sees: how data moves, where it waits, and what happens when the connection drops halfway through a payment.
+
+![Desk with a monitor and a laptop showing code](${deskImage})
+
+At Sagara Labs I lead the team behind a booking platform used by small ferries and island guesthouses. We rebuilt about **70% of the code** while the service stayed online, one route at a time, and wrote down every decision so that new engineers could follow the trail.
+
+![Students listening to a presenter in a classroom](${classImage})
+
+Teaching started by accident. A neighbour asked me to explain a job test, then brought two friends the following week. Today I mentor students who have never written a line of code, and I still begin on paper. My goal is simple: you should leave each class able to explain your program to someone who has never seen it.`;
 
 export const mentorsSeed: DemoMentor[] = [
-  {
-    id: '1',
-    firstName: 'Nadia',
-    lastName: 'Prasetya',
-    createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
-    title: 'Product Designer',
-    companyLogoUrl: logo,
-    shortDescription:
-      'I design tools for independent bookstores. My workshops take you from the first interview with a bookseller to a working prototype you can test at the checkout counter.',
-    longDescription:
-      'Nadia works with booksellers to simplify inventory checks. In her workshops, students turn interviews into prototypes and test them with shop owners.',
-    avatarUrl: avatar('teal'),
-    expertises: [
-      'UI Design',
-      'UX Research',
-      'Prototyping',
-      'Figma',
-      'Design Systems',
-      'Usability',
-      'Wireframes',
-      'Typography',
-      'Illustration',
-      'Interaction Design',
-    ],
-  },
   {
     id: '2',
     firstName: 'Bagas',
     lastName: 'Wirawan',
-    createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
-    title: 'Data Analyst',
-    companyLogoUrl: logo,
+    createdAt: SEEDED_AT,
+    updatedAt: SEEDED_AT,
+    title: 'Co-founder at Sagara Labs',
+    companyLogoUrl: sagaraLogo,
     shortDescription:
-      'I help transit teams understand passenger demand. I started by counting riders at bus stops and now work with planners to decide where extra buses would make the biggest difference. In my classes we use real planning questions to learn how to clean data, test assumptions and explain results to a city council.',
-    longDescription:
-      'Bagas studies bus routes and ridership. He teaches students how to spot gaps in survey data before making a recommendation.',
-    avatarUrl: avatar('slateblue'),
-    expertises: ['SQL', 'Python', 'Statistics', 'Tableau', 'Data Visualization'],
-  },
-  {
-    id: '3',
-    firstName: 'Clara',
-    lastName: 'Hartono',
-    createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
-    title: 'Frontend Engineer',
-    companyLogoUrl: '',
-    shortDescription:
-      'I build accessible reading apps for public libraries. My first project was a catalogue that readers could browse using just a keyboard. Since then I have worked with librarians, designers and screen reader users to improve the whole borrowing process. In class we build a search page together, test it with a keyboard and fix the places where a reader might lose their way. You will leave with a small library app and a checklist for your own projects.',
-    longDescription:
-      'Clara helps students build a digital library that readers can navigate with a keyboard. Her classes cover semantic HTML and focus management.',
-    avatarUrl: '',
+      'With 15 years of programming experience, I design and build dependable applications for phones, browsers, servers, and desktops, from first sketch to daily use.',
+    longDescription: BAGAS_BIOGRAPHY,
+    avatarUrl: bagasPhoto,
     expertises: [
-      'React',
-      'Accessibility',
-      'Semantic HTML',
+      'C',
+      'C++',
+      'C#',
+      'Objective-C',
+      'Swift',
+      'Java',
+      'Kotlin',
       'JavaScript',
       'TypeScript',
-      'CSS',
-      'Forms',
-      'Keyboard Navigation',
-      'Testing',
-      'Design Systems',
+      'Go',
+      'PHP',
+      'Python',
+      'Bash',
     ],
   },
   {
     id: '4',
     firstName: 'Yusuf',
     lastName: 'Maulana',
-    createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
-    title: 'Backend Engineer',
-    companyLogoUrl: logo,
+    createdAt: SEEDED_AT,
+    updatedAt: SEEDED_AT,
+    title: 'Software Engineer at Nusa Karya',
+    companyLogoUrl: nusaKaryaLogo,
     shortDescription:
-      'I teach engineers how to build reliable delivery systems, from taking orders at a neighborhood bakery to coordinating drivers across several cities during the busiest hours of the day. We test what happens when two orders arrive at once.',
-    longDescription: `Yusuf built his first scheduling tool for a bakery that took orders over the phone. When two drivers showed up for the same delivery, he started tracking how orders changed hands.
+      'I am a backend engineer with 14 years of experience in delivery and logistics systems. I have helped bakeries, warehouses, and courier teams keep their orders moving on the busiest days of the year. I enjoy untangling difficult problems and guiding engineers as they design their first large system.',
+    longDescription: `I built my first scheduling tool for a bakery that took orders over the phone. When two drivers showed up for the same delivery, I started tracking how orders changed hands.
 
-Today he teaches students to trace a delivery from checkout to the doorstep. Each group designs a small order service, tests what happens when a driver loses connectivity, and decides which updates can safely be repeated.
+Today I teach students to trace a delivery from checkout to the doorstep. Each group designs a small order service, tests what happens when a driver loses connectivity, and decides which updates can safely be repeated.
 
 The final exercise is a mock lunch rush. Students compare their logs, reconstruct a missing delivery, and explain how they would keep the customer informed while the team investigates.`,
-    avatarUrl: avatar('steelblue'),
+    avatarUrl: yusufPhoto,
+    expertises: ['Java', 'Kotlin', 'JavaScript', 'TypeScript', 'Go'],
+  },
+  {
+    id: '5',
+    firstName: 'Raka',
+    lastName: 'Santoso',
+    createdAt: SEEDED_AT,
+    updatedAt: SEEDED_AT,
+    title: 'Software Engineer at Lentera',
+    companyLogoUrl: lenteraLogo,
+    shortDescription:
+      'I am a software engineer who works across frontend, backend, and mobile. Since 2017 I have built products with React, Next.js, Go, Node.js, and Docker, and I like turning a messy problem into a small set of clear steps. I have worked with remote teams on reading apps, payment tools, and community platforms, and I am now exploring smart contracts while I keep sharpening the basics with my students.',
+    longDescription: `I learned to code by fixing the website of my high school magazine. It broke every time someone uploaded a photo, so I read the code line by line until I understood why.
+
+In my classes we build one product from start to finish. You write the interface, connect it to a server, deploy it, and then repair the things your classmates manage to break.`,
+    avatarUrl: rakaPhoto,
+    expertises: ['JavaScript', 'TypeScript', 'PHP', 'Go', 'Solidity'],
+  },
+  {
+    id: '1',
+    firstName: 'Nadia',
+    lastName: 'Prasetya',
+    createdAt: SEEDED_AT,
+    updatedAt: SEEDED_AT,
+    title: 'English Mentor at Ruang Bahasa',
+    companyLogoUrl: ruangBahasaLogo,
+    shortDescription:
+      'An English Literature graduate with eight years of classroom experience, I prepare students for work, study, and interviews. My lessons combine careful preparation with plenty of speaking time, so you practise every new phrase before the class ends.',
+    longDescription: `I started teaching in a community library, where my students ranged from a fisherman to a hotel manager. They needed different words but the same thing: the courage to use them.
+
+Every course begins with a short conversation about your goals. From there we practise emails, meetings, and interviews using situations from your own work.`,
+    avatarUrl: nadiaPhoto,
     expertises: [
-      'Order processing and delivery automation at scale',
-      'Database transactions and locking',
-      'Node.js services',
-      'Reliable messaging across distributed services',
-      'Delivery routing and driver coordination at scale',
-      'Monitoring and debugging production systems',
+      'English for professional and workplace settings',
+      'English for daily communication',
+      'IELTS preparation',
+      'Grammar, writing, and speaking enhancement',
+      'Public speaking and presentation skills',
+      'Coaching for interviews and professional documents',
+    ],
+  },
+  {
+    id: '3',
+    firstName: 'Clara',
+    lastName: 'Hartono',
+    createdAt: SEEDED_AT,
+    updatedAt: SEEDED_AT,
+    title: 'English Mentor at Ruang Bahasa',
+    companyLogoUrl: ruangBahasaLogo,
+    shortDescription:
+      'I fell in love with English through radio dramas and later studied linguistics. I enjoy using the language in everyday conversations as much as in formal settings. I break difficult topics into short, practical steps with examples you can use the same day. My lessons help you build confidence and speak naturally in real situations, whether you are ordering lunch or leading a meeting.',
+    longDescription: `As a child I recorded radio dramas and repeated every line until my brother begged me to stop. It turned out to be excellent pronunciation practice.
+
+My students still record themselves today. We listen together, choose one sound to improve, and hear the difference a few weeks later.`,
+    avatarUrl: claraPhoto,
+    expertises: [
+      'English for professional and workplace settings',
+      'English for daily communication',
+      'Grammar, writing, and speaking improvement',
+      'Pronunciation and basic phonetics',
+      'Public speaking fundamentals',
+      'Confidence-building in English communication',
     ],
   },
 ];

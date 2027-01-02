@@ -181,7 +181,7 @@ export const coursesSeed: DemoCourse[] = [
   recordingsCourse('2', 'Programming', '1', 72, ['HTML Basics', 'Semantic HTML', 'CSS Basics']),
   {
     id: '1',
-    mentorId: '3',
+    mentorId: '4',
     title: 'Programming Fundamentals',
     description:
       'A short foundation course on how computers store numbers and text, and how programming languages talk to them.',
