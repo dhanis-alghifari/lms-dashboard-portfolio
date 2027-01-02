@@ -1,27 +1,5 @@
 @import 'tailwindcss';
 
-/* Inter 3.19 is the version the Figma file uses. Inter 4 has other letter widths, which moves text by up to 5px. */
-@font-face {
-  font-family: 'Inter';
-  font-weight: 400;
-  font-display: swap;
-  src: url('../assets/fonts/inter-regular.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Inter';
-  font-weight: 500;
-  font-display: swap;
-  src: url('../assets/fonts/inter-medium.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Inter';
-  font-weight: 600;
-  font-display: swap;
-  src: url('../assets/fonts/inter-semibold.woff2') format('woff2');
-}
-
 @theme {
   --font-sans: 'Inter', Roboto, Helvetica, Arial, sans-serif;
 
