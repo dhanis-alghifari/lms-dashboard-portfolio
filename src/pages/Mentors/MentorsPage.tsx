@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import { PageHeader } from '@/components/PageHeader';
-
-import { ExpertiseList } from './components/ExpertiseList';
-import { MentorIdentity } from './components/MentorIdentity';
+import type { Mentor } from '@/types/mentor.types';
+import { MentorCard } from './components/MentorCard';
 import { PREVIEW_MENTORS } from './constants/mentors.preview';
 
 export function MentorsPage() {
+  const [selectedMentor, setSelectedMentor] = useState<Mentor | null>(null);
+
   return (
     <div className="space-y-6">
       <PageHeader>
@@ -15,12 +17,12 @@ export function MentorsPage() {
           </PageHeader.Description>
         </div>
       </PageHeader>
-      {PREVIEW_MENTORS.map((mentor) => (
-        <div key={mentor.id} className="max-w-136">
-          <MentorIdentity mentor={mentor} />
-          <ExpertiseList expertises={mentor.expertises} />
-        </div>
-      ))}
+      <div className="grid max-w-278 gap-6 lg:grid-cols-2">
+        {PREVIEW_MENTORS.map((mentor) => (
+          <MentorCard key={mentor.id} mentor={mentor} onSelect={setSelectedMentor} />
+        ))}
+      </div>
+      {selectedMentor && <output>{selectedMentor.fullName}</output>}
     </div>
   );
 }
