@@ -5,7 +5,7 @@ function isSecureUrl(url: string) {
 }
 
 function isSafeImage(source: string) {
-  return isSecureUrl(source) || /^data:image\/(png|jpeg|webp);base64,/.test(source);
+  return isSecureUrl(source) || /^(\/\w|data:image\/(png|jpeg|webp);base64,)/.test(source);
 }
 
 function parseSpans(line: string) {

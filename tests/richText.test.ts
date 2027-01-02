@@ -58,3 +58,11 @@ test('images accept uploaded pictures and reject other data links', () => {
   const script = '![Chart](data:text/html;base64,PGI+)';
   assert.deepEqual(parseRichText(script), [{ type: 'paragraph', spans: [{ text: script }] }]);
 });
+
+test('images accept bundled assets and reject protocol-relative URLs', () => {
+  assert.deepEqual(parseRichText('![Desk](/assets/desk.webp)'), [
+    { type: 'image', alt: 'Desk', src: '/assets/desk.webp' },
+  ]);
+  const text = '![Desk](//example.org/a.png)';
+  assert.deepEqual(parseRichText(text), [{ type: 'paragraph', spans: [{ text }] }]);
+});

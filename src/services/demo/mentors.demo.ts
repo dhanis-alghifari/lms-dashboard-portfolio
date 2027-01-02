@@ -11,7 +11,7 @@ const mentors = mentorsSeed.map((mentor) => ({ ...mentor }));
 const requiredText = z.string().trim().min(1);
 const imageUrl = z.union([
   z.url({ protocol: /^https$/ }),
-  z.string().regex(/^data:image\/(svg\+xml,|(png|jpeg|webp);base64,).+/),
+  z.string().regex(/^(\/\w|data:image\/(svg\+xml,|(png|jpeg|webp);base64,)).+/),
 ]);
 const mentorBody = z.object({
   firstName: requiredText,
