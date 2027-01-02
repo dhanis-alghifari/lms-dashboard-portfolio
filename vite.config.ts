@@ -19,6 +19,7 @@ export default defineConfig(({ mode, command }) => {
       ? { '/v1': { target, changeOrigin: true, headers: { Origin: target, Referer: target } } }
       : undefined;
   return {
+    envPrefix: isApiMode ? 'VITE_' : 'VITE_DATA_SOURCE',
     plugins: [
       react(),
       tailwindcss(),
