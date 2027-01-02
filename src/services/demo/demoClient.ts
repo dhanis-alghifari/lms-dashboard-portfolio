@@ -5,6 +5,7 @@ import { courseContentRoutes } from './courseContent.demo';
 import { courseRoutes } from './courses.demo';
 import type { DemoMethod } from './demoRouter';
 import { liveSessionRoutes } from './liveSessions.demo';
+import { mentorRoutes } from './mentors.demo';
 import { organizationRoutes } from './organizations.demo';
 import { studentRoutes } from './students.demo';
 
@@ -12,6 +13,7 @@ const RESPONSE_DELAY_MS = 150;
 const routes = [
   ...organizationRoutes,
   ...studentRoutes,
+  ...mentorRoutes,
   ...courseRoutes,
   ...courseContentRoutes,
   ...liveSessionRoutes,

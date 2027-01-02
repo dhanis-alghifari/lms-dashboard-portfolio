@@ -5,9 +5,8 @@ import { createDemoId } from './demoId';
 import { matchesText, paginate, parseBody, route } from './demoRouter';
 import { findOrganization } from './organizations.demo';
 import { coursesSeed, type DemoCourse, type DemoModule } from './seed/courses.seed';
-import { mentorsSeed } from './seed/mentors.seed';
 
-const { COURSES, MENTORS } = API_ENDPOINTS;
+const { COURSES } = API_ENDPOINTS;
 const courses = [...coursesSeed];
 
 const requiredText = (label: string) => z.string().trim().min(1, `${label} is required`);
@@ -85,7 +84,6 @@ function deleteCourse(courseId: string) {
 }
 
 export const courseRoutes = [
-  route('GET', MENTORS, ({ query }) => ({ data: paginate(mentorsSeed, query).data })),
   route('GET', COURSES, ({ query }) => listCourses(query)),
   route('POST', COURSES, ({ body }) => createCourse(body)),
   route('GET', `${COURSES}/:courseId`, ({ params }) => {
