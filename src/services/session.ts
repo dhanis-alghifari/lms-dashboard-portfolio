@@ -1,10 +1,18 @@
 import { useLoginStore, type LoginUser } from '@/store/useLoginStore';
+import { ApiError } from './apiError';
 import { isApiMode } from './dataSource';
-import { closeDemoSession, getDemoUser, openDemoSession } from './demo/demoSession';
+import {
+  changeDemoPassword,
+  closeDemoSession,
+  getDemoUser,
+  openDemoSession,
+} from './demo/demoSession';
 import { isApiConfigured } from './http/apiConfig';
 import { queryClient } from './queryClient';
 
 const loadFirebaseSession = () => import('./http/firebaseSession');
+
+type ChangePassword = (currentPassword: string, newPassword: string) => Promise<void>;
 
 export function watchSession() {
   if (!isApiMode || !isApiConfigured) {
@@ -24,6 +32,11 @@ export async function signIn(email: string, password: string): Promise<LoginUser
   const { signInWithFirebase } = await loadFirebaseSession();
   return signInWithFirebase(email, password);
 }
+
+export const changePassword: ChangePassword = async () => {
+  if (isApiMode) throw new ApiError(405);
+  await changeDemoPassword();
+};
 
 export async function clearUserSession() {
   try {

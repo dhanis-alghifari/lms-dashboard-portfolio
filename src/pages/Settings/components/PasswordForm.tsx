@@ -2,6 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { FormError } from '@/components/FormError';
+import { useChangePassword } from '../hooks/useChangePassword';
 import { passwordFormSchema, type PasswordFormData } from '../schema/password.schema';
 import { PasswordField } from './PasswordField';
 
@@ -14,12 +16,19 @@ export function PasswordForm({ onChanged }: PasswordFormProps) {
     register,
     handleSubmit,
     reset,
+    getValues,
     formState: { errors },
   } = useForm<PasswordFormData>({ resolver: zodResolver(passwordFormSchema) });
 
+  const changeMutation = useChangePassword(getValues);
+
   const handleChangePassword = () => {
-    reset();
-    onChanged();
+    changeMutation.mutate(undefined, {
+      onSuccess: () => {
+        reset();
+        onChanged();
+      },
+    });
   };
 
   return (
@@ -47,8 +56,9 @@ export function PasswordForm({ onChanged }: PasswordFormProps) {
             error={errors.confirmPassword?.message}
             {...register('confirmPassword')}
           />
+          <FormError message={changeMutation.error?.message} />
           <div className="flex justify-end pt-2.5">
-            <Button type="submit" className="shadow-none">
+            <Button type="submit" className="shadow-none" disabled={changeMutation.isPending}>
               Update Password
             </Button>
           </div>
