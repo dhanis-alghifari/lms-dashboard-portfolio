@@ -76,6 +76,13 @@ export function getBreadcrumbItems(
   const currentPage = DASHBOARD_PAGES.find((page) => page.path === currentPath);
 
   if (!currentPage) {
+    const assignmentId = /^\/assignments\/([^/]+)$/.exec(currentPath)?.[1];
+    if (assignmentId) {
+      return [
+        { label: 'Assignments', to: '/assignments' },
+        { label: assignmentId === 'create' ? 'Create' : assignmentId },
+      ];
+    }
     return getCourseItems(currentPath);
   }
 

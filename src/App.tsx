@@ -42,6 +42,24 @@ const liveSessionsPage = async () => {
   return { Component: LiveSessionsPage };
 };
 
+const assignmentsPage = async () => {
+  const { AssignmentsPage } = await import('@/pages/Assignments');
+
+  return { Component: AssignmentsPage };
+};
+
+const assignmentFormPage = async () => {
+  const { AssignmentFormPage } = await import('@/pages/Assignments');
+
+  return { Component: AssignmentFormPage };
+};
+
+const assignmentDetailPage = async () => {
+  const { AssignmentDetailPage } = await import('@/pages/Assignments');
+
+  return { Component: AssignmentDetailPage };
+};
+
 const organizationsPage = async () => {
   const { OrganizationsPage } = await import('@/pages/Organizations');
 
@@ -108,7 +126,15 @@ const router = createBrowserRouter([
       },
       {
         path: 'assignments',
-        element: <DashboardPlaceholder title="Assignments" />,
+        lazy: assignmentsPage,
+      },
+      {
+        path: 'assignments/create',
+        lazy: assignmentFormPage,
+      },
+      {
+        path: 'assignments/:assignmentId',
+        lazy: assignmentDetailPage,
       },
       {
         path: 'mentors',
