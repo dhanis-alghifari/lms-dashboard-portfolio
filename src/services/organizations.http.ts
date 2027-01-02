@@ -1,5 +1,5 @@
 import * as z from 'zod';
-import type { OrganizationItem } from '@/types/organization.types';
+import type { OrganizationFilterParams, OrganizationItem } from '@/types/organization.types';
 import { createQueryParams } from '@/utils/queryParams';
 import { api } from './api';
 import { API_ENDPOINTS } from './apiEndpoints';
@@ -24,4 +24,14 @@ export async function fetchOrganizations() {
     organizations.push(...data);
     if (!data.length || organizations.length >= meta.total) return organizations;
   }
+}
+
+const apiOrganizationPageSchema = apiOrganizationListResponseSchema.extend({
+  data: z.array(apiOrganizationItemSchema.extend({ createdAt: z.string() })),
+});
+
+export async function fetchOrganizationPage(filters: OrganizationFilterParams) {
+  const response = await api.get(`${API_ENDPOINTS.ORGANIZATIONS}?${createQueryParams(filters)}`);
+  const { data, meta } = apiOrganizationPageSchema.parse(response);
+  return { items: data, total: meta.total };
 }
