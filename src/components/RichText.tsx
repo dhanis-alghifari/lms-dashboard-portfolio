@@ -33,6 +33,8 @@ export function RichText({ source, variant = 'article' }: RichTextProps) {
   const blocks = useMemo(() => parseRichText(source), [source]);
   if (!blocks.length) return null;
 
+  const blockSpacing = variant === 'profile' ? 'mt-5' : 'mt-2';
+
   return (
     <div
       className={cn(
@@ -60,7 +62,7 @@ export function RichText({ source, variant = 'article' }: RichTextProps) {
           }
           case 'paragraph':
             return (
-              <p key={index} className="mt-2">
+              <p key={index} className={blockSpacing}>
                 {renderSpans(block.spans)}
               </p>
             );
@@ -90,7 +92,11 @@ export function RichText({ source, variant = 'article' }: RichTextProps) {
             return (
               <img
                 key={index}
-                className="mt-2 h-auto max-w-full"
+                className={cn(
+                  'h-auto max-w-full',
+                  variant === 'profile' && 'max-h-123 w-auto max-w-[min(100%,500px)]',
+                  blockSpacing
+                )}
                 src={block.src}
                 alt={block.alt}
                 loading="lazy"
