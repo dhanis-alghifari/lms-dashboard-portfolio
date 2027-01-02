@@ -1,21 +1,46 @@
 import * as z from 'zod';
-import type { Assignment } from '@/types/assignment.types';
+import type {
+  Assignment,
+  AssignmentFilterParams,
+  AssignmentListItem,
+} from '@/types/assignment.types';
 import { createQueryParams } from '@/utils/queryParams';
 import { api } from './api';
 import { API_ENDPOINTS } from './apiEndpoints';
 import { apiIdSchema } from './apiId';
 
+const assignmentSchema = z.object({
+  id: apiIdSchema,
+  title: z.string(),
+  shortDescription: z.string(),
+  dueAt: z.string(),
+});
+
 const apiAssignmentListResponseSchema = z.object({
-  data: z.array(
-    z.object({
-      id: apiIdSchema,
-      title: z.string(),
-      shortDescription: z.string(),
-      dueAt: z.string(),
-    })
-  ),
+  data: z.array(assignmentSchema),
   meta: z.object({ total: z.number().nonnegative() }),
 });
+
+const assignmentItemSchema = assignmentSchema.extend({
+  organizationId: apiIdSchema,
+  availableAt: z.string(),
+  publishedAt: z.string().nullable(),
+});
+
+const assignmentListSchema = apiAssignmentListResponseSchema.extend({
+  data: z.array(assignmentItemSchema),
+});
+
+export async function fetchAssignments(filters: AssignmentFilterParams) {
+  const params = createQueryParams({ ...filters });
+  const response = await api.get(`${API_ENDPOINTS.ASSIGNMENTS}?${params}`);
+  const { data, meta } = assignmentListSchema.parse(response);
+  const items: AssignmentListItem[] = data.map(({ publishedAt, ...assignment }) => ({
+    ...assignment,
+    isPublished: publishedAt !== null,
+  }));
+  return { items, total: meta.total };
+}
 
 export async function fetchPublishedAssignments(organizationId: string) {
   const assignments: Assignment[] = [];
