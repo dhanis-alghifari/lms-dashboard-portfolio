@@ -14,7 +14,9 @@ const imageUrlSchema = z
     z.url({ protocol: /^https$/ }),
     z
       .string()
-      .refine((url) => !isApiMode && /^(\/\w|data:image\/(svg\+xml,|(png|jpeg|webp);base64,))/.test(url)),
+      .refine(
+        (url) => !isApiMode && /^(\/\w|data:image\/(svg\+xml,|(png|jpeg|webp);base64,))/.test(url)
+      ),
   ])
   .nullable()
   .catch(null);

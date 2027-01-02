@@ -1,7 +1,7 @@
 import { organizationsSeed, type DemoOrganization } from './organizations.seed';
 
 const HOUR_MS = 60 * 60 * 1000;
-export const INVITATION_LIFETIME_MS = 24 * HOUR_MS;
+const INVITATION_LIFETIME_MS = 24 * HOUR_MS;
 
 export interface DemoInvitation {
   id: string;

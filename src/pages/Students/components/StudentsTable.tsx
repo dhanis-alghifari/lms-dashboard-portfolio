@@ -1,6 +1,6 @@
 import { Avatar } from '@/components/Avatar';
 import { Table, type TableColumn } from '@/components/Table';
-import { formatDateTime } from '@/utils/formateDate';
+import { formatDateTime } from '@/utils/formatDateTime';
 import type {
   StudentInvitationItem,
   StudentListItem,

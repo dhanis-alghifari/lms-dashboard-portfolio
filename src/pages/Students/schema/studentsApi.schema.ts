@@ -2,7 +2,7 @@ import * as z from 'zod';
 import { apiIdSchema } from '@/services/apiId';
 import { apiOrganizationItemSchema } from '@/services/organizations.http';
 
-export const apiStudentItemSchema = z.object({
+const apiStudentItemSchema = z.object({
   id: apiIdSchema,
   code: z.string().nullish(),
   firstName: z.string(),
@@ -23,7 +23,7 @@ export const apiStudentListResponseSchema = z.object({
   }),
 });
 
-export const apiStudentInvitationItemSchema = z.object({
+const apiStudentInvitationItemSchema = z.object({
   id: apiIdSchema,
   email: z.string(),
   organization: apiOrganizationItemSchema.pick({ name: true }).nullish(),

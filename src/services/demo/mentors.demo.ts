@@ -26,7 +26,7 @@ const mentorBody = z.object({
 
 const mentorChanges = mentorBody.partial();
 
-export function findMentor(mentorId: string) {
+function findMentor(mentorId: string) {
   const mentor = mentors.find((item) => item.id === mentorId);
   if (!mentor) throw new ApiError(404);
   return mentor;

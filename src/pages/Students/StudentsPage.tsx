@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { Icon } from '@/components/icons';
 import { Pagination } from '@/components/pagination';
 import { StudentsTabs } from './components/StudentsTabs';
-import { StudentsFilters } from './components/StudentFilters';
+import { StudentsFilters } from './components/StudentsFilters';
 import { StudentsTable } from './components/StudentsTable';
 import { RevokeInvitationDialog } from './components/RevokeInvitationDialog';
 import { StudentProfileDialog } from './components/StudentProfileDialog';
@@ -174,7 +174,6 @@ export function StudentsPage() {
               columns={activeColumns}
               students={enrolledQuery.data?.items ?? []}
               invitations={pendingQuery.data?.items ?? []}
-
               onRevokeInvitation={setInvitationToRevoke}
               onViewProfile={setOpenStudent}
               onUpdateStatus={setStudentToUpdate}
