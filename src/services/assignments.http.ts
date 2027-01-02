@@ -1,12 +1,14 @@
 import * as z from 'zod';
 import type {
   Assignment,
+  AssignmentDetail,
   AssignmentFilterParams,
   AssignmentListItem,
 } from '@/types/assignment.types';
 import { createQueryParams } from '@/utils/queryParams';
 import { api } from './api';
 import { API_ENDPOINTS } from './apiEndpoints';
+import { ApiError } from './apiError';
 import { apiIdSchema } from './apiId';
 
 const assignmentSchema = z.object({
@@ -56,4 +58,19 @@ export async function fetchPublishedAssignments(organizationId: string) {
     assignments.push(...data);
     if (!data.length || assignments.length >= meta.total) return assignments;
   }
+}
+
+const assignmentDetailSchema = z.object({
+  data: assignmentItemSchema.extend({ longDescription: z.string() }),
+});
+
+function getAssignmentPath(assignmentId: string) {
+  if (!apiIdSchema.safeParse(assignmentId).success) throw new ApiError(404);
+  return `${API_ENDPOINTS.ASSIGNMENTS}/${assignmentId}`;
+}
+
+export async function fetchAssignment(assignmentId: string): Promise<AssignmentDetail> {
+  const response = await api.get(getAssignmentPath(assignmentId));
+  const { publishedAt, ...assignment } = assignmentDetailSchema.parse(response).data;
+  return { ...assignment, isPublished: publishedAt !== null };
 }
