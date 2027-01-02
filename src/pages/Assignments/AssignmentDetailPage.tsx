@@ -1,20 +1,24 @@
-import { useState } from 'react';
 import { useParams } from 'react-router';
 import { ContentNotFound } from '@/components/ContentNotFound';
+import { ErrorState } from '@/components/ErrorState';
+import { Skeleton } from '@/components/Skeleton';
 import { RichText } from '@/components/RichText';
 import { Toast } from '@/components/Toast';
+import { useGetAssignment } from '@/hooks/useAssignments';
+import { useOrganizations } from '@/hooks/useOrganizations';
+import { isNotFound } from '@/services/apiError';
 import { useToast } from '@/hooks/useToast';
 import { cn } from '@/utils/cn';
 import { AssignmentStatusCard } from './components/AssignmentStatusCard';
-import { PREVIEW_ASSIGNMENTS, PREVIEW_ASSIGNMENT_DETAIL } from './constants/assignments.preview';
 
 export function AssignmentDetailPage() {
-  const { assignmentId } = useParams();
+  const { assignmentId = '' } = useParams();
   const { toast, showToast, hideToast } = useToast();
-  const [assignments, setAssignments] = useState(PREVIEW_ASSIGNMENTS);
-  const assignment = assignments.find((item) => item.id === assignmentId);
+  const assignmentQuery = useGetAssignment(assignmentId);
+  const cohortsQuery = useOrganizations();
+  const assignment = assignmentQuery.data;
 
-  if (!assignment) {
+  if (isNotFound(assignmentQuery.error)) {
     return (
       <ContentNotFound
         title="Assignment not found"
@@ -24,17 +28,16 @@ export function AssignmentDetailPage() {
     );
   }
 
-  const handleChanged = (message: string) => {
-    setAssignments(
-      assignments.map((item) =>
-        item.id === assignmentId ? { ...item, isPublished: !item.isPublished } : item
-      )
-    );
-    showToast(message);
-  };
+  if (assignmentQuery.isError || cohortsQuery.isError) {
+    const handleRetry = () => {
+      if (assignmentQuery.isError) assignmentQuery.refetch();
+      if (cohortsQuery.isError) cohortsQuery.refetch();
+    };
+    return <ErrorState title="The assignment could not be loaded." onRetry={handleRetry} />;
+  }
+  if (!assignment || cohortsQuery.isLoading) return <Skeleton className="h-75 w-full" />;
 
-  const longDescription =
-    assignment.id === PREVIEW_ASSIGNMENT_DETAIL.id ? PREVIEW_ASSIGNMENT_DETAIL.longDescription : '';
+  const cohort = cohortsQuery.data?.find((item) => item.id === assignment.organizationId);
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-7.5">
@@ -51,18 +54,18 @@ export function AssignmentDetailPage() {
         <article
           className={cn(
             'min-w-0 flex-1 [&_h3]:leading-8 [&_strong]:font-semibold',
-            '[&_h3+p]:mt-5 [&_p+p]:mt-4 [&_p+h3]:mt-6 [&_p+h4]:mt-6',
+            '[&_h3+p]:mt-5 [&_p+h3]:mt-6 [&_p+h4]:mt-6 [&_p+p]:mt-4',
             '[&_li]:pt-5 [&_li]:pl-1.5 [&_li:last-child]:pb-5',
-            '[&_ul]:mt-7 [&_ol]:mt-7 [&_ul+p]:mt-7 [&_ol+p]:mt-7',
-            '[&_pre+h4]:mt-10 [&_h4+p]:mt-6'
+            '[&_ol]:mt-7 [&_ol+p]:mt-7 [&_ul]:mt-7 [&_ul+p]:mt-7',
+            '[&_h4+p]:mt-6 [&_pre+h4]:mt-10'
           )}
         >
-          <RichText source={longDescription} variant="article" />
+          <RichText source={assignment.longDescription} variant="article" />
         </article>
         <AssignmentStatusCard
-          assignment={{ ...assignment, longDescription }}
-          cohortName="Cohort 1"
-          onChanged={handleChanged}
+          assignment={assignment}
+          cohortName={cohort?.name ?? '-'}
+          onChanged={showToast}
         />
       </div>
       <Toast {...toast} onOpenChange={hideToast} />

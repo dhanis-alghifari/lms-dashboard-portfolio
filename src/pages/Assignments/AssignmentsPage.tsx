@@ -4,23 +4,57 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { CohortFilter } from '@/components/CohortFilter';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { ErrorState } from '@/components/ErrorState';
 import { Icon } from '@/components/icons';
 import { PageHeader } from '@/components/PageHeader';
 import { Pagination } from '@/components/pagination';
 import { SearchInput } from '@/components/SearchInput';
 import { useActiveCohort } from '@/hooks/useActiveCohort';
+import { useGetAssignments } from '@/hooks/useAssignments';
+import { useDebounce } from '@/hooks/useDebounce';
+import { usePageGuard } from '@/hooks/usePageGuard';
 import { useListFilters } from '@/hooks/useListFilters';
 import type { AssignmentListItem } from '@/types/assignment.types';
 import { createQueryParams } from '@/utils/queryParams';
 import { AssignmentsTable } from './components/AssignmentsTable';
-import { PREVIEW_ASSIGNMENTS } from './constants/assignments.preview';
-
-const PREVIEW_TOTAL = 35;
 
 export function AssignmentsPage() {
   const navigate = useNavigate();
   const filters = useListFilters();
-  const { cohorts, cohortId, isLoading } = useActiveCohort(filters.cohort);
+  const { search, page, pageSize, setPage } = filters;
+  const cohortsQuery = useActiveCohort(filters.cohort);
+  const { cohorts, cohortId } = cohortsQuery;
+
+  const query = search.trim();
+  const debouncedQuery = useDebounce(query, 400);
+  const isSearchPending = query !== debouncedQuery;
+
+  const assignmentsQuery = useGetAssignments(
+    {
+      organizationId: cohortId,
+      offset: (page - 1) * pageSize,
+      limit: pageSize,
+      query: debouncedQuery || undefined,
+    },
+    !isSearchPending
+  );
+  const total = isSearchPending ? undefined : assignmentsQuery.data?.total;
+  const isPageOutOfRange = usePageGuard({
+    page,
+    pageSize,
+    total,
+    isFetching: assignmentsQuery.isFetching,
+    setPage,
+  });
+  const isLoading =
+    isSearchPending || cohortsQuery.isLoading || assignmentsQuery.isLoading || isPageOutOfRange;
+  const hasError = cohortsQuery.isError || (!isSearchPending && assignmentsQuery.isError);
+
+  const handleRetry = () => {
+    if (cohortsQuery.isError) cohortsQuery.refetch();
+    else assignmentsQuery.refetch();
+  };
+
   const [assignmentToDelete, setAssignmentToDelete] = useState<AssignmentListItem | null>(null);
 
   const handleCreate = () => {
@@ -50,7 +84,7 @@ export function AssignmentsPage() {
 
       <Card>
         <Card.Header className="flex h-18.75 items-center justify-between px-5">
-          <Card.Title count={PREVIEW_TOTAL}>Assignments</Card.Title>
+          <Card.Title count={total ?? 0}>Assignments</Card.Title>
           <div className="flex items-center gap-2.5">
             <SearchInput
               value={filters.search}
@@ -61,23 +95,29 @@ export function AssignmentsPage() {
           </div>
         </Card.Header>
         <Card.Body>
-          <AssignmentsTable
-            assignments={PREVIEW_ASSIGNMENTS}
-            cohorts={cohorts}
-            isLoading={isLoading}
-            isSearching={filters.search.trim() !== ''}
-            onDelete={setAssignmentToDelete}
-          />
+          {hasError ? (
+            <ErrorState title="Assignments could not be loaded." onRetry={handleRetry} />
+          ) : (
+            <AssignmentsTable
+              assignments={assignmentsQuery.data?.items ?? []}
+              cohorts={cohorts}
+              isLoading={isLoading}
+              isSearching={debouncedQuery !== ''}
+              onDelete={setAssignmentToDelete}
+            />
+          )}
         </Card.Body>
-        <Card.Footer>
-          <Pagination
-            currentPage={filters.page}
-            pageSize={filters.pageSize}
-            totalCount={PREVIEW_TOTAL}
-            onPageChange={filters.setPage}
-            onPageSizeChange={filters.setPageSize}
-          />
-        </Card.Footer>
+        {!isLoading && !hasError && (
+          <Card.Footer>
+            <Pagination
+              currentPage={filters.page}
+              pageSize={filters.pageSize}
+              totalCount={total ?? 0}
+              onPageChange={filters.setPage}
+              onPageSizeChange={filters.setPageSize}
+            />
+          </Card.Footer>
+        )}
       </Card>
 
       <ConfirmDialog
