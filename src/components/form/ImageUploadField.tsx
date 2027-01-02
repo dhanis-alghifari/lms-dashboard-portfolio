@@ -1,14 +1,12 @@
 import { useId, useRef, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { cn } from '@/utils/cn';
+import { ACCEPTED_IMAGE_TYPES, readImageFile } from '@/utils/imageFile';
 import { FormField } from './FormField';
 import { getFieldMessageId } from './formField.utils';
 
-const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
-const MAX_SIZE_BYTES = 2 * 1024 * 1024;
 const ACTION_STYLES =
   'bg-primary text-primary-foreground shadow-soft hover:bg-primary-hover inline-flex h-7 shrink-0 cursor-pointer items-center gap-[5px] rounded-md px-2.5 text-xs font-medium transition-colors disabled:opacity-50';
-const FILE_ERROR = 'Choose a PNG, JPG or WebP up to 2 MB';
 
 interface ImageUploadFieldProps {
   label: string;
@@ -16,15 +14,6 @@ interface ImageUploadFieldProps {
   onChange: (dataUrl: string) => void;
   canRemove?: boolean;
   disabled?: boolean;
-}
-
-function readAsDataUrl(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error ?? new Error(FILE_ERROR));
-    reader.readAsDataURL(file);
-  });
 }
 
 export function ImageUploadField({
@@ -43,15 +32,11 @@ export function ImageUploadField({
 
   async function selectFile(file?: File) {
     if (!file || disabled) return;
-    if (!ACCEPTED_TYPES.includes(file.type) || file.size > MAX_SIZE_BYTES) {
-      setError(FILE_ERROR);
-      return;
-    }
     try {
-      onChange(await readAsDataUrl(file));
+      onChange(await readImageFile(file));
       setError(undefined);
-    } catch {
-      setError(FILE_ERROR);
+    } catch (error) {
+      if (error instanceof Error) setError(error.message);
     }
   }
 
@@ -118,7 +103,7 @@ export function ImageUploadField({
           ref={inputRef}
           id={id}
           type="file"
-          accept={ACCEPTED_TYPES.join(',')}
+          accept={ACCEPTED_IMAGE_TYPES.join(',')}
           disabled={disabled}
           tabIndex={-1}
           aria-describedby={error ? getFieldMessageId(id) : undefined}
