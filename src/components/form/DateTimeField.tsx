@@ -14,6 +14,8 @@ interface DateTimeFieldProps {
   value: string;
   onChange: (value: string) => void;
   defaultTime: string;
+  hasTime?: boolean;
+  isClearable?: boolean;
   error?: string;
   disabled?: boolean;
 }
@@ -23,6 +25,8 @@ export function DateTimeField({
   value,
   onChange,
   defaultTime,
+  hasTime = true,
+  isClearable = false,
   error,
   disabled = false,
 }: DateTimeFieldProps) {
@@ -31,25 +35,50 @@ export function DateTimeField({
   const [date, time] = value ? value.split('T') : ['', ''];
   const [month, setMonth] = useState(() => parseMonthKey((date || today).slice(0, 7))!);
 
+  const [isOpen, setIsOpen] = useState(false);
+  const placeholder = hasTime ? 'Pick a date and time' : 'Pick a date';
+  const displayValue = value && formatWibInput(value, hasTime);
+  const canClear = isClearable && Boolean(value);
+
+  const handleSelectDate = (dateKey: string) => {
+    const selectedTime = hasTime && time ? time : defaultTime;
+    onChange(`${dateKey}T${selectedTime}`);
+    if (!hasTime) setIsOpen(false);
+  };
+
   return (
     <FormField id={id} label={label} error={error}>
-      <Popover.Root>
-        <Popover.Trigger
-          id={id}
-          disabled={disabled}
-          aria-label={value ? `${label}: ${formatWibInput(value)}` : label}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? getFieldMessageId(id) : undefined}
-          className={cn(
-            FIELD_BOX_STYLES,
-            FIELD_STATE_STYLES,
-            'flex h-8.5 cursor-pointer items-center gap-1.5 px-3',
-            !value && 'text-muted-foreground'
+      <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
+        <div className="relative">
+          <Popover.Trigger
+            id={id}
+            disabled={disabled}
+            aria-label={value ? `${label}: ${displayValue}` : label}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? getFieldMessageId(id) : undefined}
+            className={cn(
+              FIELD_BOX_STYLES,
+              FIELD_STATE_STYLES,
+              'flex h-8.5 cursor-pointer items-center gap-1.5 px-3',
+              canClear && 'pr-8.5',
+              !value && 'text-muted-foreground'
+            )}
+          >
+            <Icon.DatePicker className={cn('opacity-60', !canClear && 'text-muted-foreground')} />
+            <span className="truncate">{displayValue || placeholder}</span>
+          </Popover.Trigger>
+          {canClear && (
+            <button
+              type="button"
+              disabled={disabled}
+              aria-label={`Clear ${label}`}
+              onClick={() => onChange('')}
+              className="text-muted-foreground absolute top-0.75 right-0 flex h-7 w-8.5 cursor-pointer items-center justify-center"
+            >
+              <Icon.Close className="size-3.5" />
+            </button>
           )}
-        >
-          <Icon.DatePicker className="text-muted-foreground opacity-60" />
-          <span className="truncate">{value ? formatWibInput(value) : 'Pick a date and time'}</span>
-        </Popover.Trigger>
+        </div>
 
         <Popover.Portal>
           <Popover.Content
@@ -65,28 +94,30 @@ export function DateTimeField({
               onMonthChange={setMonth}
               today={today}
               selectedDate={date}
-              onSelectDate={(dateKey) => onChange(`${dateKey}T${time || defaultTime}`)}
+              onSelectDate={handleSelectDate}
             />
-            <div className="border-line mt-3 flex items-center gap-2.5 border-t pt-3">
-              <input
-                type="time"
-                aria-label={`${label}, hour and minute`}
-                value={time}
-                disabled={!date}
-                onChange={(event) =>
-                  event.target.value && onChange(`${date}T${event.target.value}`)
-                }
-                className={cn(FIELD_BOX_STYLES, FIELD_STATE_STYLES, 'h-8.5 px-3 scheme-dark')}
-              />
-              <abbr title="Jakarta time" className="text-muted-foreground text-xs no-underline">
-                WIB
-              </abbr>
-              <Popover.Close asChild>
-                <Button disabled={!date}>
-                  <Button.Label>Done</Button.Label>
-                </Button>
-              </Popover.Close>
-            </div>
+            {hasTime && (
+              <div className="border-line mt-3 flex items-center gap-2.5 border-t pt-3">
+                <input
+                  type="time"
+                  aria-label={`${label}, hour and minute`}
+                  value={time}
+                  disabled={!date}
+                  onChange={(event) =>
+                    event.target.value && onChange(`${date}T${event.target.value}`)
+                  }
+                  className={cn(FIELD_BOX_STYLES, FIELD_STATE_STYLES, 'h-8.5 px-3 scheme-dark')}
+                />
+                <abbr title="Jakarta time" className="text-muted-foreground text-xs no-underline">
+                  WIB
+                </abbr>
+                <Popover.Close asChild>
+                  <Button disabled={!date}>
+                    <Button.Label>Done</Button.Label>
+                  </Button>
+                </Popover.Close>
+              </div>
+            )}
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>

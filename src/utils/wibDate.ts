@@ -50,10 +50,11 @@ function getOrdinal(day: number): string {
   return `${day}${(!isTeen && ['', 'st', 'nd', 'rd'][day % 10]) || 'th'}`;
 }
 
-export function formatWibInput(value: string): string {
+export function formatWibInput(value: string, hasTime = true): string {
   const iso = wibInputToIso(value);
   const [year, , day] = value.slice(0, 10).split('-').map(Number);
-  return `${monthFormat.format(new Date(iso))} ${getOrdinal(day)}, ${year} - ${formatWibTime(iso)}`;
+  const date = `${monthFormat.format(new Date(iso))} ${getOrdinal(day)}, ${year}`;
+  return hasTime ? `${date} - ${formatWibTime(iso)}` : date;
 }
 
 export function wibInputToIso(value: string): string {
