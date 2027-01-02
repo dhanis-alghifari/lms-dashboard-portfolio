@@ -97,10 +97,10 @@ function MentorForm({ mentor }: MentorFormProps) {
           </PageHeader.Description>
         </div>
         <PageHeader.Action className="gap-2.5">
-          <Button variant="secondary" className="shadow-none" onClick={handleBack}>
+          <Button variant="secondary" className="shadow-none!" onClick={handleBack}>
             Cancel
           </Button>
-          <Button type="submit" disabled={saveMentor.isPending} className="shadow-none">
+          <Button type="submit" disabled={saveMentor.isPending} className="shadow-none!">
             {mentor ? 'Update' : 'Create'}
           </Button>
         </PageHeader.Action>

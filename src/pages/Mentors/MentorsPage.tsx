@@ -63,7 +63,7 @@ export function MentorsPage() {
           </PageHeader.Description>
         </div>
         <PageHeader.Action>
-          <Button className="min-w-34 shadow-none" onClick={() => navigate('/mentors/create')}>
+          <Button className="min-w-34 shadow-none!" onClick={() => navigate('/mentors/create')}>
             <Button.Icon>
               <Icon.Plus />
             </Button.Icon>

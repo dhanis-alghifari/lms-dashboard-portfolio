@@ -34,7 +34,11 @@ export function MentorDialog({ mentor, onClose, onEdit }: MentorDialogProps) {
           </div>
         </div>
         <Dialog.Footer className="shrink-0 px-6 pb-6">
-          <Button variant="secondary" className="h-8.5" onClick={() => onEdit(mentor)}>
+          <Button
+            variant="secondary"
+            className="min-w-12.75 shadow-none!"
+            onClick={() => onEdit(mentor)}
+          >
             Edit
           </Button>
         </Dialog.Footer>
