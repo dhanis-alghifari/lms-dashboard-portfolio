@@ -18,6 +18,7 @@ interface StudentsTableProps {
   invitations: StudentInvitationItem[];
   onRevokeInvitation: (invitation: StudentInvitationItem) => void;
   onViewProfile: (student: StudentListItem) => void;
+  onUpdateStatus: (student: StudentListItem) => void;
 }
 
 export function StudentsTable({
@@ -28,6 +29,7 @@ export function StudentsTable({
   invitations,
   onRevokeInvitation,
   onViewProfile,
+  onUpdateStatus,
 }: StudentsTableProps) {
   const isEnrolled = status === 'enrolled';
   const studentSort = useTableSort(students, {
@@ -69,7 +71,11 @@ export function StudentsTable({
           </Table.Cell>
           <Table.Cell>{student.organizationName}</Table.Cell>
           <Table.Cell className="text-right">
-            <StudentRowActions student={student} onViewProfile={onViewProfile} />
+            <StudentRowActions
+              student={student}
+              onViewProfile={onViewProfile}
+              onUpdateStatus={onUpdateStatus}
+            />
           </Table.Cell>
         </Table.Row>
       ));

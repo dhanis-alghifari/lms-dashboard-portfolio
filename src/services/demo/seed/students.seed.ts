@@ -16,6 +16,8 @@ export interface DemoInvitation {
 const FIRST_NAMES = ['Ari', 'Maya', 'Sam', 'Rani', 'Ben', 'Lia', 'Kai', 'Alex'];
 const LAST_NAMES = ['Lee', 'Hart', 'Kim', 'Park', 'Ray', 'Tan', 'Bell', 'Wong'];
 
+export type DemoLearningStatus = 'ongoing' | 'published' | 'unpublished';
+
 export const studentsSeed = FIRST_NAMES.flatMap((firstName, row) =>
   LAST_NAMES.map((lastName, column) => {
     const index = row * LAST_NAMES.length + column;
@@ -29,6 +31,8 @@ export const studentsSeed = FIRST_NAMES.flatMap((firstName, row) =>
       organizationId: organization.id,
       organization,
       createdAt: new Date(Date.now() - (60 + index) * 24 * HOUR_MS).toISOString(),
+      country: 'Indonesia',
+      learningStatus: 'ongoing' as DemoLearningStatus,
     };
   })
 );

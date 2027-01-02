@@ -15,7 +15,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the address shown in the terminal and choose **Open demo**. Everything you create stays in your browser tab and resets when you refresh. The demo sends no requests to the real API and no emails.
+Open the address shown in the terminal and select **Sign In**. The form already holds sample details, and the demo never checks or sends them. Everything you create stays in your browser tab and resets when you refresh. The demo sends no requests to the real API and no emails.
 
 1. **Create a course.** Open Courses, choose Create Course and fill in the form. The new course appears at the top as Unpublished. Use its row menu to view, edit or remove it.
 2. **Add lessons.** Open the course, create a section, then open it and add a module with a YouTube link. Use the row menu to edit, move or delete it.
@@ -76,7 +76,7 @@ cp .env.example .env.local
 3. Fill in the Firebase Web API key, auth domain, project ID and app ID. Storage, messaging and analytics settings are optional. Restart with `pnpm dev` after changes.
 4. Sign in with your own email and password. The dashboard verifies admin access before loading student records. Without configuration, the login page shows setup instructions.
 
-**Live data.** Courses and live sessions are read only here. Saving shows a message and sends nothing, because a new live session would create a real Zoom meeting. Sending an invitation emails the recipient a 24-hour link. Revoking an invitation invalidates that link. Use a test environment for testing.
+**Live data.** Courses, live sessions and student status are read only here. Saving shows a message and sends nothing, because a new live session would create a real Zoom meeting. Sending an invitation emails the recipient a 24-hour link. Revoking an invitation invalidates that link. Use a test environment for testing.
 
 ## Deployment and secrets
 

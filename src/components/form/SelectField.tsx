@@ -8,6 +8,8 @@ import { FIELD_BOX_STYLES, FIELD_STATE_STYLES, getFieldMessageId } from './formF
 export interface FieldOption {
   value: string;
   label: string;
+  /** Replaces the plain label, for example with a status pill. */
+  content?: React.ReactNode;
 }
 
 interface SelectFieldProps {
@@ -47,7 +49,7 @@ export function SelectField({
           <span className="truncate">
             <Select.Value placeholder={placeholder} />
           </span>
-          <Select.Icon className="opacity-60">
+          <Select.Icon className="-mr-0.5 opacity-60">
             <Icon.ChevronDown />
           </Select.Icon>
         </Select.Trigger>
@@ -63,9 +65,10 @@ export function SelectField({
                 <Select.Item
                   key={option.value}
                   value={option.value}
+                  textValue={option.label}
                   className="data-highlighted:bg-line data-[state=checked]:text-primary flex cursor-pointer items-center rounded px-3 py-2 text-sm outline-none"
                 >
-                  <Select.ItemText>{option.label}</Select.ItemText>
+                  <Select.ItemText>{option.content ?? option.label}</Select.ItemText>
                 </Select.Item>
               ))}
             </Select.Viewport>

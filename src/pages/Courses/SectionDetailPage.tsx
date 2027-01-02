@@ -6,7 +6,6 @@ import { ErrorState } from '@/components/ErrorState';
 import { Pagination } from '@/components/pagination';
 import { Skeleton } from '@/components/Skeleton';
 import { Toast } from '@/components/Toast';
-import { useBreadcrumbLabel } from '@/hooks/useBreadcrumbLabel';
 import { usePageGuard } from '@/hooks/usePageGuard';
 import { usePagination } from '@/hooks/usePagination';
 import { useToast } from '@/hooks/useToast';
@@ -52,8 +51,6 @@ export function SectionDetailPage() {
   const course = courseQuery.data;
   const section = sectionQuery.data;
   const total = modulesQuery.data?.total;
-  useBreadcrumbLabel(coursePath, course?.title);
-  useBreadcrumbLabel(`${coursePath}/sections/${sectionPosition}`, section?.name);
   usePageGuard({ page, pageSize, total, isFetching: modulesQuery.isFetching, setPage });
 
   if (isNotFound(courseQuery.error)) {

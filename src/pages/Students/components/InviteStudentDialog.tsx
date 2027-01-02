@@ -4,8 +4,10 @@ import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import { FormError } from '@/components/FormError';
 import { SelectField } from '@/components/form/SelectField';
+import { TextAreaField } from '@/components/form/TextAreaField';
 import { TextField } from '@/components/form/TextField';
 import { useOrganizations } from '@/hooks/useOrganizations';
+import { isApiMode } from '@/services/dataSource';
 import { INITIAL_INVITE_STUDENT_FORM } from '../constants/students.constants';
 import { useInviteStudent } from '../hooks/useStudents';
 import { inviteStudentSchema, type InviteStudentFormData } from '../schema/students.schema';
@@ -58,7 +60,7 @@ export function InviteStudentDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <Dialog.Content>
+      <Dialog.Content className="pt-7.5">
         <Dialog.Header>
           <Dialog.Title>Invite Student</Dialog.Title>
           <Dialog.Close />
@@ -99,10 +101,16 @@ export function InviteStudentDialog({
                 </Button>
               </div>
             )}
-            {/* The design has a message field here, but the API sends a fixed email. */}
-            <p className="text-muted-foreground text-sm">
-              This sends an email with a link valid for 24 hours.
-            </p>
+            {/* The API sends a fixed email and takes no message, so the field is off there. */}
+            <TextAreaField
+              label="Invitation Message"
+              placeholder={
+                isApiMode ? 'The email text is fixed for now' : 'Write invitation message'
+              }
+              className="h-15.75"
+              disabled={isApiMode || isPending}
+              {...register('message')}
+            />
             <FormError message={inviteMutation.error?.message} />
           </Dialog.Body>
 

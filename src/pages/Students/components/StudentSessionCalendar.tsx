@@ -61,11 +61,11 @@ export function StudentSessionCalendar({ student }: StudentSessionCalendarProps)
         }}
       />
       <div className="text-muted-foreground flex items-center gap-4 text-sm">
-        <p className="flex items-center gap-1.5">
+        <p className="flex items-center gap-1">
           <span className={ATTENDED_DOT} />
           Attended
         </p>
-        <p className="flex items-center gap-1.5">
+        <p className="flex items-center gap-1">
           <span className={MISSED_DOT} />
           Missed
         </p>

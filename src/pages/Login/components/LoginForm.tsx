@@ -8,7 +8,8 @@ import { Navigate } from 'react-router';
 import { Icon } from '@/components/icons';
 import { useLogin } from '@/pages/Login/hooks/useLogin';
 import { loginSchema, type LoginSchemaType } from '../schema/login.schema';
-import { LOGIN_REDIRECT_PATH } from '@/pages/Login/constants/login.constants';
+import { DEMO_LOGIN, LOGIN_REDIRECT_PATH } from '@/pages/Login/constants/login.constants';
+import { isApiMode } from '@/services/dataSource';
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -18,6 +19,7 @@ export function LoginForm() {
   const { register, handleSubmit, reset, formState } = useForm<LoginSchemaType>({
     resolver: zodResolver(loginSchema),
     shouldUnregister: true,
+    defaultValues: isApiMode ? undefined : DEMO_LOGIN,
   });
 
   const isPending = status === 'checking';
@@ -25,8 +27,8 @@ export function LoginForm() {
   const blocked = status === 'failed' || status === 'denied';
   return (
     <section className="text-foreground grid place-items-center">
-      <div className="border-line flex min-h-78 w-full max-w-100 flex-col gap-5 rounded-xl border p-6">
-        <h1 className="text-center text-2xl/8 font-semibold tracking-[-0.6px]">Sign In</h1>
+      <div className="border-line relative flex min-h-78 w-full max-w-100 flex-col gap-5 rounded-xl border p-6">
+        <h1 className="mb-3 text-center text-2xl/8 font-semibold tracking-[-0.6px]">Sign In</h1>
         {!configured && (
           <p role="alert">
             Set up Firebase Web and the API URL in .env.local following the README, then restart or
@@ -84,7 +86,7 @@ export function LoginForm() {
                   />
                 </Form.Control>
                 <button
-                  className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 flex h-7 w-7 -translate-y-1/2 items-center justify-center transition-colors"
+                  className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center transition-colors"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   type="button"
                   onClick={() => setShowPassword((showPassword) => !showPassword)}
@@ -118,6 +120,11 @@ export function LoginForm() {
           >
             {message}
           </div>
+        )}
+        {!isApiMode && (
+          <p className="text-muted-foreground absolute inset-x-0 top-full mt-4 text-center text-xs">
+            Demo with sample data. The form is filled in, just select Sign In.
+          </p>
         )}
       </div>
     </section>

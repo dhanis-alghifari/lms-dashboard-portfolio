@@ -1,6 +1,7 @@
 import { api } from '@/services/api';
 import { API_ENDPOINTS } from '@/services/apiEndpoints';
 import { apiIdSchema, buildApiBody } from '@/services/apiId';
+import type { StatusPillVariantType } from '@/components/StatusPill';
 import { createQueryParams } from '@/utils/queryParams';
 import { INITIAL_STUDENT_FILTERS } from '../constants/students.constants';
 import type { StudentSession } from '../types/attendance.types';
@@ -42,6 +43,8 @@ export async function fetchEnrolledStudents(filters: StudentFilterParams) {
       organizationName: student.organization?.name ?? EMPTY_TABLE_VALUE,
       // A student account is created when the invitation is accepted.
       enrolledAt: student.createdAt ?? null,
+      country: student.country ?? null,
+      learningStatus: student.learningStatus ?? null,
       status: INITIAL_STUDENT_FILTERS.STATUS,
     };
   });
@@ -92,6 +95,15 @@ export async function fetchStudentSessions(studentId: string, organizationId: st
     );
     if (!data.length || sessions.length >= meta.total) return sessions;
   }
+}
+
+// The API has no endpoint for this yet, so only the sample data answers. The client for the real
+// API refuses it, and the dialog shows that message.
+export function updateStudentStatus(studentId: string, learningStatus: StatusPillVariantType) {
+  return api.patch(
+    `${API_ENDPOINTS.STUDENTS}/${apiIdSchema.parse(studentId)}`,
+    buildApiBody({ learningStatus })
+  );
 }
 
 export function sendStudentInvitation({ organizationId, email }: CreateStudentInvitationPayload) {

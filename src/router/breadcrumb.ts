@@ -53,32 +53,31 @@ function getStudentStatusLabel(searchParams: URLSearchParams): string {
   return 'Enrolled';
 }
 
-// "/courses/4/sections/1" becomes Courses, the course and the section.
-function getCourseItems(currentPath: string, labels: Record<string, string>): BreadcrumbItem[] {
+// "/courses/4/sections/1" becomes Courses > 4 > Sections > 1.
+function getCourseItems(currentPath: string): BreadcrumbItem[] {
   const match = /^\/courses\/([^/]+)(?:\/sections\/([^/]+))?$/.exec(currentPath);
   if (!match) return [];
   const [, courseId, sectionPosition] = match;
   const coursePath = `/courses/${courseId}`;
-  const courseLabel = labels[coursePath] ?? courseId;
   const root = { label: 'Courses', to: '/courses' };
 
-  if (!sectionPosition) return [root, { label: courseLabel }];
+  if (!sectionPosition) return [root, { label: courseId }];
   return [
     root,
-    { label: courseLabel, to: coursePath },
-    { label: labels[currentPath] ?? `Section ${sectionPosition}` },
+    { label: courseId, to: coursePath },
+    { label: 'Sections', to: coursePath },
+    { label: sectionPosition },
   ];
 }
 
 export function getBreadcrumbItems(
   currentPath: string,
-  searchParams: URLSearchParams,
-  labels: Record<string, string> = {}
+  searchParams: URLSearchParams
 ): BreadcrumbItem[] {
   const currentPage = DASHBOARD_PAGES.find((page) => page.path === currentPath);
 
   if (!currentPage) {
-    return getCourseItems(currentPath, labels);
+    return getCourseItems(currentPath);
   }
 
   if (currentPage.path !== '/students') {

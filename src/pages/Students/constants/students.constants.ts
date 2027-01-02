@@ -1,3 +1,4 @@
+import type { StatusPillVariantType } from '@/components/StatusPill';
 import type { TableColumn } from '@/components/Table';
 import type { InviteStudentFormData } from '../schema/students.schema';
 import type { StudentStatus } from '../types/students.types';
@@ -17,6 +18,7 @@ export const INITIAL_STUDENT_FILTERS = {
 export const INITIAL_INVITE_STUDENT_FORM: InviteStudentFormData = {
   email: '',
   organization: '',
+  message: '',
 };
 
 export const ENROLLED_STUDENT_COLUMNS: TableColumn[] = [
@@ -29,8 +31,10 @@ export const ENROLLED_STUDENT_COLUMNS: TableColumn[] = [
 export const PENDING_STUDENT_COLUMNS: TableColumn[] = [
   { key: 'email', label: 'Email', className: '', sortable: true },
   { key: 'organization', label: 'Organization Name', className: 'w-63', sortable: true },
-  { key: 'invitedDate', label: 'Invited Date', className: 'w-45', sortable: true },
-  { key: 'expiresAt', label: 'Expires At', className: 'w-45', sortable: true },
+  { key: 'invitedDate', label: 'Invited Date', className: 'w-42', sortable: true },
+  { key: 'expiresAt', label: 'Expires At', className: 'w-42', sortable: true },
   { key: 'acceptedAt', label: 'Accepted At', className: 'w-42', sortable: true },
   { key: 'actions', label: '', className: 'w-25.25', variant: 'action' },
 ];
+
+export const LEARNING_STATUSES: StatusPillVariantType[] = ['ongoing', 'published', 'unpublished'];

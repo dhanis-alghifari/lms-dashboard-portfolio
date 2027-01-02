@@ -10,6 +10,13 @@ export const inviteStudentSchema = z.object({
       })
     ),
   organization: z.string().min(1, { message: 'Please select an organization' }),
+  message: z.string(),
 });
 
 export type InviteStudentFormData = z.infer<typeof inviteStudentSchema>;
+
+export const updateStatusSchema = z.object({
+  learningStatus: z.enum(['ongoing', 'published', 'unpublished']),
+});
+
+export type UpdateStatusFormData = z.infer<typeof updateStatusSchema>;

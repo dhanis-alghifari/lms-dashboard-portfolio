@@ -3,6 +3,7 @@ import { Avatar } from '@/components/Avatar';
 import { Card } from '@/components/Card';
 import { Dialog } from '@/components/Dialog';
 import { Icon } from '@/components/icons';
+import { StatusPill } from '@/components/StatusPill';
 import { toWibDateKey } from '@/utils/wibDate';
 import type { StudentListItem } from '../types/students.types';
 import { StudentSessionCalendar } from './StudentSessionCalendar';
@@ -12,15 +13,14 @@ interface StudentProfileDialogProps {
   onClose: () => void;
 }
 
-// The design shows a country and a progress status too. The API has no status field, so the
-// status badge is left out, while the country keeps its place.
+// The API sends neither a country nor a learning status, so both only appear with sample data.
 const NOT_AVAILABLE = '-';
 
 export function StudentProfileDialog({ student, onClose }: StudentProfileDialogProps) {
   const enrolledOn = student.enrolledAt ? toWibDateKey(student.enrolledAt) : NOT_AVAILABLE;
   const details = [
     { label: 'Student ID', value: student.studentId, icon: <Icon.IdCard /> },
-    { label: 'Country', value: NOT_AVAILABLE, icon: <Icon.Location /> },
+    { label: 'Country', value: student.country ?? NOT_AVAILABLE, icon: <Icon.Location /> },
     { label: 'Enrolled', value: `Enrolled At ${enrolledOn}`, icon: <Icon.Calendar /> },
     { label: 'Cohort', value: student.organizationName, icon: <Icon.Briefcase /> },
   ];
@@ -36,6 +36,7 @@ export function StudentProfileDialog({ student, onClose }: StudentProfileDialogP
             alt={student.name}
             className="mb-1.5 size-24 text-4xl font-semibold"
           />
+          {student.learningStatus && <StatusPill variant={student.learningStatus} />}
           <div className="flex items-center gap-1">
             <Dialog.Title className="text-center leading-7 tracking-normal wrap-anywhere">
               {student.name}
@@ -59,7 +60,7 @@ export function StudentProfileDialog({ student, onClose }: StudentProfileDialogP
         </div>
 
         <Card>
-          <Card.Header className="px-5 py-4">
+          <Card.Header className="flex h-14 items-center px-5">
             <h2 className="text-base font-semibold tracking-[-0.4px]">
               Course Calendar &amp; Session Logs
             </h2>

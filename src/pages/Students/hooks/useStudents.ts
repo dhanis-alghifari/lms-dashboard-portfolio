@@ -1,4 +1,5 @@
 import { skipToken, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { StatusPillVariantType } from '@/components/StatusPill';
 import { STUDENTS_QUERY_KEYS } from '../constants/students.constants';
 import {
   revokeStudentInvitation,
@@ -6,6 +7,7 @@ import {
   fetchPendingInvitations,
   fetchStudentSessions,
   sendStudentInvitation,
+  updateStudentStatus,
 } from '../http/students.http';
 import type {
   StudentFilterParams,
@@ -33,6 +35,20 @@ export function useGetStudentSessions({ id, organizationId }: StudentListItem) {
   return useQuery({
     queryKey: [STUDENTS_QUERY_KEYS.SESSIONS, id, organizationId],
     queryFn: organizationId ? () => fetchStudentSessions(id, organizationId) : skipToken,
+  });
+}
+
+export function useUpdateStudentStatus(studentId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (learningStatus: StatusPillVariantType) =>
+      updateStudentStatus(studentId, learningStatus),
+    onSuccess() {
+      return queryClient.invalidateQueries({
+        queryKey: [STUDENTS_QUERY_KEYS.ENROLLED],
+      });
+    },
   });
 }
 

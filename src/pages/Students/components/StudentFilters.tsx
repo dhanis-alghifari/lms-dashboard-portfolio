@@ -26,7 +26,7 @@ export function StudentsFilters({
   const titleLabel = activeStatus === 'enrolled' ? 'Students' : 'Pending Invitations';
 
   return (
-    <div className="flex h-19 w-full items-center justify-between px-5">
+    <div className="flex h-18.5 w-full items-center justify-between px-5">
       <Card.Title count={itemCount}>{titleLabel}</Card.Title>
 
       <div className="flex items-center gap-2.5">

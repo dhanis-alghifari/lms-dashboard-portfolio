@@ -1,3 +1,4 @@
+import { isApiMode } from '@/services/dataSource';
 import { isApiConfigured } from '@/services/http/apiConfig';
 import { signIn } from '@/services/session';
 import { useLoginStore } from '@/store/useLoginStore';
@@ -10,5 +11,5 @@ export function useLogin() {
     return signIn(email, password);
   }
 
-  return { ...session, login, configured: isApiConfigured };
+  return { ...session, login, configured: !isApiMode || isApiConfigured };
 }

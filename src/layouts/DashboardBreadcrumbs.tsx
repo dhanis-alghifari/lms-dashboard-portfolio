@@ -1,14 +1,12 @@
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { Icon } from '@/components/icons';
 import { getBreadcrumbItems } from '@/router/breadcrumb';
-import { useBreadcrumbStore } from '@/store/useBreadcrumbStore';
 
 export function DashboardBreadcrumbs() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const labels = useBreadcrumbStore((state) => state.labels);
 
-  const breadcrumbItems = getBreadcrumbItems(location.pathname, searchParams, labels);
+  const breadcrumbItems = getBreadcrumbItems(location.pathname, searchParams);
 
   return (
     <nav aria-label="Breadcrumb">
@@ -28,7 +26,7 @@ export function DashboardBreadcrumbs() {
           }
 
           return (
-            <li key={item.to ?? item.label} className="flex items-center gap-1.5">
+            <li key={`${index}-${item.label}`} className="flex items-center gap-1.5">
               {separator}
               {breadcrumbContent}
             </li>

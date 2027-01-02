@@ -1,5 +1,5 @@
 import { isApiMode } from './dataSource';
-import { clearDemoSession, restoreDemoSession } from './demo/demoSession';
+import { clearDemoSession, openDemoSession, restoreDemoSession } from './demo/demoSession';
 
 // Firebase is loaded on demand so the demo never downloads or contacts it.
 const loadFirebaseSession = () => import('./http/firebaseSession');
@@ -25,6 +25,11 @@ export async function verifySession() {
 }
 
 export async function signIn(email: string, password: string) {
+  // The demo opens without checking, sending or keeping what was typed.
+  if (!isApiMode) {
+    openDemoSession();
+    return;
+  }
   await (await loadFirebaseSession()).signInWithFirebase(email, password);
 }
 

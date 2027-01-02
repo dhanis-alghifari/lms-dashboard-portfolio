@@ -9,9 +9,13 @@ import { buildInvitation, invitationsSeed, studentsSeed } from './seed/students.
 
 const { ORGANIZATIONS, STUDENTS, STUDENT_INVITATIONS } = API_ENDPOINTS;
 
+let students = [...studentsSeed];
 let invitations = [...invitationsSeed];
 
 const invitationBody = z.object({ email: z.email(), organizationId: z.number() });
+const studentStatusBody = z.object({
+  learningStatus: z.enum(['ongoing', 'published', 'unpublished']),
+});
 
 function isInCohort(organizationId: string, query: URLSearchParams) {
   const cohort = query.get('organizationId');
@@ -19,12 +23,20 @@ function isInCohort(organizationId: string, query: URLSearchParams) {
 }
 
 function listStudents(query: URLSearchParams) {
-  const rows = studentsSeed.filter(
+  const rows = students.filter(
     (student) =>
       isInCohort(student.organization.id, query) &&
       matchesText(query, student.firstName, student.lastName, student.email, student.code)
   );
   return paginate(rows, query);
+}
+
+function updateStudentStatus(studentId: string, body: unknown) {
+  if (!students.some(({ id }) => id === studentId)) throw new ApiError(404);
+  const changes = parseBody(studentStatusBody, body);
+  students = students.map((student) =>
+    student.id === studentId ? { ...student, ...changes } : student
+  );
 }
 
 const MINUTE_MS = 60 * 1000;
@@ -97,6 +109,7 @@ function revokeInvitation(id: string) {
 export const studentRoutes = [
   route('GET', ORGANIZATIONS, ({ query }) => paginate(organizationsSeed, query)),
   route('GET', STUDENTS, ({ query }) => listStudents(query)),
+  route('PATCH', `${STUDENTS}/:id`, ({ params, body }) => updateStudentStatus(params[0], body)),
   route('GET', `${STUDENTS}/:id/attendances`, ({ params, query }) =>
     listStudentSessions(params[0], query)
   ),

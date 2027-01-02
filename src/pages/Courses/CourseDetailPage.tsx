@@ -6,7 +6,6 @@ import { ErrorState } from '@/components/ErrorState';
 import { Pagination } from '@/components/pagination';
 import { Skeleton } from '@/components/Skeleton';
 import { Toast } from '@/components/Toast';
-import { useBreadcrumbLabel } from '@/hooks/useBreadcrumbLabel';
 import { usePageGuard } from '@/hooks/usePageGuard';
 import { usePagination } from '@/hooks/usePagination';
 import { useToast } from '@/hooks/useToast';
@@ -42,7 +41,6 @@ export function CourseDetailPage() {
 
   const course = courseQuery.data;
   const total = sectionsQuery.data?.total;
-  useBreadcrumbLabel(`/courses/${courseId}`, course?.title);
   usePageGuard({ page, pageSize, total, isFetching: sectionsQuery.isFetching, setPage });
 
   if (isNotFound(courseQuery.error)) {

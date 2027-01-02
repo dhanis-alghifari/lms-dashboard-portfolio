@@ -12,6 +12,9 @@ export const apiStudentItemSchema = z.object({
   organizationId: apiIdSchema.nullish(),
   createdAt: z.string().nullish(),
   organization: apiOrganizationItemSchema.pick({ name: true }).nullish(),
+  // Only the sample data sends these two. The API has no field for them yet.
+  country: z.string().nullish(),
+  learningStatus: z.enum(['ongoing', 'published', 'unpublished']).nullish(),
 });
 
 export const apiStudentListResponseSchema = z.object({

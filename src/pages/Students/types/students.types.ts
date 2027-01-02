@@ -1,3 +1,4 @@
+import type { StatusPillVariantType } from '@/components/StatusPill';
 import type { QueryParams } from '@/utils/queryParams';
 
 export type StudentStatus = 'enrolled' | 'pending';
@@ -12,6 +13,8 @@ export interface StudentListItem {
   organizationId: string | null;
   organizationName: string;
   enrolledAt: string | null;
+  country: string | null;
+  learningStatus: StatusPillVariantType | null;
   status: StudentStatus;
 }
 

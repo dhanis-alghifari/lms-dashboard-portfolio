@@ -7,6 +7,9 @@ import { liveSessionsSeed } from './seed/liveSessions.seed';
 
 const sessions = [...liveSessionsSeed];
 
+// The demo creates no Zoom meeting. Join Meeting opens the public page where Zoom asks for an id.
+const DEMO_JOIN_URL = 'https://zoom.us/join';
+
 const requiredText = (label: string) => z.string().trim().min(1, `${label} is required`);
 
 const sessionBody = z
@@ -41,11 +44,11 @@ function listSessions(query: URLSearchParams) {
         (!to || session.startAt <= to) &&
         matchesText(query, session.title)
     )
-    .sort((a, b) => b.startAt.localeCompare(a.startAt));
+    .sort((a, b) => b.startAt.localeCompare(a.startAt))
+    .map((session) => ({ ...session, zoomJoinUrl: DEMO_JOIN_URL }));
   return paginate(rows, query);
 }
 
-// The demo creates no Zoom meeting, so its sessions have no zoomJoinUrl.
 function createSession(body: unknown) {
   const { organizationId, ...fields } = parseBody(sessionBody, body);
   const now = new Date().toISOString();

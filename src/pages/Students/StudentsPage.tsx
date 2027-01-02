@@ -10,6 +10,7 @@ import { StudentsTable } from './components/StudentsTable';
 import { RevokeInvitationDialog } from './components/RevokeInvitationDialog';
 import { StudentProfileDialog } from './components/StudentProfileDialog';
 import { InviteStudentDialog } from './components/InviteStudentDialog';
+import { UpdateStatusDialog } from './components/UpdateStatusDialog';
 import { Toast } from '@/components/Toast';
 import { useToast } from '@/hooks/useToast';
 import { useOrganizations } from '@/hooks/useOrganizations';
@@ -25,6 +26,7 @@ import type {
 
 export function StudentsPage() {
   const [openStudent, setOpenStudent] = useState<StudentListItem | null>(null);
+  const [studentToUpdate, setStudentToUpdate] = useState<StudentListItem | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState<boolean>(false);
   const [invitationToRevoke, setInvitationToRevoke] = useState<StudentInvitationItem | null>(null);
   const { toast, showToast, hideToast } = useToast();
@@ -60,6 +62,10 @@ export function StudentsPage() {
     },
     [showToast]
   );
+
+  const handleUpdateSuccess = (studentName: string) => {
+    showToast('Status updated', studentName, 'success');
+  };
 
   const filterParams: StudentFilterParams = useMemo(
     () => ({
@@ -170,8 +176,8 @@ export function StudentsPage() {
               invitations={pendingQuery.data?.items ?? []}
 
               onRevokeInvitation={setInvitationToRevoke}
-
               onViewProfile={setOpenStudent}
+              onUpdateStatus={setStudentToUpdate}
             />
           )}
         </Card.Body>
@@ -203,6 +209,14 @@ export function StudentsPage() {
 
       {openStudent && (
         <StudentProfileDialog student={openStudent} onClose={() => setOpenStudent(null)} />
+      )}
+
+      {studentToUpdate && (
+        <UpdateStatusDialog
+          student={studentToUpdate}
+          onClose={() => setStudentToUpdate(null)}
+          onUpdateSuccess={handleUpdateSuccess}
+        />
       )}
 
       <Toast
