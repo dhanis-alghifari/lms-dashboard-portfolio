@@ -2,24 +2,45 @@ import { useState } from 'react';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { ErrorState } from '@/components/ErrorState';
 import { Icon } from '@/components/icons';
 import { PageHeader } from '@/components/PageHeader';
 import { Pagination } from '@/components/pagination';
 import { SearchInput } from '@/components/SearchInput';
 import { Toast } from '@/components/Toast';
+import { useDebounce } from '@/hooks/useDebounce';
 import { useListFilters } from '@/hooks/useListFilters';
+import { useGetOrganizations } from '@/hooks/useOrganizations';
+import { usePageGuard } from '@/hooks/usePageGuard';
 import { useToast } from '@/hooks/useToast';
 import type { Organization } from '@/types/organization.types';
 import { OrganizationFormDialog } from './components/OrganizationFormDialog';
 import { OrganizationsTable } from './components/OrganizationsTable';
-import { PREVIEW_ORGANIZATIONS } from './constants/organizations.preview';
 
 export function OrganizationsPage() {
   const [form, setForm] = useState<{ organization: Organization | null } | null>(null);
   const [organizationToDelete, setOrganizationToDelete] = useState<Organization | null>(null);
   const { toast, showToast, hideToast } = useToast();
   const filters = useListFilters();
-  const organizations = PREVIEW_ORGANIZATIONS.slice(0, 2);
+  const { search, page, pageSize, setPage } = filters;
+  const query = search.trim();
+  const debouncedQuery = useDebounce(query, 400);
+  const isSearchPending = query !== debouncedQuery;
+
+  const organizationsQuery = useGetOrganizations(
+    { offset: (page - 1) * pageSize, limit: pageSize, query: debouncedQuery || undefined },
+    !isSearchPending
+  );
+  const total = isSearchPending ? undefined : organizationsQuery.data?.total;
+  const isPageOutOfRange = usePageGuard({
+    page,
+    pageSize,
+    total,
+    isFetching: organizationsQuery.isFetching,
+    setPage,
+  });
+  const isLoading = isSearchPending || organizationsQuery.isLoading || isPageOutOfRange;
+  const hasError = !isSearchPending && organizationsQuery.isError;
 
   const handleSaved = (name: string) => {
     setForm(null);
@@ -45,32 +66,41 @@ export function OrganizationsPage() {
 
       <Card>
         <Card.Header className="flex h-18.75 items-center justify-between px-5">
-          <Card.Title count={organizations.length}>Organizations</Card.Title>
+          <Card.Title count={total ?? 0}>Organizations</Card.Title>
           <SearchInput
-            value={filters.search}
+            value={search}
             onChange={filters.setSearch}
             placeholder="Search by name"
             className="[&_svg]:h-4"
           />
         </Card.Header>
         <Card.Body>
-          <OrganizationsTable
-            organizations={organizations}
-            isLoading={false}
-            isSearching={false}
-            onEdit={(organization) => setForm({ organization })}
-            onDelete={setOrganizationToDelete}
-          />
+          {hasError ? (
+            <ErrorState
+              title="Organizations could not be loaded."
+              onRetry={() => void organizationsQuery.refetch()}
+            />
+          ) : (
+            <OrganizationsTable
+              organizations={organizationsQuery.data?.items ?? []}
+              isLoading={isLoading}
+              isSearching={debouncedQuery !== ''}
+              onEdit={(organization) => setForm({ organization })}
+              onDelete={setOrganizationToDelete}
+            />
+          )}
         </Card.Body>
-        <Card.Footer>
-          <Pagination
-            currentPage={filters.page}
-            pageSize={filters.pageSize}
-            totalCount={organizations.length}
-            onPageChange={filters.setPage}
-            onPageSizeChange={filters.setPageSize}
-          />
-        </Card.Footer>
+        {!isLoading && !hasError && (
+          <Card.Footer>
+            <Pagination
+              currentPage={page}
+              pageSize={pageSize}
+              totalCount={total ?? 0}
+              onPageChange={setPage}
+              onPageSizeChange={filters.setPageSize}
+            />
+          </Card.Footer>
+        )}
       </Card>
 
       {form && (
