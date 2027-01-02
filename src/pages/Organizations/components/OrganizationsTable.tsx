@@ -1,5 +1,4 @@
 import { Table } from '@/components/Table';
-import { useTableSort } from '@/hooks/useTableSort';
 import type { Organization } from '@/types/organization.types';
 import { formatWibLongDate } from '@/utils/wibDate';
 import { ORGANIZATION_COLUMNS } from '../constants/organizations.constants';
@@ -20,22 +19,13 @@ export function OrganizationsTable({
   onEdit,
   onDelete,
 }: OrganizationsTableProps) {
-  const { sortedRows, sort, toggleSort } = useTableSort(
-    organizations,
-    {
-      name: ({ name }) => name,
-      createdAt: ({ createdAt }) => createdAt,
-    },
-    { key: 'name', direction: 'desc' }
-  );
-
   const renderRows = () => {
     if (isLoading) return <Table.Skeleton columns={ORGANIZATION_COLUMNS} />;
     if (organizations.length === 0) {
       const message = isSearching ? 'No organizations match your search' : 'No organizations yet';
       return <Table.Empty colSpan={ORGANIZATION_COLUMNS.length} message={message} />;
     }
-    return sortedRows.map((organization) => (
+    return organizations.map((organization) => (
       <Table.Row key={organization.id} className="h-13.25">
         <Table.Cell>
           <p className="truncate">{organization.name}</p>
@@ -50,7 +40,7 @@ export function OrganizationsTable({
 
   return (
     <Table className="min-w-128">
-      <Table.Header columns={ORGANIZATION_COLUMNS} sort={sort} onSort={toggleSort} />
+      <Table.Header columns={ORGANIZATION_COLUMNS} />
       <Table.Body>{renderRows()}</Table.Body>
     </Table>
   );
