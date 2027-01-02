@@ -16,7 +16,7 @@ export function PasswordField({ label, error, id, className, ...inputProps }: Pa
 
   return (
     <div className="flex gap-2.5">
-      <label htmlFor={inputId} className="text-sm leading-3.5 font-medium w-56 shrink-0 pt-2.5">
+      <label htmlFor={inputId} className="w-56 shrink-0 pt-2.5 text-sm leading-3.5 font-medium">
         {label}
       </label>
       <div className="min-w-0 flex-1">
@@ -28,7 +28,7 @@ export function PasswordField({ label, error, id, className, ...inputProps }: Pa
             aria-invalid={Boolean(error)}
             aria-describedby={error ? getFieldMessageId(inputId) : undefined}
             className={cn(
-              'border-input bg-main h-8.5 w-full rounded-md border pr-10 pl-3',
+              'border-input bg-main h-8.5 w-full rounded-md border pr-10 pl-3 shadow-xs',
               'placeholder:text-muted-foreground/80 text-[13px] leading-4',
               FIELD_STATE_STYLES,
               className

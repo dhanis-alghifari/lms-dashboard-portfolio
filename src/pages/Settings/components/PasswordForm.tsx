@@ -32,7 +32,7 @@ export function PasswordForm({ onChanged }: PasswordFormProps) {
   };
 
   return (
-    <Card className="min-w-0 pb-2.5 shadow-none">
+    <Card className="min-w-0 pb-2.5">
       <Card.Header className="flex h-14 items-center px-5">
         <h2 className="text-base leading-4 font-semibold tracking-tight">Password</h2>
       </Card.Header>
@@ -58,7 +58,7 @@ export function PasswordForm({ onChanged }: PasswordFormProps) {
           />
           <FormError message={changeMutation.error?.message} />
           <div className="flex justify-end pt-2.5">
-            <Button type="submit" className="shadow-none" disabled={changeMutation.isPending}>
+            <Button type="submit" disabled={changeMutation.isPending}>
               Update Password
             </Button>
           </div>
