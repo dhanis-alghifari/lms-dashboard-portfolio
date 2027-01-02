@@ -6,7 +6,9 @@ export interface PageHeaderProps {
 }
 
 export function PageHeaderTitle({ children, className }: PageHeaderProps) {
-  return <h1 className={cn('text-foreground text-xl leading-5 font-medium', className)}>{children}</h1>;
+  return (
+    <h1 className={cn('text-foreground text-xl leading-5 font-medium', className)}>{children}</h1>
+  );
 }
 
 export function PageHeaderDescription({ children, className }: PageHeaderProps) {

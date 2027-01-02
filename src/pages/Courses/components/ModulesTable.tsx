@@ -22,7 +22,6 @@ export function ModulesTable({
   onMove,
   onDelete,
 }: ModulesTableProps) {
-
   const renderRows = () => {
     if (isLoading) return <Table.Skeleton columns={MODULE_COLUMNS} rowCount={5} />;
     if (modules.length === 0) {
