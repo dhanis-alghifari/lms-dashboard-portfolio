@@ -7,10 +7,15 @@ import { DateTimeField } from '@/components/form/DateTimeField';
 import { SelectField } from '@/components/form/SelectField';
 import { TextAreaField } from '@/components/form/TextAreaField';
 import { TextField } from '@/components/form/TextField';
+import { ErrorState } from '@/components/ErrorState';
+import { FormError } from '@/components/FormError';
+import { Skeleton } from '@/components/Skeleton';
+import { useSaveAssignment } from '@/hooks/useAssignments';
+import { useOrganizations } from '@/hooks/useOrganizations';
 import { PageHeader } from '@/components/PageHeader';
 import { PublishCard } from '@/components/PublishCard';
 import { assignmentsSeed, type DemoAssignment } from '@/services/demo/seed/assignments.seed';
-import { isoToWibInput } from '@/utils/wibDate';
+import { isoToWibInput, wibInputToIso } from '@/utils/wibDate';
 import { cn } from '@/utils/cn';
 import { createQueryParams } from '@/utils/queryParams';
 import { assignmentFormSchema, type AssignmentFormData } from './schema/assignment.schema';
@@ -38,7 +43,8 @@ function AssignmentForm({ assignment }: AssignmentFormProps) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const cohort = assignment?.organizationId ?? params.get('cohort') ?? '';
-  const options = ['1', '2', '3'].map((value) => ({ value, label: `Cohort ${value}` }));
+  const cohorts = useOrganizations();
+  const saveAssignment = useSaveAssignment();
   const {
     register,
     control,
@@ -56,7 +62,31 @@ function AssignmentForm({ assignment }: AssignmentFormProps) {
     },
   });
 
+  if (cohorts.isError) {
+    return (
+      <ErrorState title="Organizations could not be loaded." onRetry={() => cohorts.refetch()} />
+    );
+  }
+  if (!cohorts.data) return <Skeleton className="h-75 w-full" />;
+  const options = cohorts.data.map(({ id, name }) => ({ value: id, label: name }));
+
   const handleBack = () => navigate(`/assignments?${createQueryParams({ cohort })}`);
+
+  const handleSave = (values: AssignmentFormData) => {
+    if (assignment) return handleBack();
+    const params = createQueryParams({ cohort: values.organizationId });
+    saveAssignment.mutate(
+      {
+        ...values,
+        availableAt: wibInputToIso(values.availableAt),
+        dueAt: wibInputToIso(values.dueAt),
+      },
+      {
+        onSuccess: () =>
+          navigate(`/assignments?${params}`, { state: 'Assignment created', replace: true }),
+      }
+    );
+  };
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-7.5 [font-optical-sizing:none]">
@@ -74,7 +104,7 @@ function AssignmentForm({ assignment }: AssignmentFormProps) {
       </PageHeader>
       <form
         className="flex gap-7.5 [&_h2]:leading-4 [&_h2]:tracking-[-0.3px] [&_label]:tracking-[0.02px]"
-        onSubmit={handleSubmit(handleBack)}
+        onSubmit={handleSubmit(handleSave)}
       >
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <TextField
@@ -147,11 +177,14 @@ function AssignmentForm({ assignment }: AssignmentFormProps) {
         </div>
         <PublishCard title="Assignment Status" isPublished={Boolean(assignment?.publishedAt)}>
           <PublishCard.Info itemName="Assignment" />
+          {saveAssignment.isError && (
+            <FormError message="The assignment could not be saved. Please try again." />
+          )}
           <PublishCard.Actions>
-            <Button variant="secondary" onClick={handleBack}>
+            <Button disabled={saveAssignment.isPending} variant="secondary" onClick={handleBack}>
               <Button.Label>Cancel</Button.Label>
             </Button>
-            <Button type="submit" className="tracking-[0.1px]">
+            <Button disabled={saveAssignment.isPending} type="submit" className="tracking-[0.1px]">
               <Button.Label>{assignment ? 'Update' : 'Save Draft'}</Button.Label>
             </Button>
           </PublishCard.Actions>

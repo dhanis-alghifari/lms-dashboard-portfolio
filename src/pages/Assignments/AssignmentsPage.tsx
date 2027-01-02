@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { CohortFilter } from '@/components/CohortFilter';
@@ -9,6 +9,7 @@ import { Icon } from '@/components/icons';
 import { PageHeader } from '@/components/PageHeader';
 import { Pagination } from '@/components/pagination';
 import { SearchInput } from '@/components/SearchInput';
+import { Toast } from '@/components/Toast';
 import { useActiveCohort } from '@/hooks/useActiveCohort';
 import { useGetAssignments } from '@/hooks/useAssignments';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -20,6 +21,13 @@ import { AssignmentsTable } from './components/AssignmentsTable';
 
 export function AssignmentsPage() {
   const navigate = useNavigate();
+  const { state, pathname, search: queryString } = useLocation();
+  const [isCreated, setIsCreated] = useState(state === 'Assignment created');
+
+  useEffect(() => {
+    if (state === 'Assignment created') navigate(pathname + queryString, { replace: true });
+  }, [state, navigate, pathname, queryString]);
+
   const filters = useListFilters();
   const { search, page, pageSize, setPage } = filters;
   const cohortsQuery = useActiveCohort(filters.cohort);
@@ -120,6 +128,7 @@ export function AssignmentsPage() {
         )}
       </Card>
 
+      <Toast isOpen={isCreated} title="Assignment created" onOpenChange={setIsCreated} />
       <ConfirmDialog
         isOpen={assignmentToDelete !== null}
         title="Delete Assignment"

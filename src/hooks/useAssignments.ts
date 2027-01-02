@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  createAssignment,
   fetchAssignment,
   fetchAssignments,
   setAssignmentPublished,
@@ -27,6 +28,14 @@ export function useSetAssignmentPublished(assignmentId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (published: boolean) => setAssignmentPublished(assignmentId, published),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ASSIGNMENT_KEY }),
+  });
+}
+
+export function useSaveAssignment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createAssignment,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ASSIGNMENT_KEY }),
   });
 }
