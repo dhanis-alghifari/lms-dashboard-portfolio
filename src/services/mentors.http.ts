@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import type { MentorFormData } from '@/pages/Mentors/schema/mentor.schema';
 import type { Mentor } from '@/types/mentor.types';
 import { createQueryParams } from '@/utils/queryParams';
 import { api } from './api';
@@ -11,7 +12,9 @@ const MENTOR_LIMIT = 100;
 const imageUrlSchema = z
   .union([
     z.url({ protocol: /^https$/ }),
-    z.string().refine((url) => !isApiMode && url.startsWith('data:image/svg+xml,')),
+    z
+      .string()
+      .refine((url) => !isApiMode && /^data:image\/(svg\+xml,|(png|jpeg|webp);base64,)/.test(url)),
   ])
   .nullable()
   .catch(null);
@@ -36,6 +39,11 @@ const mentorSchema = z
   }));
 
 const mentorListSchema = z.object({ data: z.array(mentorSchema) });
+
+export function createMentor(values: MentorFormData) {
+  const body = { ...values, lastName: values.lastName || null };
+  return api.post(API_ENDPOINTS.MENTORS, JSON.stringify(body));
+}
 
 export async function fetchMentors() {
   const mentors: Mentor[] = [];

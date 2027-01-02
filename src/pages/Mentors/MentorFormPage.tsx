@@ -8,7 +8,9 @@ import { PageHeader } from '@/components/PageHeader';
 import { Skeleton } from '@/components/Skeleton';
 import { TextAreaField } from '@/components/form/TextAreaField';
 import { TextField } from '@/components/form/TextField';
-import { useMentors } from '@/hooks/useMentors';
+import { FormError } from '@/components/FormError';
+import { applyFieldErrors } from '@/utils/applyFieldErrors';
+import { useMentors, useSaveMentor } from '@/hooks/useMentors';
 import type { Mentor } from '@/types/mentor.types';
 import { AvatarUploadField } from './components/AvatarUploadField';
 import { LogoUploadField } from './components/LogoUploadField';
@@ -48,11 +50,13 @@ interface MentorFormProps {
 
 function MentorForm({ mentor }: MentorFormProps) {
   const navigate = useNavigate();
+  const saveMentor = useSaveMentor(mentor ?? null);
   const {
     register,
     control,
     handleSubmit,
     setFocus,
+    setError,
     formState: { errors },
   } = useForm<MentorFormData>({
     resolver: zodResolver(mentorFormSchema),
@@ -68,6 +72,14 @@ function MentorForm({ mentor }: MentorFormProps) {
 
   const handleBack = () => navigate('/mentors');
 
+  const handleSave = (values: MentorFormData) => {
+    if (mentor) return handleBack();
+    saveMentor.mutate(values, {
+      onSuccess: () => navigate('/mentors', { state: 'Mentor created', replace: true }),
+      onError: (error) => applyFieldErrors(error, mentorFormSchema.keyof().options, setError),
+    });
+  };
+
   const handleInvalid = (fieldErrors: FieldErrors<MentorFormData>) => {
     const firstError = mentorFormSchema.keyof().options.find((name) => fieldErrors[name]);
     if (firstError) setFocus(firstError);
@@ -76,7 +88,7 @@ function MentorForm({ mentor }: MentorFormProps) {
   return (
     <form
       className="w-full min-w-0 [font-optical-sizing:none]"
-      onSubmit={handleSubmit(handleBack, handleInvalid)}
+      onSubmit={handleSubmit(handleSave, handleInvalid)}
     >
       <PageHeader className="flex-wrap gap-4">
         <div className="space-y-2">
@@ -89,12 +101,13 @@ function MentorForm({ mentor }: MentorFormProps) {
           <Button variant="secondary" className="shadow-none" onClick={handleBack}>
             Cancel
           </Button>
-          <Button type="submit" className="shadow-none">
+          <Button type="submit" disabled={saveMentor.isPending} className="shadow-none">
             {mentor ? 'Update' : 'Create'}
           </Button>
         </PageHeader.Action>
       </PageHeader>
       <div className="flex flex-col gap-5">
+        <FormError message={saveMentor.error?.message} />
         <Controller
           control={control}
           name="avatarUrl"

@@ -1,10 +1,11 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { Button } from '@/components/Button';
 import { ErrorState } from '@/components/ErrorState';
 import { Icon } from '@/components/icons';
 import { PageHeader } from '@/components/PageHeader';
 import { Skeleton } from '@/components/Skeleton';
+import { Toast } from '@/components/Toast';
 import { useMentors } from '@/hooks/useMentors';
 import type { Mentor } from '@/types/mentor.types';
 import { MentorCard } from './components/MentorCard';
@@ -12,6 +13,13 @@ import { MentorDialog } from './components/MentorDialog';
 
 export function MentorsPage() {
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const [isCreated, setIsCreated] = useState(state === 'Mentor created');
+
+  useEffect(() => {
+    if (state === 'Mentor created') navigate('/mentors', { replace: true });
+  }, [state, navigate]);
+
   const mentorsQuery = useMentors();
   const [selectedMentor, setSelectedMentor] = useState<Mentor | null>(null);
 
@@ -63,9 +71,8 @@ export function MentorsPage() {
           </Button>
         </PageHeader.Action>
       </PageHeader>
-      <div className="grid gap-6 xl:grid-cols-2 [&_ul]:-mb-0.5">
-        {renderMentors()}
-      </div>
+      <div className="grid gap-6 xl:grid-cols-2 [&_ul]:-mb-0.5">{renderMentors()}</div>
+      <Toast isOpen={isCreated} title="Mentor created" onOpenChange={setIsCreated} />
       {selectedMentor && (
         <MentorDialog
           mentor={selectedMentor}
