@@ -11,7 +11,7 @@ export function Dashboard() {
   return (
     <div
       className={cn(
-        'bg-main text-foreground grid h-dvh overflow-hidden',
+        'bg-main text-foreground isolate grid h-dvh overflow-hidden',
         'transition-[grid-template-columns] duration-300 ease-out motion-reduce:transition-none',
         isCollapsed ? 'grid-cols-[4.5rem_minmax(0,1fr)]' : 'grid-cols-[17.5rem_minmax(0,1fr)]'
       )}
