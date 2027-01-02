@@ -1,5 +1,5 @@
 import { PageHeader } from '@/components/PageHeader';
-import { OrganizationRowActions } from './components/OrganizationRowActions';
+import { OrganizationsTable } from './components/OrganizationsTable';
 import { PREVIEW_ORGANIZATIONS } from './constants/organizations.preview';
 
 export function OrganizationsPage() {
@@ -11,8 +11,10 @@ export function OrganizationsPage() {
           <PageHeader.Description>Manage and update organization</PageHeader.Description>
         </div>
       </PageHeader>
-      <OrganizationRowActions
-        organization={PREVIEW_ORGANIZATIONS[0]}
+      <OrganizationsTable
+        organizations={PREVIEW_ORGANIZATIONS}
+        isLoading={false}
+        isSearching={false}
         onEdit={(organization) => console.log('Edit', organization.name)}
         onDelete={(organization) => console.log('Delete', organization.name)}
       />
