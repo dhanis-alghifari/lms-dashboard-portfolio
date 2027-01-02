@@ -1,14 +1,16 @@
-import { useState } from 'react';
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { Icon } from '@/components/icons';
 import { PageHeader } from '@/components/PageHeader';
-import type { Organization } from '@/types/organization.types';
-import { OrganizationFormDialog } from './components/OrganizationFormDialog';
+import { Pagination } from '@/components/pagination';
+import { SearchInput } from '@/components/SearchInput';
+import { useListFilters } from '@/hooks/useListFilters';
 import { OrganizationsTable } from './components/OrganizationsTable';
 import { PREVIEW_ORGANIZATIONS } from './constants/organizations.preview';
 
 export function OrganizationsPage() {
-  const [form, setForm] = useState<{ organization: Organization | null } | null>(null);
+  const filters = useListFilters();
+  const organizations = PREVIEW_ORGANIZATIONS.slice(0, 2);
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-7.5">
@@ -18,7 +20,7 @@ export function OrganizationsPage() {
           <PageHeader.Description>Manage and update organization</PageHeader.Description>
         </div>
         <PageHeader.Action>
-          <Button onClick={() => setForm({ organization: null })}>
+          <Button>
             <Button.Icon>
               <Icon.Plus />
             </Button.Icon>
@@ -26,20 +28,36 @@ export function OrganizationsPage() {
           </Button>
         </PageHeader.Action>
       </PageHeader>
-      <OrganizationsTable
-        organizations={PREVIEW_ORGANIZATIONS}
-        isLoading={false}
-        isSearching={false}
-        onEdit={(organization) => setForm({ organization })}
-        onDelete={(organization) => console.log('Delete', organization.name)}
-      />
-      {form && (
-        <OrganizationFormDialog
-          organization={form.organization}
-          onClose={() => setForm(null)}
-          onSaved={() => setForm(null)}
-        />
-      )}
+
+      <Card>
+        <Card.Header className="flex h-18.75 items-center justify-between px-5">
+          <Card.Title count={organizations.length}>Organizations</Card.Title>
+          <SearchInput
+            value={filters.search}
+            onChange={filters.setSearch}
+            placeholder="Search by name"
+            className="[&_svg]:h-4"
+          />
+        </Card.Header>
+        <Card.Body>
+          <OrganizationsTable
+            organizations={organizations}
+            isLoading={false}
+            isSearching={false}
+            onEdit={() => undefined}
+            onDelete={() => undefined}
+          />
+        </Card.Body>
+        <Card.Footer>
+          <Pagination
+            currentPage={filters.page}
+            pageSize={filters.pageSize}
+            totalCount={organizations.length}
+            onPageChange={filters.setPage}
+            onPageSizeChange={filters.setPageSize}
+          />
+        </Card.Footer>
+      </Card>
     </div>
   );
 }
