@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 import { Table } from '@/components/Table';
-import { useTableSort } from '@/hooks/useTableSort';
 import { SECTION_COLUMNS } from '../constants/courses.constants';
 import { useGetSectionModuleCounts } from '../hooks/useCourseContent';
 import type { CourseSection } from '../types/courses.types';
@@ -27,15 +26,6 @@ export function SectionsTable({
   onDelete,
 }: SectionsTableProps) {
   const moduleCounts = useGetSectionModuleCounts(courseId, sections);
-  const { sortedRows, sort, toggleSort } = useTableSort(
-    sections,
-    {
-      position: ({ position }) => position,
-      name: ({ name }) => name,
-      modules: ({ position }) => moduleCounts.get(position)?.data?.moduleCount ?? 0,
-    },
-    { key: 'position', direction: 'asc' }
-  );
 
   const renderRows = () => {
     if (isLoading) return <Table.Skeleton columns={SECTION_COLUMNS} rowCount={2} />;
@@ -47,7 +37,7 @@ export function SectionsTable({
         />
       );
     }
-    return sortedRows.map((section) => (
+    return sections.map((section) => (
       <Table.Row key={section.position} className="h-13.25">
         <Table.Cell>{section.position}</Table.Cell>
         <Table.Cell className="truncate">
@@ -77,7 +67,7 @@ export function SectionsTable({
 
   return (
     <Table>
-      <Table.Header columns={SECTION_COLUMNS} sort={sort} onSort={toggleSort} />
+      <Table.Header columns={SECTION_COLUMNS} />
       <Table.Body>{renderRows()}</Table.Body>
     </Table>
   );

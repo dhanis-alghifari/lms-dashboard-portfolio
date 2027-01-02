@@ -9,7 +9,6 @@ import { IconCheck } from './IconCheck';
 import { IconChevronDown } from './IconChevronDown';
 import { IconChevronLeft } from './IconChevronLeft';
 import { IconChevronRight } from './IconChevronRight';
-import { IconChevronsUpDown } from './IconChevronsUpDown';
 import { IconClock } from './IconClock';
 import { IconClose } from './IconClose';
 import { IconCourses } from './IconCourses';
@@ -49,7 +48,6 @@ export const Icon = {
   ChevronDown: IconChevronDown,
   ChevronLeft: IconChevronLeft,
   ChevronRight: IconChevronRight,
-  ChevronsUpDown: IconChevronsUpDown,
   Clock: IconClock,
   Close: IconClose,
   Courses: IconCourses,

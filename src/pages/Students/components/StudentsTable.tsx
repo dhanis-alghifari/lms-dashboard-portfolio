@@ -1,6 +1,5 @@
 import { Avatar } from '@/components/Avatar';
 import { Table, type TableColumn } from '@/components/Table';
-import { useTableSort } from '@/hooks/useTableSort';
 import { formatDateTime } from '@/utils/formateDate';
 import type {
   StudentInvitationItem,
@@ -32,19 +31,6 @@ export function StudentsTable({
   onUpdateStatus,
 }: StudentsTableProps) {
   const isEnrolled = status === 'enrolled';
-  const studentSort = useTableSort(students, {
-    studentId: ({ studentId }) => studentId,
-    student: ({ name }) => name,
-    organization: ({ organizationName }) => organizationName,
-  });
-  const invitationSort = useTableSort(invitations, {
-    email: ({ email }) => email,
-    organization: ({ organizationName }) => organizationName,
-    invitedDate: ({ createdAt }) => createdAt,
-    expiresAt: ({ expiresAt }) => expiresAt,
-    acceptedAt: ({ acceptedAt }) => acceptedAt ?? '',
-  });
-  const { sort, toggleSort } = isEnrolled ? studentSort : invitationSort;
   const isEmpty = isEnrolled ? students.length === 0 : invitations.length === 0;
 
   const renderRows = () => {
@@ -57,7 +43,7 @@ export function StudentsTable({
     }
 
     if (isEnrolled) {
-      return studentSort.sortedRows.map((student) => (
+      return students.map((student) => (
         <Table.Row key={student.id}>
           <Table.Cell>{student.studentId}</Table.Cell>
           <Table.Cell>
@@ -81,7 +67,7 @@ export function StudentsTable({
       ));
     }
 
-    return invitationSort.sortedRows.map((invitation) => (
+    return invitations.map((invitation) => (
       <Table.Row key={invitation.id} className="h-13.25">
         <Table.Cell className="truncate">{invitation.email}</Table.Cell>
         <Table.Cell>{invitation.organizationName}</Table.Cell>
@@ -99,7 +85,7 @@ export function StudentsTable({
 
   return (
     <Table>
-      <Table.Header columns={columns} sort={sort} onSort={toggleSort} />
+      <Table.Header columns={columns} />
       <Table.Body>{renderRows()}</Table.Body>
     </Table>
   );

@@ -2,7 +2,6 @@ import { Link } from 'react-router';
 import { Badge } from '@/components/Badge';
 import { StatusPill } from '@/components/StatusPill';
 import { Table } from '@/components/Table';
-import { useTableSort } from '@/hooks/useTableSort';
 import { COURSE_COLUMNS } from '../constants/courses.constants';
 import { useGetModuleCounts } from '../hooks/useCourses';
 import type { CourseListItem } from '../types/courses.types';
@@ -26,13 +25,6 @@ export function CoursesTable({
   onRemove,
 }: CoursesTableProps) {
   const moduleCounts = useGetModuleCounts(courses);
-  const { sortedRows, sort, toggleSort } = useTableSort(courses, {
-    title: ({ title }) => title,
-    description: ({ description }) => description,
-    modules: ({ id }) => moduleCounts.get(id)?.data?.moduleCount ?? 0,
-    organization: ({ organizations }) => organizations.map(({ name }) => name).join(', '),
-    status: ({ isPublished }) => (isPublished ? 'Published' : 'Unpublished'),
-  });
 
   const renderRows = () => {
     if (isLoading) return <Table.Skeleton columns={COURSE_COLUMNS} rowCount={7} />;
@@ -40,7 +32,7 @@ export function CoursesTable({
       const message = isSearching ? 'No courses match your search' : 'No courses yet';
       return <Table.Empty colSpan={COURSE_COLUMNS.length} message={message} />;
     }
-    return sortedRows.map((course) => (
+    return courses.map((course) => (
       <Table.Row key={course.id} className="h-18.25">
         <Table.Cell>
           <Link
@@ -74,7 +66,7 @@ export function CoursesTable({
 
   return (
     <Table className="min-w-250">
-      <Table.Header columns={COURSE_COLUMNS} sort={sort} onSort={toggleSort} />
+      <Table.Header columns={COURSE_COLUMNS} />
       <Table.Body>{renderRows()}</Table.Body>
     </Table>
   );

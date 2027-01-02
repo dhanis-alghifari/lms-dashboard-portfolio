@@ -1,9 +1,8 @@
 import { Badge } from '@/components/Badge';
 import { Table } from '@/components/Table';
-import { useTableSort } from '@/hooks/useTableSort';
 import type { LiveSession } from '@/types/liveSession.types';
 import type { OrganizationItem } from '@/types/organization.types';
-import { formatWibTime, isoToWibInput, toWibDateKey } from '@/utils/wibDate';
+import { formatWibTime, toWibDateKey } from '@/utils/wibDate';
 import { LIVE_SESSION_COLUMNS } from '../constants/liveSessions.constants';
 import { LiveSessionRowActions } from './LiveSessionRowActions';
 
@@ -16,8 +15,6 @@ interface LiveSessionsTableProps {
   onDelete: (session: LiveSession) => void;
 }
 
-const getTimeOfDay = (iso: string) => isoToWibInput(iso).slice(11);
-
 export function LiveSessionsTable({
   sessions,
   cohorts,
@@ -28,13 +25,6 @@ export function LiveSessionsTable({
 }: LiveSessionsTableProps) {
   const getCohortName = ({ organizationId }: LiveSession) =>
     cohorts.find(({ id }) => id === organizationId)?.name ?? '-';
-  const { sortedRows, sort, toggleSort } = useTableSort(sessions, {
-    title: ({ title }) => title,
-    organization: getCohortName,
-    date: ({ startAt }) => startAt,
-    start: ({ startAt }) => getTimeOfDay(startAt),
-    end: ({ endAt }) => getTimeOfDay(endAt),
-  });
 
   const renderRows = () => {
     if (isLoading) return <Table.Skeleton columns={LIVE_SESSION_COLUMNS} />;
@@ -44,7 +34,7 @@ export function LiveSessionsTable({
         : 'No live sessions for this cohort yet';
       return <Table.Empty colSpan={LIVE_SESSION_COLUMNS.length} message={message} />;
     }
-    return sortedRows.map((session) => (
+    return sessions.map((session) => (
       <Table.Row key={session.id}>
         <Table.Cell>
           <p className="truncate font-medium">{session.title}</p>
@@ -65,7 +55,7 @@ export function LiveSessionsTable({
 
   return (
     <Table className="min-w-225">
-      <Table.Header columns={LIVE_SESSION_COLUMNS} sort={sort} onSort={toggleSort} />
+      <Table.Header columns={LIVE_SESSION_COLUMNS} />
       <Table.Body>{renderRows()}</Table.Body>
     </Table>
   );
