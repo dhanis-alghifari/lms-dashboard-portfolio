@@ -2,11 +2,11 @@
 
 Education teams running several cohorts need to know who has enrolled, what each cohort studies and when it meets. This React and TypeScript dashboard covers that work, from inviting a student to adding video lessons and scheduling a live class.
 
-**Portfolio demo with sample data** · [Try it](#try-it) · [Explore the code](#explore-the-code) · [Connect the API](#connect-the-real-api)
+**[Live demo](https://lms-dashboard-portfolio.vercel.app)** with sample data, no sign-up needed · [Try it](#try-it) · [Explore the code](#explore-the-code) · [Connect the API](#connect-the-real-api)
 
 ## Try it
 
-Use Node.js 24 and [pnpm](https://pnpm.io/installation). No account or configuration is needed.
+Open the [live demo](https://lms-dashboard-portfolio.vercel.app), or run it on your computer with Node.js 24 and [pnpm](https://pnpm.io/installation). Neither needs an account or configuration.
 
 ```sh
 git clone https://github.com/dhanis-alghifari/lms-dashboard-portfolio.git
@@ -15,7 +15,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the address shown in the terminal and select **Sign In**. The form already holds sample details, and the demo never checks or sends them. Everything you create stays in your browser tab and resets when you refresh. The demo sends no requests to the real API and no emails.
+Open the address shown in the terminal. In either version, select **Sign In**. The form already holds sample details, and the demo never checks or sends them. Everything you create stays in your browser tab and resets when you refresh. The demo sends no requests to the real API and no emails.
 
 1. **Create a course.** Open Courses, choose Create Course and fill in the form. The new course appears at the top as Unpublished. Use its row menu to view, edit or remove it.
 2. **Add lessons.** Open the course, create a section, then open it and add a module with a YouTube link. Use the row menu to edit, move or delete it.
