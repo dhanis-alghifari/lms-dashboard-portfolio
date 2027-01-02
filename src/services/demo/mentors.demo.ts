@@ -15,14 +15,16 @@ const imageUrl = z.union([
 ]);
 const mentorBody = z.object({
   firstName: requiredText,
-  lastName: z.string().trim().nullable().default(null),
+  lastName: z.string().trim().nullish(),
   title: requiredText,
   companyLogoUrl: imageUrl,
   shortDescription: requiredText,
   longDescription: requiredText,
   avatarUrl: imageUrl,
-  expertises: z.array(requiredText).default([]),
+  expertises: z.array(requiredText).optional(),
 });
+
+const mentorChanges = mentorBody.partial();
 
 export function findMentor(mentorId: string) {
   const mentor = mentors.find((item) => item.id === mentorId);
@@ -35,10 +37,22 @@ function toMentorResponse({ expertises, ...mentor }: DemoMentor) {
 }
 
 export const mentorRoutes = [
+  route('PATCH', `${MENTORS}/:mentorId`, ({ params, body }) => {
+    const mentor = findMentor(params[0]);
+    const changes = parseBody(mentorChanges, body);
+    Object.assign(mentor, changes, { updatedAt: new Date().toISOString() });
+  }),
   route('POST', MENTORS, ({ body }) => {
     const fields = parseBody(mentorBody, body);
     const now = new Date().toISOString();
-    mentors.unshift({ ...fields, id: createDemoId(), createdAt: now, updatedAt: now });
+    mentors.unshift({
+      ...fields,
+      lastName: fields.lastName ?? null,
+      expertises: fields.expertises ?? [],
+      id: createDemoId(),
+      createdAt: now,
+      updatedAt: now,
+    });
   }),
   route('GET', MENTORS, ({ query }) => ({
     data: paginate(mentors, query).data.map(toMentorResponse),

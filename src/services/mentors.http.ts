@@ -40,6 +40,24 @@ const mentorSchema = z
 
 const mentorListSchema = z.object({ data: z.array(mentorSchema) });
 
+const mentorDetailSchema = z.object({ data: mentorSchema });
+
+export async function fetchMentor(mentorId: string) {
+  const response = await api.get(`${API_ENDPOINTS.MENTORS}/${encodeURIComponent(mentorId)}`);
+  return mentorDetailSchema.parse(response).data;
+}
+
+export function updateMentor(mentor: Mentor, values: MentorFormData) {
+  const body = {
+    ...values,
+    lastName: values.lastName || null,
+    avatarUrl: values.avatarUrl === mentor.avatarUrl ? undefined : values.avatarUrl,
+    companyLogoUrl:
+      values.companyLogoUrl === mentor.companyLogoUrl ? undefined : values.companyLogoUrl,
+  };
+  return api.patch(`${API_ENDPOINTS.MENTORS}/${mentor.id}`, JSON.stringify(body));
+}
+
 export function createMentor(values: MentorFormData) {
   const body = { ...values, lastName: values.lastName || null };
   return api.post(API_ENDPOINTS.MENTORS, JSON.stringify(body));

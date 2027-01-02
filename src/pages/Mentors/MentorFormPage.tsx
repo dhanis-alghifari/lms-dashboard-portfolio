@@ -10,7 +10,8 @@ import { TextAreaField } from '@/components/form/TextAreaField';
 import { TextField } from '@/components/form/TextField';
 import { FormError } from '@/components/FormError';
 import { applyFieldErrors } from '@/utils/applyFieldErrors';
-import { useMentors, useSaveMentor } from '@/hooks/useMentors';
+import { isNotFound } from '@/services/apiError';
+import { useMentor, useSaveMentor } from '@/hooks/useMentors';
 import type { Mentor } from '@/types/mentor.types';
 import { AvatarUploadField } from './components/AvatarUploadField';
 import { LogoUploadField } from './components/LogoUploadField';
@@ -29,19 +30,17 @@ interface EditMentorFormProps {
 }
 
 function EditMentorForm({ mentorId }: EditMentorFormProps) {
-  const mentors = useMentors();
-  if (mentors.isError) {
-    return <ErrorState title="Mentors could not be loaded." onRetry={() => mentors.refetch()} />;
-  }
-  if (!mentors.data) return <Skeleton className="h-75 w-full" />;
-
-  const mentor = mentors.data.find((item) => item.id === mentorId);
-  if (!mentor) {
+  const mentor = useMentor(mentorId);
+  if (isNotFound(mentor.error)) {
     return (
       <ContentNotFound title="Mentor not found" backTo="/mentors" backLabel="Back to mentors" />
     );
   }
-  return <MentorForm mentor={mentor} />;
+  if (mentor.isError) {
+    return <ErrorState title="Mentor could not be loaded." onRetry={() => mentor.refetch()} />;
+  }
+  if (!mentor.data) return <Skeleton className="h-75 w-full" />;
+  return <MentorForm mentor={mentor.data} />;
 }
 
 interface MentorFormProps {
@@ -73,9 +72,9 @@ function MentorForm({ mentor }: MentorFormProps) {
   const handleBack = () => navigate('/mentors');
 
   const handleSave = (values: MentorFormData) => {
-    if (mentor) return handleBack();
     saveMentor.mutate(values, {
-      onSuccess: () => navigate('/mentors', { state: 'Mentor created', replace: true }),
+      onSuccess: () =>
+        navigate('/mentors', { state: mentor ? null : 'Mentor created', replace: true }),
       onError: (error) => applyFieldErrors(error, mentorFormSchema.keyof().options, setError),
     });
   };
