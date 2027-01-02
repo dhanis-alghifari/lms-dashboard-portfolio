@@ -12,8 +12,8 @@ export function Avatar({ src, alt, initials, className }: AvatarProps) {
   return (
     <RadixAvatar.Root
       className={cn(
-        'border-line bg-line text-foreground relative flex size-8 shrink-0 overflow-hidden rounded-full border',
-        'items-center justify-center text-xs font-medium select-none',
+        'border-line bg-surface text-foreground relative flex size-8 shrink-0 overflow-hidden rounded-full border',
+        'items-center justify-center text-sm font-medium select-none',
         className
       )}
     >
@@ -21,10 +21,7 @@ export function Avatar({ src, alt, initials, className }: AvatarProps) {
         <RadixAvatar.Image src={src} alt={alt || initials} className="size-full object-cover" />
       )}
 
-      <RadixAvatar.Fallback
-        delayMs={300}
-        className="text-foreground flex size-full items-center justify-center text-xs font-medium"
-      >
+      <RadixAvatar.Fallback delayMs={300} className="flex size-full items-center justify-center">
         {initials}
       </RadixAvatar.Fallback>
     </RadixAvatar.Root>

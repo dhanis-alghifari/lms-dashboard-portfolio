@@ -3,7 +3,7 @@ import { LoginBanner } from '@/pages/Login/components/LoginBanner';
 
 export function Login() {
   return (
-    <main className="grid min-h-screen w-full grid-cols-2 bg-main">
+    <main className="bg-main grid min-h-screen w-full grid-cols-2">
       <LoginForm />
       <LoginBanner />
     </main>

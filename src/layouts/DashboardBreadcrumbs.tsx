@@ -9,8 +9,8 @@ export function DashboardBreadcrumbs() {
   const breadcrumbItems = getBreadcrumbItems(location.pathname, searchParams);
 
   return (
-    <nav>
-      <ol className="flex items-center gap-2 text-sm/5 font-normal">
+    <nav aria-label="Breadcrumb">
+      <ol className="flex items-center gap-1.5 text-sm/5 font-normal">
         {breadcrumbItems.map((item, index) => {
           const separator =
             index === 0 ? null : <Icon.ChevronRight className="text-muted-foreground size-3.5" />;
@@ -26,7 +26,7 @@ export function DashboardBreadcrumbs() {
           }
 
           return (
-            <li key={item.label} className="flex items-center gap-2">
+            <li key={`${index}-${item.label}`} className="flex items-center gap-1.5">
               {separator}
               {breadcrumbContent}
             </li>

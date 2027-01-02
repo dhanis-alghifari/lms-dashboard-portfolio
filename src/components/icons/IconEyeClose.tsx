@@ -27,12 +27,7 @@ export function IconEyeClose({ className = '', color = 'currentColor' }: IconEye
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path
-        d="M1.5 1.5L12.5 12.5"
-        stroke={color}
-        strokeWidth="1.16667"
-        strokeLinecap="round"
-      />
+      <path d="M1.5 1.5L12.5 12.5" stroke={color} strokeWidth="1.16667" strokeLinecap="round" />
     </svg>
   );
 }

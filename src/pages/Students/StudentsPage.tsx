@@ -5,19 +5,18 @@ import { PageHeader } from '@/components/PageHeader';
 import { Icon } from '@/components/icons';
 import { Pagination } from '@/components/pagination';
 import { StudentsTabs } from './components/StudentsTabs';
-import { StudentsFilters } from './components/StudentFilters';
+import { StudentsFilters } from './components/StudentsFilters';
 import { StudentsTable } from './components/StudentsTable';
-import { DeleteInvitationDialog } from './components/DeleteInvitationDialog';
+import { RevokeInvitationDialog } from './components/RevokeInvitationDialog';
+import { StudentProfileDialog } from './components/StudentProfileDialog';
 import { InviteStudentDialog } from './components/InviteStudentDialog';
+import { UpdateStatusDialog } from './components/UpdateStatusDialog';
 import { Toast } from '@/components/Toast';
 import { useToast } from '@/hooks/useToast';
+import { useOrganizations } from '@/hooks/useOrganizations';
 import { useDebounce } from '@/hooks/useDebounce';
 import { ENROLLED_STUDENT_COLUMNS, PENDING_STUDENT_COLUMNS } from './constants/students.constants';
-import {
-  useGetEnrolledStudents,
-  useGetPendingInvitations,
-  useGetOrganizations,
-} from './hooks/useStudents';
+import { useGetEnrolledStudents, useGetPendingInvitations } from './hooks/useStudents';
 import { useStudentsFilters } from './hooks/useStudentsFilters';
 import type {
   StudentFilterParams,
@@ -26,8 +25,10 @@ import type {
 } from './types/students.types';
 
 export function StudentsPage() {
+  const [openStudent, setOpenStudent] = useState<StudentListItem | null>(null);
+  const [studentToUpdate, setStudentToUpdate] = useState<StudentListItem | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState<boolean>(false);
-  const [invitationToDelete, setInvitationToDelete] = useState<StudentInvitationItem | null>(null);
+  const [invitationToRevoke, setInvitationToRevoke] = useState<StudentInvitationItem | null>(null);
   const { toast, showToast, hideToast } = useToast();
   const {
     currentStatus,
@@ -49,25 +50,22 @@ export function StudentsPage() {
 
   const handleInviteSuccess = useCallback(
     (email: string) => {
-      setStatus('pending');
-      showToast('Demo invitation saved', `Added to Pending: ${email}`, 'success');
+      setStatus('pending', true);
+      showToast('Invitation sent', `Added to Pending: ${email}`, 'success');
     },
     [setStatus, showToast]
   );
 
-  const handleStatusUpdated = useCallback(
-    (student: StudentListItem) => {
-      showToast('Demo status saved', `Updated status for ${student.name}`, 'success');
+  const handleRevokeSuccess = useCallback(
+    (email: string) => {
+      showToast('Invitation revoked', `Removed from Pending: ${email}`, 'success');
     },
     [showToast]
   );
 
-  const handleDeleteSuccess = useCallback(
-    (email: string) => {
-      showToast('Demo invitation deleted', `Removed from Pending: ${email}`, 'success');
-    },
-    [showToast]
-  );
+  const handleUpdateSuccess = (studentName: string) => {
+    showToast('Status updated', studentName, 'success');
+  };
 
   const filterParams: StudentFilterParams = useMemo(
     () => ({
@@ -87,7 +85,7 @@ export function StudentsPage() {
     data: organizations = [],
     isError: hasOrganizationsError,
     refetch: refetchOrganizations,
-  } = useGetOrganizations();
+  } = useOrganizations();
 
   const { isLoading, isSuccess, isFetching, refetch: refetchStudents } = activeQuery;
   const totalStudentsData = isSearchPending ? 0 : (activeQuery.data?.total ?? 0);
@@ -105,11 +103,11 @@ export function StudentsPage() {
   const activeColumns = isEnrolledTab ? ENROLLED_STUDENT_COLUMNS : PENDING_STUDENT_COLUMNS;
 
   const handleRetryStudents = useCallback(() => {
-    void refetchStudents();
+    refetchStudents();
   }, [refetchStudents]);
 
   const handleRetryOrganizations = useCallback(() => {
-    void refetchOrganizations();
+    refetchOrganizations();
   }, [refetchOrganizations]);
 
   return (
@@ -123,11 +121,7 @@ export function StudentsPage() {
         </div>
 
         <PageHeader.Action>
-          <Button
-            variant="primary"
-            className="cursor-pointer"
-            onClick={() => setIsInviteOpen(true)}
-          >
+          <Button onClick={() => setIsInviteOpen(true)}>
             <Button.Icon>
               <Icon.Plus />
             </Button.Icon>
@@ -140,9 +134,7 @@ export function StudentsPage() {
 
       {hasOrganizationsError && (
         <div className="border-line bg-surface flex items-center justify-between gap-4 rounded-md border px-4 py-3">
-          <p className="text-muted-foreground text-sm">
-            Organization options could not be loaded.
-          </p>
+          <p className="text-muted-foreground text-sm">Organization options could not be loaded.</p>
           <Button variant="secondary" onClick={handleRetryOrganizations}>
             <Button.Label>Try Again</Button.Label>
           </Button>
@@ -182,8 +174,9 @@ export function StudentsPage() {
               columns={activeColumns}
               students={enrolledQuery.data?.items ?? []}
               invitations={pendingQuery.data?.items ?? []}
-              onStatusUpdated={handleStatusUpdated}
-              onDeleteInvitation={setInvitationToDelete}
+              onRevokeInvitation={setInvitationToRevoke}
+              onViewProfile={setOpenStudent}
+              onUpdateStatus={setStudentToUpdate}
             />
           )}
         </Card.Body>
@@ -207,11 +200,23 @@ export function StudentsPage() {
         onInviteSuccess={handleInviteSuccess}
       />
 
-      <DeleteInvitationDialog
-        invitation={invitationToDelete}
-        onClose={() => setInvitationToDelete(null)}
-        onDeleteSuccess={handleDeleteSuccess}
+      <RevokeInvitationDialog
+        invitation={invitationToRevoke}
+        onClose={() => setInvitationToRevoke(null)}
+        onRevokeSuccess={handleRevokeSuccess}
       />
+
+      {openStudent && (
+        <StudentProfileDialog student={openStudent} onClose={() => setOpenStudent(null)} />
+      )}
+
+      {studentToUpdate && (
+        <UpdateStatusDialog
+          student={studentToUpdate}
+          onClose={() => setStudentToUpdate(null)}
+          onUpdateSuccess={handleUpdateSuccess}
+        />
+      )}
 
       <Toast
         isOpen={toast.isOpen}

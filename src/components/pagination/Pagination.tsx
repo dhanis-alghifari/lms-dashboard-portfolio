@@ -26,21 +26,23 @@ export function Pagination({
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
   return (
-    <div className={cn('flex h-14 w-full items-center justify-between px-5', className)}>
+    <div className={cn('flex h-13.75 w-full items-center justify-between px-5', className)}>
       <PaginationPageSize
         selectedSize={pageSize}
         availableSizes={pageSizeOptions}
         onSizeChange={onPageSizeChange}
       />
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2.5">
         <PaginationRange activePage={currentPage} rowsPerPage={pageSize} totalItems={totalCount} />
 
-        <PaginationNavigation
-          activePage={currentPage}
-          pageCount={totalPages}
-          onPageSelect={onPageChange}
-        />
+        {totalPages > 1 && (
+          <PaginationNavigation
+            activePage={currentPage}
+            pageCount={totalPages}
+            onPageSelect={onPageChange}
+          />
+        )}
       </div>
     </div>
   );
@@ -62,14 +64,17 @@ function PaginationPageSize({
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-muted-foreground text-xs font-normal">Rows per page</span>
+    <div className="flex items-center gap-2.5">
+      <span className="text-muted-foreground text-sm">Rows per page</span>
 
       <Select.Root value={String(selectedSize)} onValueChange={handlePageSizeChange}>
-        <Select.Trigger className="border-input bg-main text-foreground flex h-7 cursor-pointer items-center gap-1.5 rounded-md border px-2 text-xs">
+        <Select.Trigger
+          aria-label="Rows per page"
+          className="border-input bg-main text-foreground shadow-soft flex h-7 cursor-pointer items-center gap-1 rounded-md border pr-2 pl-2.5 text-xs"
+        >
           <Select.Value />
-          <Select.Icon className="text-muted-foreground">
-            <Icon.ChevronDown className="size-3.5" />
+          <Select.Icon className="opacity-60">
+            <Icon.ChevronDown />
           </Select.Icon>
         </Select.Trigger>
 
@@ -105,14 +110,14 @@ interface PaginationRangeProps {
 
 function PaginationRange({ activePage, rowsPerPage, totalItems }: PaginationRangeProps) {
   if (totalItems === 0) {
-    return <span className="text-muted-foreground text-xs font-normal">0 - 0 of 0</span>;
+    return <span className="text-muted-foreground text-sm">0 - 0 of 0</span>;
   }
 
   const firstVisibleItem = (activePage - 1) * rowsPerPage + 1;
   const lastVisibleItem = Math.min(activePage * rowsPerPage, totalItems);
 
   return (
-    <span className="text-muted-foreground text-xs font-normal">
+    <span className="text-muted-foreground text-sm">
       {firstVisibleItem} - {lastVisibleItem} of {totalItems}
     </span>
   );
@@ -138,14 +143,15 @@ function PaginationNavigation({ activePage, pageCount, onPageSelect }: Paginatio
   }
 
   return (
-    <nav className="flex items-center gap-1">
+    <nav aria-label="Pagination" className="flex items-center gap-1">
       <button
         type="button"
+        aria-label="Previous page"
         disabled={previousButtonDisabled}
         onClick={showPreviousPage}
         className={cn(
           'text-muted-foreground hover:text-foreground hover:bg-line inline-flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors',
-          'disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent'
+          'disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent'
         )}
       >
         <Icon.ChevronLeft className="size-4" />
@@ -158,7 +164,7 @@ function PaginationNavigation({ activePage, pageCount, onPageSelect }: Paginatio
           return (
             <span
               key={item}
-              className="text-muted-foreground flex size-7 items-center justify-center text-xs select-none"
+              className="text-muted-foreground flex size-7 items-center justify-center text-sm font-medium select-none"
             >
               ...
             </span>
@@ -171,11 +177,13 @@ function PaginationNavigation({ activePage, pageCount, onPageSelect }: Paginatio
           <button
             key={item}
             type="button"
+            aria-label={`Page ${item}`}
+            aria-current={itemIsCurrentPage ? 'page' : undefined}
             onClick={() => onPageSelect(item)}
             className={cn(
-              'flex size-7 cursor-pointer items-center justify-center rounded-md text-xs font-medium transition-colors',
+              'flex size-7 cursor-pointer items-center justify-center rounded-md text-sm font-medium transition-colors',
               itemIsCurrentPage
-                ? 'border-line bg-line text-foreground border'
+                ? 'bg-surface text-foreground'
                 : 'text-muted-foreground hover:text-foreground hover:bg-line/40'
             )}
           >
@@ -186,11 +194,12 @@ function PaginationNavigation({ activePage, pageCount, onPageSelect }: Paginatio
 
       <button
         type="button"
+        aria-label="Next page"
         disabled={nextButtonDisabled}
         onClick={showNextPage}
         className={cn(
           'text-muted-foreground hover:text-foreground hover:bg-line inline-flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors',
-          'disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent'
+          'disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent'
         )}
       >
         <Icon.ChevronRight className="size-4" />

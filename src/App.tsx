@@ -1,7 +1,8 @@
+import { useEffect } from 'react';
+import { watchSession } from '@/services/session';
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router';
-import { useAuth } from '@/store/useLoginStore';
+import { useAuthStatus } from '@/store/useLoginStore';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
-import { DashboardPlaceholder } from './layouts/DashboardPlaceholder';
 
 const loginPage = async () => {
   const { Login } = await import('@/pages/Login');
@@ -16,8 +17,92 @@ const studentsPage = async () => {
   };
 };
 
+const coursesPage = async () => {
+  const { CoursesPage } = await import('@/pages/Courses');
+
+  return { Component: CoursesPage };
+};
+
+const courseDetailPage = async () => {
+  const { CourseDetailPage } = await import('@/pages/Courses');
+
+  return { Component: CourseDetailPage };
+};
+
+const sectionDetailPage = async () => {
+  const { SectionDetailPage } = await import('@/pages/Courses');
+
+  return { Component: SectionDetailPage };
+};
+
+const courseVisitPage = async () => {
+  const { CourseVisitPage } = await import('@/pages/Courses');
+
+  return { Component: CourseVisitPage };
+};
+
+const liveSessionsPage = async () => {
+  const { LiveSessionsPage } = await import('@/pages/LiveSessions');
+
+  return { Component: LiveSessionsPage };
+};
+
+const settingsPage = async () => {
+  const { SettingsPage } = await import('@/pages/Settings');
+
+  return { Component: SettingsPage };
+};
+
+const assignmentsPage = async () => {
+  const { AssignmentsPage } = await import('@/pages/Assignments');
+
+  return { Component: AssignmentsPage };
+};
+
+const assignmentFormPage = async () => {
+  const { AssignmentFormPage } = await import('@/pages/Assignments');
+
+  return { Component: AssignmentFormPage };
+};
+
+const assignmentDetailPage = async () => {
+  const { AssignmentDetailPage } = await import('@/pages/Assignments');
+
+  return { Component: AssignmentDetailPage };
+};
+
+const mentorsPage = async () => {
+  const { MentorsPage } = await import('@/pages/Mentors');
+
+  return { Component: MentorsPage };
+};
+
+const mentorFormPage = async () => {
+  const { MentorFormPage } = await import('@/pages/Mentors');
+
+  return { Component: MentorFormPage };
+};
+
+const organizationsPage = async () => {
+  const { OrganizationsPage } = await import('@/pages/Organizations');
+
+  return { Component: OrganizationsPage };
+};
+
+const schedulePage = async () => {
+  const { SchedulePage } = await import('@/pages/Schedule');
+
+  return { Component: SchedulePage };
+};
+
+function SessionLoading() {
+  return <p role="status">Checking your session…</p>;
+}
+
 function ProtectedRoute() {
-  if (!useAuth()) {
+  const status = useAuthStatus();
+  if (status === 'initializing') return <SessionLoading />;
+  if (status === 'unauthenticated') {
     return <Navigate to="/login" replace />;
   }
 
@@ -28,9 +113,11 @@ const router = createBrowserRouter([
   {
     path: '/login',
     lazy: loginPage,
+    HydrateFallback: SessionLoading,
   },
   {
     element: <ProtectedRoute />,
+    HydrateFallback: SessionLoading,
     children: [
       {
         index: true,
@@ -42,31 +129,63 @@ const router = createBrowserRouter([
       },
       {
         path: 'courses',
-        element: <DashboardPlaceholder title="Courses" />,
+        lazy: coursesPage,
+      },
+      {
+        path: 'courses/:courseId',
+        lazy: courseDetailPage,
+      },
+      {
+        path: 'courses/:courseId/visit',
+        lazy: courseVisitPage,
+      },
+      {
+        path: 'courses/:courseId/sections/:sectionPosition',
+        lazy: sectionDetailPage,
       },
       {
         path: 'schedule',
-        element: <DashboardPlaceholder title="Schedule" />,
+        lazy: schedulePage,
       },
       {
         path: 'live-sessions',
-        element: <DashboardPlaceholder title="Live Sessions" />,
+        lazy: liveSessionsPage,
       },
       {
         path: 'assignments',
-        element: <DashboardPlaceholder title="Assignments" />,
+        lazy: assignmentsPage,
+      },
+      {
+        path: 'assignments/create',
+        lazy: assignmentFormPage,
+      },
+      {
+        path: 'assignments/:assignmentId',
+        lazy: assignmentDetailPage,
+      },
+      {
+        path: 'assignments/:assignmentId/edit',
+        lazy: assignmentFormPage,
       },
       {
         path: 'mentors',
-        element: <DashboardPlaceholder title="Mentors" />,
+        lazy: mentorsPage,
+      },
+      {
+        path: 'mentors/create',
+        lazy: mentorFormPage,
+      },
+      {
+        path: 'mentors/:mentorId/edit',
+        lazy: mentorFormPage,
       },
       {
         path: 'organizations',
-        element: <DashboardPlaceholder title="Organizations" />,
+        lazy: organizationsPage,
       },
       {
         path: 'settings',
-        element: <DashboardPlaceholder title="Settings" />,
+        lazy: settingsPage,
       },
       {
         path: '*',
@@ -78,6 +197,7 @@ const router = createBrowserRouter([
 ]);
 
 function App() {
+  useEffect(watchSession, []);
   return <RouterProvider router={router} />;
 }
 

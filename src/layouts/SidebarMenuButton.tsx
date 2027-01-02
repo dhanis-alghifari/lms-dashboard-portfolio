@@ -22,13 +22,13 @@ export function SidebarMenuButton({
     <MenuElement
       type={buttonType}
       className={cn(
-        'flex h-8 w-full items-center rounded-md px-3',
-        'text-sm leading-5 font-medium',
+        'flex h-8 w-full items-center rounded-lg px-2',
+        'text-sm leading-5',
         'transition-all duration-300 ease-out',
         'motion-reduce:transition-none',
         isCollapsed ? 'gap-0' : 'gap-2',
         'text-foreground hover:bg-surface',
-        '[&.active]:bg-surface [&.active]:text-primary',
+        '[&.active]:bg-surface [&.active]:text-primary [&.active]:font-medium',
         className
       )}
       {...buttonProps}

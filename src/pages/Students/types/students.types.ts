@@ -1,12 +1,7 @@
+import type { StatusPillVariantType } from '@/components/StatusPill';
 import type { QueryParams } from '@/utils/queryParams';
-import type { StatusPillVariantType } from '../constants/students.constants';
 
 export type StudentStatus = 'enrolled' | 'pending';
-
-export interface OrganizationItem {
-  id: string;
-  name: string;
-}
 
 export interface StudentListItem {
   id: string;
@@ -15,9 +10,12 @@ export interface StudentListItem {
   email: string;
   initials: string;
   avatarUrl: string | null;
+  organizationId: string | null;
   organizationName: string;
+  enrolledAt: string | null;
+  country: string | null;
+  learningStatus: StatusPillVariantType | null;
   status: StudentStatus;
-  progressStatus: StatusPillVariantType;
 }
 
 export interface StudentInvitationItem {
@@ -38,14 +36,10 @@ export interface StudentFilterParams extends QueryParams {
 }
 
 export interface StudentInvitationFilterParams extends StudentFilterParams {
-  accepted: false;
+  status: 'pending';
 }
 
 export interface CreateStudentInvitationPayload {
-  organizationId: number;
+  organizationId: string;
   email: string;
-}
-
-export interface UpdateStudentStatusPayload {
-  status: StatusPillVariantType;
 }

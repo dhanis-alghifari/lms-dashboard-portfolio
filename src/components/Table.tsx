@@ -1,5 +1,5 @@
-import { Skeleton } from './Skeleton';
 import { cn } from '@/utils/cn';
+import { Skeleton } from './Skeleton';
 
 export type TableColumnVariant = 'text' | 'user' | 'action';
 
@@ -17,12 +17,9 @@ export interface TableProps {
 
 export function Table({ children, className }: TableProps) {
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="-mb-px w-full overflow-x-auto">
       <table
-        className={cn(
-          'border-line w-full table-fixed border-collapse text-left',
-          className
-        )}
+        className={cn('w-full table-fixed border-separate border-spacing-0 text-left', className)}
       >
         {children}
       </table>
@@ -37,11 +34,11 @@ export interface TableHeaderProps {
 
 export function TableHeader({ columns, className }: TableHeaderProps) {
   return (
-    <thead className={cn('border-line bg-line/30 border-b', className)}>
-      <tr className="text-muted-foreground h-10 text-xs font-medium">
-        {columns.map((col) => (
-          <TableHead key={col.key} className={col.className}>
-            {col.label}
+    <thead className={cn('bg-surface/40', className)}>
+      <tr className="h-10">
+        {columns.map((column) => (
+          <TableHead key={column.key} className={column.className}>
+            {column.label}
           </TableHead>
         ))}
       </tr>
@@ -55,7 +52,9 @@ export interface TableBodyProps {
 }
 
 export function TableBody({ children, className }: TableBodyProps) {
-  return <tbody className={cn('divide-line divide-y', className)}>{children}</tbody>;
+  return (
+    <tbody className={cn('[&>tr:last-child>td]:border-transparent', className)}>{children}</tbody>
+  );
 }
 
 export interface TableRowProps {
@@ -74,7 +73,13 @@ export interface TableHeadProps {
 
 export function TableHead({ children, className }: TableHeadProps) {
   return (
-    <th scope="col" className={cn('text-muted-foreground px-5 text-xs font-normal', className)}>
+    <th
+      scope="col"
+      className={cn(
+        'border-line text-foreground overflow-hidden border-r border-b px-4 text-[13px] font-normal first:pl-5 last:border-r-0 last:pr-5',
+        className
+      )}
+    >
       {children}
     </th>
   );
@@ -86,7 +91,16 @@ export interface TableCellProps {
 }
 
 export function TableCell({ children, className }: TableCellProps) {
-  return <td className={cn('text-foreground px-5 text-sm font-normal', className)}>{children}</td>;
+  return (
+    <td
+      className={cn(
+        'border-line text-foreground border-b px-4 text-sm font-normal first:pl-5 last:pr-5',
+        className
+      )}
+    >
+      {children}
+    </td>
+  );
 }
 
 export interface TableEmptyProps {

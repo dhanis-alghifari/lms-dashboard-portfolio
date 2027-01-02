@@ -11,7 +11,7 @@ export function Dashboard() {
   return (
     <div
       className={cn(
-        'bg-main text-foreground grid h-dvh overflow-hidden',
+        'bg-main text-foreground isolate grid h-dvh overflow-hidden',
         'transition-[grid-template-columns] duration-300 ease-out motion-reduce:transition-none',
         isCollapsed ? 'grid-cols-[4.5rem_minmax(0,1fr)]' : 'grid-cols-[17.5rem_minmax(0,1fr)]'
       )}
@@ -22,9 +22,10 @@ export function Dashboard() {
         <button
           type="button"
           onClick={toggleSidebar}
+          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           className={cn(
             'border-line bg-main text-foreground shadow-soft',
-            'absolute top-5.25 right-0 z-20',
+            'absolute top-5.25 right-px z-20',
             'grid size-7 translate-x-1/2 cursor-pointer place-items-center',
             'rounded-md border',
             'hover:bg-surface'
@@ -44,7 +45,7 @@ export function Dashboard() {
       <div className="grid min-h-0 min-w-0 grid-rows-[4.375rem_minmax(0,1fr)]">
         <Topbar />
 
-        <main id="main-content" className="min-h-0 min-w-0 overflow-y-auto px-6 pt-10 pb-6">
+        <main id="main-content" className="min-h-0 min-w-0 overflow-y-auto px-6 pt-5 pb-6">
           <Outlet />
         </main>
       </div>

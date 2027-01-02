@@ -1,6 +1,6 @@
 import { Avatar } from '@/components/Avatar';
 import { Table, type TableColumn } from '@/components/Table';
-import { formatDateTime } from '@/utils/formateDate';
+import { formatDateTime } from '@/utils/formatDateTime';
 import type {
   StudentInvitationItem,
   StudentListItem,
@@ -15,8 +15,9 @@ interface StudentsTableProps {
   columns: TableColumn[];
   students: StudentListItem[];
   invitations: StudentInvitationItem[];
-  onStatusUpdated: (student: StudentListItem) => void;
-  onDeleteInvitation: (invitation: StudentInvitationItem) => void;
+  onRevokeInvitation: (invitation: StudentInvitationItem) => void;
+  onViewProfile: (student: StudentListItem) => void;
+  onUpdateStatus: (student: StudentListItem) => void;
 }
 
 export function StudentsTable({
@@ -25,8 +26,9 @@ export function StudentsTable({
   columns,
   students,
   invitations,
-  onStatusUpdated,
-  onDeleteInvitation,
+  onRevokeInvitation,
+  onViewProfile,
+  onUpdateStatus,
 }: StudentsTableProps) {
   const isEnrolled = status === 'enrolled';
   const isEmpty = isEnrolled ? students.length === 0 : invitations.length === 0;
@@ -49,23 +51,25 @@ export function StudentsTable({
               <Avatar initials={student.initials} src={student.avatarUrl} alt={student.name} />
               <div className="flex min-w-0 flex-col">
                 <span className="text-foreground truncate text-sm font-medium">{student.name}</span>
-                <span className="text-muted-foreground truncate text-xs">{student.email}</span>
+                <span className="text-muted-foreground truncate text-sm">{student.email}</span>
               </div>
             </div>
           </Table.Cell>
           <Table.Cell>{student.organizationName}</Table.Cell>
           <Table.Cell className="text-right">
-            <div className="flex justify-end">
-              <StudentRowActions student={student} onStatusUpdated={onStatusUpdated} />
-            </div>
+            <StudentRowActions
+              student={student}
+              onViewProfile={onViewProfile}
+              onUpdateStatus={onUpdateStatus}
+            />
           </Table.Cell>
         </Table.Row>
       ));
     }
 
     return invitations.map((invitation) => (
-      <Table.Row key={invitation.id}>
-        <Table.Cell>{invitation.email}</Table.Cell>
+      <Table.Row key={invitation.id} className="h-13.25">
+        <Table.Cell className="truncate">{invitation.email}</Table.Cell>
         <Table.Cell>{invitation.organizationName}</Table.Cell>
         <Table.Cell>{formatDateTime(invitation.createdAt)}</Table.Cell>
         <Table.Cell>{formatDateTime(invitation.expiresAt)}</Table.Cell>
@@ -73,9 +77,7 @@ export function StudentsTable({
           {invitation.acceptedAt ? formatDateTime(invitation.acceptedAt) : '-'}
         </Table.Cell>
         <Table.Cell className="text-right">
-          <div className="flex justify-end">
-            <InvitationRowActions invitation={invitation} onDelete={onDeleteInvitation} />
-          </div>
+          <InvitationRowActions invitation={invitation} onRevoke={onRevokeInvitation} />
         </Table.Cell>
       </Table.Row>
     ));

@@ -14,9 +14,9 @@ export function IconMore({ className }: IconMoreProps) {
       xmlns="http://www.w3.org/2000/svg"
       className={cn('size-4 shrink-0', className)}
     >
-      <circle cx="8" cy="3.5" r="1.25" fill="currentColor" />
-      <circle cx="8" cy="8" r="1.25" fill="currentColor" />
-      <circle cx="8" cy="12.5" r="1.25" fill="currentColor" />
+      <circle cx="8" cy="3.33" r="1.33" fill="currentColor" />
+      <circle cx="8" cy="8" r="1.33" fill="currentColor" />
+      <circle cx="8" cy="12.67" r="1.33" fill="currentColor" />
     </svg>
   );
 }

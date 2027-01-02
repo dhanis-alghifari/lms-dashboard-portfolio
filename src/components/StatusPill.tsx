@@ -1,15 +1,14 @@
 import { cn } from '@/utils/cn';
-import type { StatusPillVariantType } from '@/pages/Students/constants/students.constants';
 
 const STATUS_CONFIG = {
   ongoing: {
-    pill: 'border-primary/30 bg-primary/10 text-primary',
-    dot: 'bg-primary',
+    pill: 'border-[#1c398e] bg-[#162456] text-primary',
+    dot: 'bg-primary/75',
     label: 'Ongoing',
   },
   published: {
-    pill: 'border-success/30 bg-success/10 text-success',
-    dot: 'bg-success',
+    pill: 'border-[#0d542b] bg-[#032e15] text-[#00a63e]',
+    dot: 'bg-[#00a63e]/75',
     label: 'Published',
   },
   unpublished: {
@@ -19,19 +18,18 @@ const STATUS_CONFIG = {
   },
 } as const;
 
+export type StatusPillVariantType = keyof typeof STATUS_CONFIG;
+
 export interface StatusPillProps {
   variant?: StatusPillVariantType;
   className?: string;
 }
-export function StatusPill({
-  variant = 'ongoing',
-  className,
-}: StatusPillProps) {
+export function StatusPill({ variant = 'ongoing', className }: StatusPillProps) {
   const config = STATUS_CONFIG[variant];
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium select-none',
+        'inline-flex h-7 items-center gap-1.5 rounded-full border px-2 text-xs font-medium whitespace-nowrap select-none',
         config.pill,
         className
       )}
