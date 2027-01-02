@@ -39,3 +39,7 @@ export async function fetchOrganizationPage(filters: OrganizationFilterParams) {
 export function createOrganization(name: string): Promise<void> {
   return api.post(API_ENDPOINTS.ORGANIZATIONS, JSON.stringify({ name }));
 }
+
+export function updateOrganization(id: string, name: string): Promise<void> {
+  return api.patch(`${API_ENDPOINTS.ORGANIZATIONS}/${id}`, JSON.stringify({ name }));
+}

@@ -3,6 +3,7 @@ import {
   createOrganization,
   fetchOrganizationPage,
   fetchOrganizations,
+  updateOrganization,
 } from '@/services/organizations.http';
 import type { Organization, OrganizationFilterParams } from '@/types/organization.types';
 
@@ -24,9 +25,14 @@ export function useSaveOrganization(organization: Organization | null) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (name: string) => {
-      if (organization) throw new Error('Editing organizations is not available yet.');
+      if (organization) return updateOrganization(organization.id, name);
       return createOrganization(name);
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ORGANIZATION_KEY }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ORGANIZATION_KEY }),
+        organization && queryClient.invalidateQueries({ queryKey: ['courses', 'list'] }),
+      ]);
+    },
   });
 }

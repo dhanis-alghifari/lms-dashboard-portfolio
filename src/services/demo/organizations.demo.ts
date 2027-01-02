@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { API_ENDPOINTS } from '../apiEndpoints';
+import { ApiError } from '../apiError';
 import { createDemoId } from './demoId';
 import { matchesText, paginate, parseBody, route, type DemoRoute } from './demoRouter';
 import { organizationsSeed, type DemoOrganization } from './seed/organizations.seed';
@@ -22,5 +23,16 @@ export const organizationRoutes: DemoRoute[] = [
     const { name } = parseBody(organizationBody, body);
     const now = new Date().toISOString();
     organizations.unshift({ id: createDemoId(), name, createdAt: now, updatedAt: now });
+  }),
+  route('PATCH', `${API_ENDPOINTS.ORGANIZATIONS}/:id`, ({ params: [id], body }) => {
+    const organization = findOrganization(id);
+    if (!organization) throw new ApiError(404);
+    const { name } = parseBody(organizationBody, body);
+    const isTaken = organizations.some(
+      (item) => item.id !== id && item.name.toLowerCase() === name.toLowerCase()
+    );
+    if (isTaken) throw new ApiError(409);
+    organization.name = name;
+    organization.updatedAt = new Date().toISOString();
   }),
 ];
