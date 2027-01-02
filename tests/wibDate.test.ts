@@ -3,6 +3,8 @@ process.env.TZ = 'America/New_York';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  formatDaysBetween,
+  formatWibDateTime,
   formatWibInput,
   formatWibLongDate,
   formatWibTime,
@@ -43,4 +45,20 @@ test('a chosen date reads like the design', () => {
   assert.equal(formatWibInput('2026-08-03T19:00'), 'August 3rd, 2026 - 07:00 PM');
   assert.equal(formatWibInput('2026-08-11T09:05'), 'August 11th, 2026 - 09:05 AM');
   assert.equal(formatWibInput('2026-08-22T00:00'), 'August 22nd, 2026 - 12:00 AM');
+});
+
+test('assignment deadlines use Jakarta time without a leading zero', () => {
+  assert.equal(formatWibDateTime('2026-08-03T12:00:00Z'), 'Mon, Aug 03, 2026 - 7:00 pm');
+});
+
+test('durations count calendar days in Jakarta', () => {
+  assert.equal(
+    formatDaysBetween('2026-07-30T12:00:00Z', '2026-08-03T12:00:00Z'),
+    '4 days duration'
+  );
+  assert.equal(formatDaysBetween('2026-12-31T16:59:00Z', '2026-12-31T17:00:00Z'), '1 day duration');
+  assert.equal(
+    formatDaysBetween('2026-08-02T17:00:00Z', '2026-08-03T12:00:00Z'),
+    '0 days duration'
+  );
 });

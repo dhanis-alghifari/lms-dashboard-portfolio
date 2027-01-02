@@ -70,3 +70,15 @@ export function getWibRange(firstDateKey: string, lastDateKey: string) {
 export function getWibToday(): string {
   return toWibDateKey(new Date().toISOString());
 }
+
+export function formatWibDateTime(iso: string): string {
+  const time = formatWibTime(iso).replace(/^0/, '').toLowerCase();
+  return `${formatWibLongDate(iso)} - ${time}`;
+}
+
+export function formatDaysBetween(fromIso: string, toIso: string): string {
+  const start = Date.parse(toWibDateKey(fromIso));
+  const end = Date.parse(toWibDateKey(toIso));
+  const days = (end - start) / (24 * 60 * 60 * 1000);
+  return `${days} ${days === 1 ? 'day' : 'days'} duration`;
+}
