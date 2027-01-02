@@ -3,7 +3,7 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { FormError } from '@/components/FormError';
 import { Icon } from '@/components/icons';
-import { StatusPill } from '@/components/StatusPill';
+import { PublishCard } from '@/components/PublishCard';
 import { useSetCoursePublished } from '../hooks/useCourses';
 import type { CourseDetail } from '../types/courses.types';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -29,15 +29,8 @@ export function CourseStatusCard({ course, onChanged }: CourseStatusCardProps) {
   };
 
   return (
-    <Card className="h-fit w-90 shrink-0">
-      <Card.Header className="flex h-14 items-center px-5">
-        <h2 className="text-base font-semibold tracking-[-0.4px]">Course Status</h2>
-      </Card.Header>
-      <Card.Body className="flex flex-col gap-5 p-5 text-sm">
-        <div className="flex items-center justify-between">
-          Publication Status
-          <StatusPill variant={course.isPublished ? 'published' : 'unpublished'} />
-        </div>
+    <PublishCard title="Course Status" isPublished={course.isPublished}>
+      <div className="flex flex-col gap-5 p-5">
         <div className="flex items-center justify-between">
           <span
             title="The address of the student page isn't available yet"
@@ -63,7 +56,7 @@ export function CourseStatusCard({ course, onChanged }: CourseStatusCardProps) {
           )}
         </div>
         {!isConfirmOpen && <FormError message={publishMutation.error?.message} />}
-      </Card.Body>
+      </div>
       <Card.Footer className="p-5">
         <div className="bg-surface flex flex-col gap-2 rounded-xl p-4">
           <p className="text-sm">Ready to Launch?</p>
@@ -84,6 +77,6 @@ export function CourseStatusCard({ course, onChanged }: CourseStatusCardProps) {
         onConfirm={() => setPublished(false)}
         onClose={() => setIsConfirmOpen(false)}
       />
-    </Card>
+    </PublishCard>
   );
 }
