@@ -2,7 +2,7 @@
 
 Education teams running several cohorts need to know who has enrolled, what each cohort studies and when it meets. This React and TypeScript dashboard covers that work, from inviting a student to adding video lessons and scheduling a live class.
 
-**In development** · [Try it](#try-it) · [Explore the code](#explore-the-code) · [Connect the API](#connect-the-real-api)
+**Portfolio demo with sample data** · [Try it](#try-it) · [Explore the code](#explore-the-code) · [Connect the API](#connect-the-real-api)
 
 ## Try it
 
@@ -19,10 +19,12 @@ Open the address shown in the terminal and select **Sign In**. The form already 
 
 1. **Create a course.** Open Courses, choose Create Course and fill in the form. The new course appears at the top as Unpublished. Use its row menu to view, edit or remove it.
 2. **Add lessons.** Open the course, create a section, then open it and add a module with a YouTube link. Use the row menu to edit, move or delete it.
-3. **Publish it.** Go back to the course and choose Publish.
+3. **Publish it.** Go back to the course and choose Publish. Visit shows the course the way a student reads it.
 4. **Schedule a class.** Open Live Sessions, choose Create Live Session and pick Cohort 2. The row menu edits or deletes a class.
 5. **Find it in the calendar.** Choose View in Schedule in the confirmation, then select the date to read the details. Orange marks show when an assignment is due.
-6. **Check attendance.** Open Students, then View Profile in a row menu. Go back a month to see attended and missed sessions.
+6. **Write an assignment.** Open Assignments and choose Create Assignment. Type `/` in the long description for headings, lists and code.
+7. **Add a mentor.** Open Mentors, choose Create Mentor and format the content with the toolbar. The mentor can then be picked in a course.
+8. **Check attendance.** Open Students, then View Profile in a row menu. Go back a month to see attended and missed sessions.
 
 ## Design reference
 
@@ -35,12 +37,14 @@ This 33-second Figma walkthrough is the design the app follows. It is a prototyp
 | Area | Demo | Real API |
 | --- | --- | --- |
 | Find students, send and revoke invitations | Yes | Yes |
-| Student profile with attendance calendar | Yes | Read only, being verified |
+| Student profile with attendance calendar, learning status | Yes | Read only, being verified |
 | Courses, sections and video lessons | Yes | Read only, being verified |
 | Live sessions and monthly schedule | Yes | Read only, being verified |
-| Assignments, Mentors, Organizations, Settings | Coming soon | Coming soon |
+| Assignments and mentors with a rich text editor | Yes | Read only, being verified |
+| Organizations | Yes | Read only, being verified |
+| Change password | Form only | Not connected |
 
-Demo sessions have no meeting link, so **Join Meeting** is disabled. Column headers sort the rows on the open page, because the API has no sorting for these lists.
+In the demo, **Join Meeting** opens Zoom's own join page, because sample classes have no real meeting.
 
 ## How it is built
 
@@ -48,6 +52,7 @@ Demo sessions have no meeting link, so **Join Meeting** is disabled. Column head
 - **Jakarta time everywhere.** Class times are entered, stored and shown in WIB, whatever timezone the computer uses. See [wibDate.ts](src/utils/wibDate.ts).
 - **One calendar for two screens.** The [Calendar](src/components/calendar/Calendar.tsx) draws the month. Schedule adds sessions and assignment due dates, the student profile adds attendance marks, and the date fields use it as a picker.
 - **Lists you can share.** Search, cohort, page and month live in the URL.
+- **One text format.** The [editor](src/components/richTextEditor) reads and writes the same small Markdown subset that the detail pages render, so saved text never runs as HTML.
 - **Accessible forms and dialogs.** Errors appear next to their field, dialogs close with Escape, and focus returns to the button that opened them.
 
 ## Explore the code
@@ -58,10 +63,25 @@ Demo sessions have no meeting link, so **Join Meeting** is disabled. Column head
 | Students and attendance | [StudentsPage](src/pages/Students/StudentsPage.tsx) and [attendance rules](src/pages/Students/utils/studentAttendance.ts) |
 | Courses, sections and lessons | [pages/Courses](src/pages/Courses) |
 | Live sessions and schedule | [pages/LiveSessions](src/pages/LiveSessions) and [pages/Schedule](src/pages/Schedule) |
+| Assignments and mentors | [pages/Assignments](src/pages/Assignments) and [pages/Mentors](src/pages/Mentors) |
+| Browser tests | [e2e](e2e) |
 | Sample data | [services/demo](src/services/demo) |
 | Shared UI | [components](src/components) |
 
-`pnpm test` checks the date, attendance and YouTube link rules. `pnpm lint` and `pnpm build` check the source, and `pnpm preview` serves the production build.
+`pnpm lint` and `pnpm build` check the source, and `pnpm preview` serves the production build.
+
+## Tests
+
+`pnpm test` checks the rules behind dates, attendance, text formatting and YouTube links.
+
+The Playwright tests open the built demo in Chromium and use every feature like a visitor: signing in, filling in forms, publishing, deleting, and opening pages that don't exist. A test also fails when the browser logs an error or the demo calls the API.
+
+```sh
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+The first command is needed once. Add `--ui` to the second to watch each step.
 
 ## Connect the real API
 
