@@ -1,6 +1,7 @@
+import { z } from 'zod';
 import { API_ENDPOINTS } from '../apiEndpoints';
 import { ApiError } from '../apiError';
-import { matchesText, paginate, route } from './demoRouter';
+import { matchesText, paginate, parseBody, route } from './demoRouter';
 import { assignmentsSeed } from './seed/assignments.seed';
 
 const assignments = assignmentsSeed.map((assignment) => ({ ...assignment }));
@@ -24,9 +25,22 @@ function listAssignments(query: URLSearchParams) {
   return paginate(rows, query);
 }
 
+const publishBody = z.object({ published: z.boolean() });
+
+function updatePublication(id: string, body: unknown) {
+  const { published } = parseBody(publishBody, body);
+  const assignment = findAssignment(id);
+  const now = new Date().toISOString();
+  assignment.publishedAt = published ? now : null;
+  assignment.updatedAt = now;
+}
+
 export const assignmentRoutes = [
   route('GET', API_ENDPOINTS.ASSIGNMENTS, ({ query }) => listAssignments(query)),
   route('GET', `${API_ENDPOINTS.ASSIGNMENTS}/:id`, ({ params }) => ({
     data: findAssignment(params[0]),
   })),
+  route('PATCH', `${API_ENDPOINTS.ASSIGNMENTS}/:id`, ({ params, body }) =>
+    updatePublication(params[0], body)
+  ),
 ];

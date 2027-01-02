@@ -9,7 +9,7 @@ import { createQueryParams } from '@/utils/queryParams';
 import { api } from './api';
 import { API_ENDPOINTS } from './apiEndpoints';
 import { ApiError } from './apiError';
-import { apiIdSchema } from './apiId';
+import { apiIdSchema, buildApiBody } from './apiId';
 
 const assignmentSchema = z.object({
   id: apiIdSchema,
@@ -73,4 +73,8 @@ export async function fetchAssignment(assignmentId: string): Promise<AssignmentD
   const response = await api.get(getAssignmentPath(assignmentId));
   const { publishedAt, ...assignment } = assignmentDetailSchema.parse(response).data;
   return { ...assignment, isPublished: publishedAt !== null };
+}
+
+export function setAssignmentPublished(assignmentId: string, published: boolean) {
+  return api.patch(getAssignmentPath(assignmentId), buildApiBody({ published }));
 }

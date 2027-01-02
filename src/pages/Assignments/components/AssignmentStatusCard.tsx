@@ -3,8 +3,10 @@ import { Link } from 'react-router';
 import { Badge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { FormError } from '@/components/FormError';
 import { Icon } from '@/components/icons';
 import { PublishCard } from '@/components/PublishCard';
+import { useSetAssignmentPublished } from '@/hooks/useAssignments';
 import type { AssignmentDetail } from '@/types/assignment.types';
 import { cn } from '@/utils/cn';
 import { formatDaysBetween, formatWibDateTime } from '@/utils/wibDate';
@@ -22,9 +24,22 @@ export function AssignmentStatusCard({
 }: AssignmentStatusCardProps) {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-  const handleUnpublish = () => {
+  const publishMutation = useSetAssignmentPublished(assignment.id);
+  const isPending = publishMutation.isPending;
+
+  const handlePublish = (published: boolean) => {
+    if (isPending) return;
+    publishMutation.mutate(published, {
+      onSuccess: () => {
+        setIsConfirmOpen(false);
+        onChanged(published ? 'Assignment published' : 'Assignment unpublished');
+      },
+    });
+  };
+
+  const handleClose = () => {
+    publishMutation.reset();
     setIsConfirmOpen(false);
-    onChanged('Assignment unpublished');
   };
 
   return (
@@ -42,6 +57,7 @@ export function AssignmentStatusCard({
           </div>
         </PublishCard.Details>
         <PublishCard.Info itemName="Assignment" />
+        {!isConfirmOpen && <FormError message={publishMutation.error?.message} />}
         <PublishCard.Actions>
           <Link
             to={`/assignments/${assignment.id}/edit`}
@@ -53,11 +69,11 @@ export function AssignmentStatusCard({
             Edit Content
           </Link>
           {assignment.isPublished ? (
-            <Button variant="danger" onClick={() => setIsConfirmOpen(true)}>
+            <Button disabled={isPending} variant="danger" onClick={() => setIsConfirmOpen(true)}>
               <Button.Label>Unpublish</Button.Label>
             </Button>
           ) : (
-            <Button onClick={() => onChanged('Assignment published')}>
+            <Button disabled={isPending} onClick={() => handlePublish(true)}>
               <Button.Label>Publish</Button.Label>
             </Button>
           )}
@@ -68,10 +84,10 @@ export function AssignmentStatusCard({
         title="Unpublish Assignment"
         description="Students won't be able to open this assignment until it is published again."
         confirmLabel="Unpublish"
-        isPending={false}
-        error={null}
-        onConfirm={handleUnpublish}
-        onClose={() => setIsConfirmOpen(false)}
+        isPending={isPending}
+        error={publishMutation.error}
+        onConfirm={() => handlePublish(false)}
+        onClose={handleClose}
       />
     </aside>
   );
