@@ -1,6 +1,7 @@
 import { PageHeader } from '@/components/PageHeader';
 
 import { ExpertiseList } from './components/ExpertiseList';
+import { MentorIdentity } from './components/MentorIdentity';
 import { PREVIEW_MENTORS } from './constants/mentors.preview';
 
 export function MentorsPage() {
@@ -15,7 +16,8 @@ export function MentorsPage() {
         </div>
       </PageHeader>
       {PREVIEW_MENTORS.map((mentor) => (
-        <div key={mentor.id} className="max-w-120.5">
+        <div key={mentor.id} className="max-w-136">
+          <MentorIdentity mentor={mentor} />
           <ExpertiseList expertises={mentor.expertises} />
         </div>
       ))}
