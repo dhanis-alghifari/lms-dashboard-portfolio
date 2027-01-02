@@ -3,27 +3,29 @@ import { Controller, useForm } from 'react-hook-form';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { Button } from '@/components/Button';
 import { ContentNotFound } from '@/components/ContentNotFound';
+import { ErrorState } from '@/components/ErrorState';
+import { FormError } from '@/components/FormError';
+import { PageHeader } from '@/components/PageHeader';
+import { PublishCard } from '@/components/PublishCard';
+import { Skeleton } from '@/components/Skeleton';
 import { DateTimeField } from '@/components/form/DateTimeField';
 import { SelectField } from '@/components/form/SelectField';
 import { TextAreaField } from '@/components/form/TextAreaField';
 import { TextField } from '@/components/form/TextField';
-import { ErrorState } from '@/components/ErrorState';
-import { FormError } from '@/components/FormError';
-import { Skeleton } from '@/components/Skeleton';
-import { useSaveAssignment } from '@/hooks/useAssignments';
+import { useGetAssignment, useSaveAssignment } from '@/hooks/useAssignments';
 import { useOrganizations } from '@/hooks/useOrganizations';
-import { PageHeader } from '@/components/PageHeader';
-import { PublishCard } from '@/components/PublishCard';
-import { assignmentsSeed, type DemoAssignment } from '@/services/demo/seed/assignments.seed';
-import { isoToWibInput, wibInputToIso } from '@/utils/wibDate';
+import { isNotFound } from '@/services/apiError';
+import type { AssignmentDetail } from '@/types/assignment.types';
 import { cn } from '@/utils/cn';
 import { createQueryParams } from '@/utils/queryParams';
+import { isoToWibInput, wibInputToIso } from '@/utils/wibDate';
 import { assignmentFormSchema, type AssignmentFormData } from './schema/assignment.schema';
 
 export function AssignmentFormPage() {
-  const { assignmentId } = useParams();
-  const assignment = assignmentsSeed.find((item) => item.id === assignmentId);
-  if (assignmentId && !assignment) {
+  const { assignmentId = '' } = useParams();
+  const assignmentQuery = useGetAssignment(assignmentId);
+  if (!assignmentId) return <AssignmentForm />;
+  if (isNotFound(assignmentQuery.error)) {
     return (
       <ContentNotFound
         title="Assignment not found"
@@ -32,11 +34,25 @@ export function AssignmentFormPage() {
       />
     );
   }
-  return <AssignmentForm key={assignmentId} assignment={assignment} />;
+  if (assignmentQuery.isError) {
+    return (
+      <ErrorState
+        title="The assignment could not be loaded."
+        onRetry={() => assignmentQuery.refetch()}
+      />
+    );
+  }
+  if (!assignmentQuery.data) return <Skeleton className="h-75 w-full" />;
+  return <AssignmentForm key={assignmentId} assignment={assignmentQuery.data} />;
+}
+
+function toAssignmentDate(value: string, original?: string) {
+  if (original && isoToWibInput(original) === value) return original;
+  return wibInputToIso(value);
 }
 
 interface AssignmentFormProps {
-  assignment?: DemoAssignment;
+  assignment?: AssignmentDetail;
 }
 
 function AssignmentForm({ assignment }: AssignmentFormProps) {
@@ -44,7 +60,7 @@ function AssignmentForm({ assignment }: AssignmentFormProps) {
   const [params] = useSearchParams();
   const cohort = assignment?.organizationId ?? params.get('cohort') ?? '';
   const cohorts = useOrganizations();
-  const saveAssignment = useSaveAssignment();
+  const saveAssignment = useSaveAssignment(assignment?.id);
   const {
     register,
     control,
@@ -73,18 +89,18 @@ function AssignmentForm({ assignment }: AssignmentFormProps) {
   const handleBack = () => navigate(`/assignments?${createQueryParams({ cohort })}`);
 
   const handleSave = (values: AssignmentFormData) => {
-    if (assignment) return handleBack();
-    const params = createQueryParams({ cohort: values.organizationId });
+    const handleSuccess = () => {
+      if (assignment) return navigate(`/assignments/${assignment.id}`, { replace: true });
+      const params = createQueryParams({ cohort: values.organizationId });
+      return navigate(`/assignments?${params}`, { state: 'Assignment created', replace: true });
+    };
     saveAssignment.mutate(
       {
         ...values,
-        availableAt: wibInputToIso(values.availableAt),
-        dueAt: wibInputToIso(values.dueAt),
+        availableAt: toAssignmentDate(values.availableAt, assignment?.availableAt),
+        dueAt: toAssignmentDate(values.dueAt, assignment?.dueAt),
       },
-      {
-        onSuccess: () =>
-          navigate(`/assignments?${params}`, { state: 'Assignment created', replace: true }),
-      }
+      { onSuccess: handleSuccess }
     );
   };
 
@@ -175,7 +191,7 @@ function AssignmentForm({ assignment }: AssignmentFormProps) {
             )}
           />
         </div>
-        <PublishCard title="Assignment Status" isPublished={Boolean(assignment?.publishedAt)}>
+        <PublishCard title="Assignment Status" isPublished={assignment?.isPublished ?? false}>
           <PublishCard.Info itemName="Assignment" />
           {saveAssignment.isError && (
             <FormError message="The assignment could not be saved. Please try again." />

@@ -4,6 +4,8 @@ import {
   fetchAssignment,
   fetchAssignments,
   setAssignmentPublished,
+  updateAssignment,
+  type AssignmentInput,
 } from '@/services/assignments.http';
 import type { AssignmentFilterParams } from '@/types/assignment.types';
 
@@ -21,6 +23,7 @@ export function useGetAssignment(assignmentId: string) {
   return useQuery({
     queryKey: [...ASSIGNMENT_KEY, 'detail', assignmentId],
     queryFn: () => fetchAssignment(assignmentId),
+    enabled: assignmentId !== '',
   });
 }
 
@@ -32,10 +35,13 @@ export function useSetAssignmentPublished(assignmentId: string) {
   });
 }
 
-export function useSaveAssignment() {
+export function useSaveAssignment(assignmentId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: createAssignment,
+    mutationFn: (values: AssignmentInput) => {
+      if (assignmentId) return updateAssignment(assignmentId, values);
+      return createAssignment(values);
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ASSIGNMENT_KEY }),
   });
 }

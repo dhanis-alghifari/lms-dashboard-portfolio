@@ -79,8 +79,17 @@ export function setAssignmentPublished(assignmentId: string, published: boolean)
   return api.patch(getAssignmentPath(assignmentId), buildApiBody({ published }));
 }
 
-type AssignmentInput = Omit<AssignmentDetail, 'id' | 'isPublished'>;
+export type AssignmentInput = Omit<AssignmentDetail, 'id' | 'isPublished'>;
 
 export function createAssignment({ organizationId, ...fields }: AssignmentInput) {
   return api.post(API_ENDPOINTS.ASSIGNMENTS, buildApiBody(fields, { organizationId }));
+}
+
+export function updateAssignment(
+  id: string,
+  { organizationId, ...fields }: Partial<AssignmentInput>
+) {
+  const body =
+    organizationId === undefined ? buildApiBody(fields) : buildApiBody(fields, { organizationId });
+  return api.patch(getAssignmentPath(id), body);
 }

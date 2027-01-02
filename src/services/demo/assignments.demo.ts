@@ -27,30 +27,31 @@ function listAssignments(query: URLSearchParams) {
   return paginate(rows, query);
 }
 
-const assignmentBody = z
-  .strictObject({
-    organizationId: z.number().int().positive(),
-    title: z.string().trim().min(1),
-    shortDescription: z.string().trim().min(1),
-    longDescription: z.string().trim().min(1),
-    availableAt: z.iso.datetime(),
-    dueAt: z.iso.datetime(),
-  })
-  .refine(({ availableAt, dueAt }) => Date.parse(dueAt) > Date.parse(availableAt), {
-    path: ['dueAt'],
-  });
+const assignmentFields = z.strictObject({
+  organizationId: z
+    .number()
+    .int()
+    .positive()
+    .transform(String)
+    .refine((id) => Boolean(findOrganization(id))),
+  title: z.string().trim().min(1),
+  shortDescription: z.string().trim().min(1),
+  longDescription: z.string().trim().min(1),
+  availableAt: z.iso.datetime(),
+  dueAt: z.iso.datetime(),
+});
 
-function parseAssignment(body: unknown) {
-  const { organizationId, ...fields } = parseBody(assignmentBody, body);
-  const organization = findOrganization(String(organizationId));
-  if (!organization) throw new ApiError(400);
-  return { ...fields, organizationId: organization.id };
-}
+const assignmentBody = assignmentFields.refine(
+  ({ availableAt, dueAt }) => Date.parse(dueAt) > Date.parse(availableAt),
+  {
+    path: ['dueAt'],
+  }
+);
 
 function createAssignment(body: unknown) {
   const now = new Date().toISOString();
   assignments.unshift({
-    ...parseAssignment(body),
+    ...parseBody(assignmentBody, body),
     id: createDemoId(),
     publishedAt: null,
     createdAt: now,
@@ -58,14 +59,17 @@ function createAssignment(body: unknown) {
   });
 }
 
-const publishBody = z.object({ published: z.boolean() });
+const updateBody = assignmentFields.partial().extend({ published: z.boolean().optional() });
 
-function updatePublication(id: string, body: unknown) {
-  const { published } = parseBody(publishBody, body);
+function updateAssignment(id: string, body: unknown) {
   const assignment = findAssignment(id);
+  const { published, ...fields } = parseBody(updateBody, body);
+  const availableAt = fields.availableAt ?? assignment.availableAt;
+  const dueAt = fields.dueAt ?? assignment.dueAt;
+  if (Date.parse(dueAt) <= Date.parse(availableAt)) throw new ApiError(400);
   const now = new Date().toISOString();
-  assignment.publishedAt = published ? now : null;
-  assignment.updatedAt = now;
+  if (published !== undefined) assignment.publishedAt = published ? now : null;
+  Object.assign(assignment, fields, { updatedAt: now });
 }
 
 export const assignmentRoutes = [
@@ -75,6 +79,6 @@ export const assignmentRoutes = [
     data: findAssignment(params[0]),
   })),
   route('PATCH', `${API_ENDPOINTS.ASSIGNMENTS}/:id`, ({ params, body }) =>
-    updatePublication(params[0], body)
+    updateAssignment(params[0], body)
   ),
 ];
