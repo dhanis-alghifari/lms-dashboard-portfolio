@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { PageHeader } from '@/components/PageHeader';
 import type { Mentor } from '@/types/mentor.types';
 import { MentorCard } from './components/MentorCard';
+import { MentorDialog } from './components/MentorDialog';
 import { PREVIEW_MENTORS } from './constants/mentors.preview';
 
 export function MentorsPage() {
@@ -22,7 +23,13 @@ export function MentorsPage() {
           <MentorCard key={mentor.id} mentor={mentor} onSelect={setSelectedMentor} />
         ))}
       </div>
-      {selectedMentor && <output>{selectedMentor.fullName}</output>}
+      {selectedMentor && (
+        <MentorDialog
+          mentor={selectedMentor}
+          onClose={() => setSelectedMentor(null)}
+          onEdit={() => {}}
+        />
+      )}
     </div>
   );
 }
