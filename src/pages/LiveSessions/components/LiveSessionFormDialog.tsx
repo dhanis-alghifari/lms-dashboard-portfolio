@@ -116,13 +116,12 @@ export function LiveSessionFormDialog({
                     value={field.value}
                     onChange={field.onChange}
                     defaultTime="19:00"
-                    hint="Jakarta time (WIB)"
                     error={errors.startAt?.message}
                     disabled={isPending}
                   />
                 )}
               />
-              <span aria-hidden="true" className="bg-line mt-10.25 h-px" />
+              <span aria-hidden="true" className="border-line mt-10.5 h-4.25 border-t" />
               <Controller
                 name="endAt"
                 control={control}
@@ -132,7 +131,6 @@ export function LiveSessionFormDialog({
                     value={field.value}
                     onChange={field.onChange}
                     defaultTime="21:00"
-                    hint="Jakarta time (WIB)"
                     error={errors.endAt?.message}
                     disabled={isPending}
                   />

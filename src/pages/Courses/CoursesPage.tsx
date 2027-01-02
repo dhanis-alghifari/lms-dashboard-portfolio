@@ -72,7 +72,7 @@ export function CoursesPage() {
       </PageHeader>
 
       <Card>
-        <Card.Header className="flex h-19 items-center justify-between px-5">
+        <Card.Header className="flex h-18.75 items-center justify-between px-5">
           <Card.Title count={total ?? 0}>Courses</Card.Title>
           <SearchInput
             value={search}

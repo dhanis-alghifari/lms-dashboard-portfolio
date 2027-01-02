@@ -16,7 +16,6 @@ interface DateTimeFieldProps {
   onChange: (value: string) => void;
   /** The time a date starts with, as HH:mm. */
   defaultTime: string;
-  hint?: string;
   error?: string;
   disabled?: boolean;
 }
@@ -26,7 +25,6 @@ export function DateTimeField({
   value,
   onChange,
   defaultTime,
-  hint,
   error,
   disabled = false,
 }: DateTimeFieldProps) {
@@ -36,7 +34,7 @@ export function DateTimeField({
   const [month, setMonth] = useState(() => parseMonthKey((date || today).slice(0, 7))!);
 
   return (
-    <FormField id={id} label={label} error={error} hint={hint}>
+    <FormField id={id} label={label} error={error}>
       <Popover.Root>
         <Popover.Trigger
           id={id}
@@ -44,7 +42,7 @@ export function DateTimeField({
           // The visible label alone would hide the chosen date from screen readers.
           aria-label={value ? `${label}: ${formatWibInput(value)}` : label}
           aria-invalid={Boolean(error)}
-          aria-describedby={error || hint ? getFieldMessageId(id) : undefined}
+          aria-describedby={error ? getFieldMessageId(id) : undefined}
           className={cn(
             FIELD_BOX_STYLES,
             FIELD_STATE_STYLES,
@@ -84,6 +82,9 @@ export function DateTimeField({
                 }
                 className={cn(FIELD_BOX_STYLES, FIELD_STATE_STYLES, 'h-8.5 px-3 scheme-dark')}
               />
+              <abbr title="Jakarta time" className="text-muted-foreground text-xs no-underline">
+                WIB
+              </abbr>
               <Popover.Close asChild>
                 <Button disabled={!date}>
                   <Button.Label>Done</Button.Label>

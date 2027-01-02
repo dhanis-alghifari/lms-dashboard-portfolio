@@ -36,7 +36,7 @@ export const COURSE_COLUMNS: TableColumn[] = [
   { key: 'modules', label: 'Modules', className: 'w-30.5', sortable: true },
   { key: 'organization', label: 'Organization', className: 'w-30.5', sortable: true },
   { key: 'status', label: 'Status', className: 'w-30.5', sortable: true },
-  { key: 'actions', label: '', className: 'w-18.5', variant: 'action' },
+  { key: 'actions', label: '', className: 'w-18.25', variant: 'action' },
 ];
 
 export const SECTION_COLUMNS: TableColumn[] = [
@@ -47,10 +47,10 @@ export const SECTION_COLUMNS: TableColumn[] = [
 ];
 
 export const MODULE_COLUMNS: TableColumn[] = [
-  { key: 'position', label: 'Position', className: 'w-26', sortable: true },
+  { key: 'position', label: 'Position', className: 'w-20.25', sortable: true },
   { key: 'title', label: 'Title', className: '', sortable: true },
   { key: 'type', label: 'Type', className: 'w-50.75', sortable: true },
-  { key: 'duration', label: 'Duration', className: 'w-34', sortable: true },
-  { key: 'preview', label: 'Preview', className: 'w-34', sortable: true },
-  { key: 'actions', label: '', className: 'w-20.5', variant: 'action' },
+  { key: 'duration', label: 'Duration', className: 'w-33.75', sortable: true },
+  { key: 'preview', label: 'Preview', className: 'w-33.75', sortable: true },
+  { key: 'actions', label: '', className: 'w-20.25', variant: 'action' },
 ];

@@ -30,7 +30,7 @@ export function CourseStatusCard({ course, onChanged }: CourseStatusCardProps) {
 
   return (
     <Card className="h-fit w-90 shrink-0">
-      <Card.Header className="px-5 py-4">
+      <Card.Header className="flex h-14 items-center px-5">
         <h2 className="text-base font-semibold tracking-[-0.4px]">Course Status</h2>
       </Card.Header>
       <Card.Body className="flex flex-col gap-5 p-5 text-sm">

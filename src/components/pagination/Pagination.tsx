@@ -26,7 +26,7 @@ export function Pagination({
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
   return (
-    <div className={cn('flex h-14 w-full items-center justify-between px-5', className)}>
+    <div className={cn('flex h-13.75 w-full items-center justify-between px-5', className)}>
       <PaginationPageSize
         selectedSize={pageSize}
         availableSizes={pageSizeOptions}

@@ -20,8 +20,11 @@ export interface TableProps {
 
 export function Table({ children, className }: TableProps) {
   return (
-    <div className="w-full overflow-x-auto">
-      <table className={cn('border-line w-full table-fixed border-collapse text-left', className)}>
+    // The bottom line of the last row is transparent, and the card footer draws its own line over it.
+    <div className="-mb-px w-full overflow-x-auto">
+      <table
+        className={cn('w-full table-fixed border-separate border-spacing-0 text-left', className)}
+      >
         {children}
       </table>
     </div>
@@ -37,7 +40,7 @@ export interface TableHeaderProps {
 
 export function TableHeader({ columns, sort, onSort, className }: TableHeaderProps) {
   return (
-    <thead className={cn('border-line bg-surface/40 border-b', className)}>
+    <thead className={cn('bg-surface/40', className)}>
       <tr className="h-10">
         {columns.map((column) => {
           const direction = sort?.key === column.key ? sort.direction : undefined;
@@ -91,7 +94,9 @@ export interface TableBodyProps {
 }
 
 export function TableBody({ children, className }: TableBodyProps) {
-  return <tbody className={cn('divide-line divide-y', className)}>{children}</tbody>;
+  return (
+    <tbody className={cn('[&>tr:last-child>td]:border-transparent', className)}>{children}</tbody>
+  );
 }
 
 export interface TableRowProps {
@@ -115,7 +120,7 @@ export function TableHead({ children, className, ariaSort }: TableHeadProps) {
       scope="col"
       aria-sort={ariaSort}
       className={cn(
-        'border-line text-foreground border-r px-4 text-[13px] font-normal first:pl-5 last:border-r-0 last:pr-5',
+        'border-line text-foreground overflow-hidden border-r border-b px-4 text-[13px] font-normal first:pl-5 last:border-r-0 last:pr-5',
         className
       )}
     >
@@ -131,7 +136,12 @@ export interface TableCellProps {
 
 export function TableCell({ children, className }: TableCellProps) {
   return (
-    <td className={cn('text-foreground px-4 text-sm font-normal first:pl-5 last:pr-5', className)}>
+    <td
+      className={cn(
+        'border-line text-foreground border-b px-4 text-sm font-normal first:pl-5 last:pr-5',
+        className
+      )}
+    >
       {children}
     </td>
   );

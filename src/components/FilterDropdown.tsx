@@ -39,7 +39,7 @@ export function FilterDropdownTrigger({
       )}
     >
       <Select.Value placeholder={placeholder} />
-      <Select.Icon className="opacity-60">
+      <Select.Icon className="-mr-0.5 opacity-60">
         <Icon.ChevronDown />
       </Select.Icon>
     </Select.Trigger>

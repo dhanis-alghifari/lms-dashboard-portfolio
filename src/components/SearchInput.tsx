@@ -16,7 +16,7 @@ export function SearchInput({
 }: SearchInputProps) {
   return (
     <div className={cn('relative flex h-8.5 w-68 items-center', className)}>
-      <span className="text-muted-foreground pointer-events-none absolute left-3 flex items-center">
+      <span className="text-muted-foreground pointer-events-none absolute left-3.25 flex items-center">
         <Icon.Search className="size-[14.66px]" />
       </span>
 
@@ -26,7 +26,7 @@ export function SearchInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className={cn(
-          'border-input bg-main text-foreground placeholder:text-muted-foreground shadow-soft h-full w-full rounded-md border pr-3 pl-8.5 text-[13px]'
+          'border-input bg-main text-foreground placeholder:text-muted-foreground shadow-soft h-full w-full rounded-md border pr-3 pl-8.25 text-[13px]'
         )}
       />
     </div>

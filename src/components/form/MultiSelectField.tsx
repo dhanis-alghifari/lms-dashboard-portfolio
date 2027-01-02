@@ -48,7 +48,7 @@ export function MultiSelectField({
             {selectedOptions.map((option) => (
               <span
                 key={option.value}
-                className="border-line flex h-6 items-center gap-1.5 rounded-md border px-2 text-xs font-medium"
+                className="border-line flex h-6 items-center gap-1.5 rounded-md border px-[7.2px] text-xs font-medium"
               >
                 {option.label}
                 <button
@@ -56,7 +56,7 @@ export function MultiSelectField({
                   aria-label={`Remove ${option.label}`}
                   disabled={disabled}
                   onClick={() => toggleOption(option.value)}
-                  className="text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="-mr-0.5 cursor-pointer opacity-60 hover:opacity-100"
                 >
                   <Icon.Close className="size-3.5" />
                 </button>
@@ -70,10 +70,13 @@ export function MultiSelectField({
                 disabled={disabled}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? getFieldMessageId(id) : undefined}
-                className="text-muted-foreground flex h-6 min-w-8 flex-1 cursor-pointer items-center justify-between gap-2 px-1.5 outline-none"
+                className={cn(
+                  'flex h-6 min-w-8 flex-1 cursor-pointer items-center justify-between gap-2 pr-0.5 pl-2.5 outline-none',
+                  selectedOptions.length === 0 && 'text-muted-foreground'
+                )}
               >
                 <span>{selectedOptions.length === 0 && placeholder}</span>
-                <Icon.ChevronDown className="text-foreground opacity-60" />
+                <Icon.ChevronDown className="opacity-60" />
               </button>
             </Popover.Trigger>
           </div>

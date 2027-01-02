@@ -17,7 +17,7 @@ export function ActivityPanel({ activities, onClose }: ActivityPanelProps) {
       <Dialog.Content className={PANEL_STYLES}>
         <Dialog.Header className="border-line border-b px-5 py-3.5">
           <Dialog.Title className="text-base leading-6 tracking-normal">Activity</Dialog.Title>
-          <Dialog.Close />
+          <Dialog.Close className="top-3" />
         </Dialog.Header>
         <ul className="flex flex-col gap-6 px-5 py-4">
           {activities.map((activity) => (

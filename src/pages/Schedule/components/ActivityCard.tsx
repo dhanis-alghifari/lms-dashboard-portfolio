@@ -48,11 +48,9 @@ export function ActivityCard({ activity }: { activity: Activity }) {
           <Icon.Calendar />
           {formatWibLongDate(at)}
         </p>
-        <p className="flex items-center gap-1.5">
+        <p title="Jakarta time (WIB)" className="flex items-center gap-1.5">
           <Icon.Clock />
-          {session
-            ? `${formatTime(at)} - ${formatTime(session.endAt)} WIB`
-            : `Due ${formatTime(at)} WIB`}
+          {session ? `${formatTime(at)} - ${formatTime(session.endAt)}` : `Due ${formatTime(at)}`}
         </p>
       </div>
       <div className="flex flex-col gap-2.5">

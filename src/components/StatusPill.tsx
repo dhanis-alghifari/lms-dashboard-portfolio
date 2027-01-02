@@ -3,7 +3,7 @@ import { cn } from '@/utils/cn';
 const STATUS_CONFIG = {
   ongoing: {
     pill: 'border-[#1c398e] bg-[#162456] text-primary',
-    dot: 'bg-primary',
+    dot: 'bg-primary/75',
     label: 'Ongoing',
   },
   published: {

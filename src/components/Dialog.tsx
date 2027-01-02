@@ -97,13 +97,17 @@ export function DialogDescription({ children, className }: DialogTitleProps) {
   );
 }
 
-export function DialogCloseButton() {
+export function DialogCloseButton({ className }: { className?: string }) {
   return (
     <RadixDialog.Close asChild>
       <button
         type="button"
         aria-label="Close"
-        className="hover:bg-line focus-visible:outline-primary absolute top-3.75 right-3.75 inline-flex size-7 cursor-pointer items-center justify-center rounded-md opacity-60 transition hover:opacity-100 focus-visible:outline-2"
+        className={cn(
+          'absolute top-3.5 right-3.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-md',
+          'hover:bg-line focus-visible:outline-primary opacity-60 transition hover:opacity-100 focus-visible:outline-2',
+          className
+        )}
       >
         <Icon.Close className="size-4" />
       </button>

@@ -40,7 +40,7 @@ export function Sidebar() {
                     <SidebarNavItem
                       label={item.label}
                       to={item.to}
-                      icon={<MenuIcon className="size-4 shrink-0" />}
+                      icon={<MenuIcon className="size-4 shrink-0 opacity-60" />}
                     />
                   </li>
                 );

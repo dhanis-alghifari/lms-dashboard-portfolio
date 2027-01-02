@@ -9,7 +9,7 @@ export function Badge({ children, className }: BadgeProps) {
   return (
     <span
       className={cn(
-        'bg-line text-foreground inline-flex h-7 items-center rounded-full px-2 text-xs font-medium whitespace-nowrap',
+        'bg-line text-foreground inline-flex h-7 items-center rounded-full border border-transparent px-2 text-xs font-medium whitespace-nowrap',
         className
       )}
     >
