@@ -34,15 +34,15 @@ This 33-second Figma walkthrough is the design the app follows. It is a prototyp
 
 ## What works
 
-| Area | Demo | Real API |
-| --- | --- | --- |
-| Find students, send and revoke invitations | Yes | Yes |
-| Student profile with attendance calendar, learning status | Yes | Read only, being verified |
-| Courses, sections and video lessons | Yes | Read only, being verified |
-| Live sessions and monthly schedule | Yes | Read only, being verified |
-| Assignments and mentors with a rich text editor | Yes | Read only, being verified |
-| Organizations | Yes | Read only, being verified |
-| Change password | Form only | Not connected |
+| Area                                                      | Demo      | Real API                  |
+| --------------------------------------------------------- | --------- | ------------------------- |
+| Find students, send and revoke invitations                | Yes       | Yes                       |
+| Student profile with attendance calendar, learning status | Yes       | Read only, being verified |
+| Courses, sections and video lessons                       | Yes       | Read only, being verified |
+| Live sessions and monthly schedule                        | Yes       | Read only, being verified |
+| Assignments and mentors with a rich text editor           | Yes       | Read only, being verified |
+| Organizations                                             | Yes       | Read only, being verified |
+| Change password                                           | Form only | Not connected             |
 
 In the demo, **Join Meeting** opens Zoom's own join page, because sample classes have no real meeting.
 
@@ -57,16 +57,16 @@ In the demo, **Join Meeting** opens Zoom's own join page, because sample classes
 
 ## Explore the code
 
-| Area | Entry point |
-| --- | --- |
-| Routes and dashboard shell | [App.tsx](src/App.tsx) and [layouts](src/layouts) |
-| Students and attendance | [StudentsPage](src/pages/Students/StudentsPage.tsx) and [attendance rules](src/pages/Students/utils/studentAttendance.ts) |
-| Courses, sections and lessons | [pages/Courses](src/pages/Courses) |
-| Live sessions and schedule | [pages/LiveSessions](src/pages/LiveSessions) and [pages/Schedule](src/pages/Schedule) |
-| Assignments and mentors | [pages/Assignments](src/pages/Assignments) and [pages/Mentors](src/pages/Mentors) |
-| Browser tests | [e2e](e2e) |
-| Sample data | [services/demo](src/services/demo) |
-| Shared UI | [components](src/components) |
+| Area                          | Entry point                                                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Routes and dashboard shell    | [App.tsx](src/App.tsx) and [layouts](src/layouts)                                                                         |
+| Students and attendance       | [StudentsPage](src/pages/Students/StudentsPage.tsx) and [attendance rules](src/pages/Students/utils/studentAttendance.ts) |
+| Courses, sections and lessons | [pages/Courses](src/pages/Courses)                                                                                        |
+| Live sessions and schedule    | [pages/LiveSessions](src/pages/LiveSessions) and [pages/Schedule](src/pages/Schedule)                                     |
+| Assignments and mentors       | [pages/Assignments](src/pages/Assignments) and [pages/Mentors](src/pages/Mentors)                                         |
+| Browser tests                 | [e2e](e2e)                                                                                                                |
+| Sample data                   | [services/demo](src/services/demo)                                                                                        |
+| Shared UI                     | [components](src/components)                                                                                              |
 
 `pnpm lint` and `pnpm build` check the source, and `pnpm preview` serves the production build.
 
