@@ -41,8 +41,6 @@ function updateStudentStatus(studentId: string, body: unknown) {
 
 const MINUTE_MS = 60 * 1000;
 
-// Each pattern lists the minutes a student was in the meeting. They repeat in a fixed order,
-// so the same student always has the same record.
 const ATTENDANCE_PATTERNS = [
   [[0, 120]],
   [

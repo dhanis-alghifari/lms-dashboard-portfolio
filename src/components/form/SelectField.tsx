@@ -8,7 +8,6 @@ import { FIELD_BOX_STYLES, FIELD_STATE_STYLES, getFieldMessageId } from './formF
 export interface FieldOption {
   value: string;
   label: string;
-  /** Replaces the plain label, for example with a status pill. */
   content?: React.ReactNode;
 }
 

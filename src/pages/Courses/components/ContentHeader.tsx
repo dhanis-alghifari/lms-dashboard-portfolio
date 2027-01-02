@@ -14,8 +14,6 @@ interface ContentHeaderProps {
   actions?: React.ReactNode;
 }
 
-// The course page and the section page share this header. A section has no description or
-// image of its own in the API, so both come from the course.
 export function ContentHeader({ title, course, totals, updatedAt, actions }: ContentHeaderProps) {
   const { data: organizations = [] } = useOrganizations();
   const cohorts = organizations.filter(({ id }) => course.organizationIds.includes(id));

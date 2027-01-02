@@ -45,7 +45,7 @@ export function StudentSessionCalendar({ student }: StudentSessionCalendarProps)
     );
   }
   if (isError) {
-    return <ErrorState title="Attendance could not be loaded." onRetry={() => void refetch()} />;
+    return <ErrorState title="Attendance could not be loaded." onRetry={() => refetch()} />;
   }
 
   return (

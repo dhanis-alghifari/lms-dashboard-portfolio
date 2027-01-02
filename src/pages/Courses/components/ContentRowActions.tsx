@@ -30,7 +30,6 @@ export function ContentRowActions({
       >
         Move up
       </RowMenu.Item>
-      {/* The last position comes from the total, not from the rows on the current page. */}
       <RowMenu.Item
         icon={<Icon.ArrowDown />}
         disabled={position >= total}

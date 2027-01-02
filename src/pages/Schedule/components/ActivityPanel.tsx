@@ -7,7 +7,6 @@ interface ActivityPanelProps {
   onClose: () => void;
 }
 
-// The shared dialog, docked to the right edge instead of centred.
 const PANEL_STYLES =
   'top-5 right-5 bottom-5 left-auto max-h-none max-w-130 translate-x-0 translate-y-0 border-y-0 border-r-0 p-0';
 

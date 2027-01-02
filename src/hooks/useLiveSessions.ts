@@ -12,7 +12,6 @@ import type {
   NewLiveSession,
 } from '@/types/liveSession.types';
 
-// The list and the calendar share one key, so a change to one session refreshes both.
 const LIVE_SESSION_KEY = ['live-sessions'] as const;
 
 export function useGetLiveSessions(filters: LiveSessionFilterParams, isEnabled: boolean) {

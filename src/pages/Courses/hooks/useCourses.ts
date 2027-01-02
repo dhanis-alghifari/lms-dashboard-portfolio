@@ -37,7 +37,6 @@ export function useGetCourseTotals(courseId: string) {
   return useQuery(courseTotalsOptions(courseId));
 }
 
-/** Module counts by course id. The course list has no count, so each row asks for its own. */
 export function useGetModuleCounts(courses: CourseListItem[]) {
   const results = useQueries({ queries: courses.map(({ id }) => courseTotalsOptions(id)) });
   return new Map(courses.map(({ id }, index) => [id, results[index]]));
@@ -67,7 +66,6 @@ export function useDeleteCourse() {
   return useMutation({
     mutationFn: deleteCourse,
     onSuccess: (_, courseId) => {
-      // An open course page is about to close, so its cache is dropped instead of asked for again.
       queryClient.removeQueries({ queryKey: COURSE_QUERY_KEYS.detail(courseId), type: 'inactive' });
       return queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.lists });
     },

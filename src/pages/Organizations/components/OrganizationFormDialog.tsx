@@ -54,7 +54,7 @@ export function OrganizationFormDialog({
           <Dialog.Title>{organization ? 'Edit Organization' : 'Add Organization'}</Dialog.Title>
           <Dialog.Close />
         </Dialog.Header>
-        <form noValidate onSubmit={(event) => void handleSubmit(handleSave)(event)}>
+        <form noValidate onSubmit={(event) => handleSubmit(handleSave)(event)}>
           <Dialog.Body>
             <TextField
               label="Organization Name"

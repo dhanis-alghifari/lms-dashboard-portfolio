@@ -16,7 +16,7 @@ export function CourseRowActions({ course, onEdit, onRemove }: CourseRowActionsP
     <RowMenu itemName={course.title}>
       <RowMenu.Item
         icon={<Icon.EyeOpen className="size-4" />}
-        onSelect={() => void navigate(`/courses/${course.id}`)}
+        onSelect={() => navigate(`/courses/${course.id}`)}
       >
         View Course
       </RowMenu.Item>

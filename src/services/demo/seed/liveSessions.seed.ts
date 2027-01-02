@@ -30,7 +30,6 @@ const TOPICS = [
 const DAYS_BETWEEN_SESSIONS = 4;
 const FIRST_SESSION_DAYS_AGO = 27;
 
-// Dates are counted from today, so the calendar has sessions whenever the demo is opened.
 function getDateKey(daysFromToday: number) {
   const date = new Date();
   date.setUTCDate(date.getUTCDate() + daysFromToday);

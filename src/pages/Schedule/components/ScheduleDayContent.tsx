@@ -9,7 +9,6 @@ interface ScheduleDayContentProps {
   onOpen: () => void;
 }
 
-// Four markers fit the narrowest cell. Beyond that, the last one turns into a counter.
 const MAX_MARKERS = 4;
 
 export function ScheduleDayContent({ dateKey, activities, onOpen }: ScheduleDayContentProps) {
@@ -23,7 +22,6 @@ export function ScheduleDayContent({ dateKey, activities, onOpen }: ScheduleDayC
       onClick={onOpen}
       title={titles.join('\n')}
       aria-label={`${formatDateKey(dateKey)}. ${titles.join(', ')}`}
-      // The invisible layer makes the whole cell clickable, including the date.
       className="mt-auto flex h-4 cursor-pointer items-center gap-1.5 text-xs outline-none after:absolute after:inset-0 hover:after:bg-white/3 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-white"
     >
       {visible.map(({ id, kind }) => (

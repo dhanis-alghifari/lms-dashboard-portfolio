@@ -13,7 +13,6 @@ interface StudentProfileDialogProps {
   onClose: () => void;
 }
 
-// The API sends neither a country nor a learning status, so both only appear with sample data.
 const NOT_AVAILABLE = '-';
 
 export function StudentProfileDialog({ student, onClose }: StudentProfileDialogProps) {
@@ -41,7 +40,6 @@ export function StudentProfileDialog({ student, onClose }: StudentProfileDialogP
             <Dialog.Title className="text-center leading-7 tracking-normal wrap-anywhere">
               {student.name}
             </Dialog.Title>
-            {/* Students can only join through an invitation sent to their email address. */}
             <span role="img" aria-label="Verified email" title="Verified email">
               <Icon.Verified className="text-live-session size-5" />
             </span>

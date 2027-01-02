@@ -3,12 +3,10 @@ import { cn } from '@/utils/cn';
 import { Icon } from './icons';
 
 interface RowMenuProps {
-  /** What the row is about. Screen readers hear it with the button. */
   itemName: string;
   children: React.ReactNode;
 }
 
-/** The three-dot button at the end of a table row, with the actions of that row. */
 export function RowMenu({ itemName, children }: RowMenuProps) {
   return (
     <DropdownMenu.Root>

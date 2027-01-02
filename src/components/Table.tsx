@@ -20,7 +20,6 @@ export interface TableProps {
 
 export function Table({ children, className }: TableProps) {
   return (
-    // The bottom line of the last row is transparent, and the card footer draws its own line over it.
     <div className="-mb-px w-full overflow-x-auto">
       <table
         className={cn('w-full table-fixed border-separate border-spacing-0 text-left', className)}

@@ -17,7 +17,6 @@ const apiAssignmentListResponseSchema = z.object({
   meta: z.object({ total: z.number().nonnegative() }),
 });
 
-/** Collects every published assignment of a cohort, because the API can't filter by due date. */
 export async function fetchPublishedAssignments(organizationId: string) {
   const assignments: Assignment[] = [];
   while (true) {

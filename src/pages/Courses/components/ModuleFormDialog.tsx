@@ -12,13 +12,11 @@ import type { CourseModule, SectionAddress } from '../types/courses.types';
 
 interface ModuleFormDialogProps {
   address: SectionAddress;
-  /** The module being edited, or null to create one. */
   module: CourseModule | null;
   onClose: () => void;
   onSaved: (message: string) => void;
 }
 
-// Rendered only while open, so every opening starts from fresh default values.
 export function ModuleFormDialog({ address, module, onClose, onSaved }: ModuleFormDialogProps) {
   const saveMutation = useSaveModule(address, module);
   const source = module?.source ?? 'youtube_url';
@@ -73,7 +71,6 @@ export function ModuleFormDialog({ address, module, onClose, onSaved }: ModuleFo
               disabled={isPending}
               {...register('description')}
             />
-            {/* A class recording keeps its own video, so only its text can be edited here. */}
             {source === 'youtube_url' && (
               <TextField
                 label="YouTube URL"

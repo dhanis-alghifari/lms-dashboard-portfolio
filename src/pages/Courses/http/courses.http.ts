@@ -22,7 +22,6 @@ import type {
 } from '../types/courses.types';
 
 export function getCoursePath(courseId: string) {
-  // The id comes from the address bar, so a malformed one is simply a course that doesn't exist.
   if (!apiIdSchema.safeParse(courseId).success) throw new ApiError(404);
   return `${API_ENDPOINTS.COURSES}/${courseId}`;
 }

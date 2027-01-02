@@ -12,20 +12,12 @@ import {
 } from './calendar.utils';
 
 export interface CalendarProps {
-  /**
-   * compact fits in a dialog, expanded fills a page and picker fits in a popover. As in the
-   * design, only the expanded one starts its week on Monday.
-   */
   variant: CalendarVariant;
   month: CalendarMonth;
   onMonthChange: (month: CalendarMonth) => void;
-  /** Today as YYYY-MM-DD, in the timezone the caller works with. */
   today?: string;
-  /** Turns every date into a button. */
   onSelectDate?: (dateKey: string) => void;
-  /** The chosen date as YYYY-MM-DD. */
   selectedDate?: string;
-  /** Adds content under a date. Empty positions of the compact variant don't call it. */
   renderDay?: (day: CalendarDay) => React.ReactNode;
   className?: string;
 }

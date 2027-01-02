@@ -17,8 +17,6 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
   );
 }
 
-// Dialogs are opened from state, so Radix has no trigger to return focus to. A menu item is gone
-// by the time its dialog closes, so focus goes back to the button that labels the menu.
 function findDialogOpener() {
   const active = document.activeElement;
   const menuButtonId = active?.closest('[role="menu"]')?.getAttribute('aria-labelledby');

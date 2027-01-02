@@ -8,7 +8,6 @@ interface WatchLinkProps {
 const WATCH_STYLES =
   'border-line bg-main shadow-soft inline-flex h-8.5 items-center rounded-md border px-3 text-[13px] font-medium';
 
-// Lessons open on YouTube. Only recognised YouTube links are turned into an anchor.
 export function WatchLink({ module }: WatchLinkProps) {
   const watchUrl = module.videoUrl ? toYouTubeWatchUrl(module.videoUrl) : null;
 

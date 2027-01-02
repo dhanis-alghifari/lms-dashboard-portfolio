@@ -10,7 +10,6 @@ const apiCourseSchema = z.object({
   description: z.string(),
   thumbnailUrl: z.string(),
   mentorId: apiIdSchema.nullish(),
-  // Omitted while the course is unpublished.
   publishedAt: z.string().nullish(),
   updatedAt: z.string(),
 });
@@ -47,7 +46,6 @@ export const apiCourseResponseSchema = z.object({
   data: apiCourseSchema.extend({ organizationIds: z.array(apiIdSchema).nullish() }),
 });
 
-// Course totals and section totals share these two fields.
 export const apiTotalsResponseSchema = z.object({
   data: z.object({
     totalModules: z.number().nonnegative(),
@@ -67,7 +65,6 @@ export const apiModuleListResponseSchema = z.object({
   meta: listMetaSchema,
 });
 
-// This list has no meta.total in the API.
 export const apiMentorListResponseSchema = z.object({
   data: z.array(
     z.object({ id: apiIdSchema, firstName: z.string(), lastName: z.string().nullish() })

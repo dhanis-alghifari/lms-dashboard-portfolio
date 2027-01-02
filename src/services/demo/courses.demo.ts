@@ -33,7 +33,6 @@ export function summarize(modules: DemoModule[]) {
   };
 }
 
-// The API sends sections through their own endpoint and omits publishedAt while unpublished.
 function toCourseResponse(course: DemoCourse) {
   const { id, mentorId, title, description, thumbnailUrl, createdAt, updatedAt } = course;
   const response = { id, mentorId, title, description, thumbnailUrl, createdAt, updatedAt };
@@ -69,7 +68,6 @@ function createCourse(body: unknown) {
   });
 }
 
-// Like the API, every field is optional and only the ones sent are changed.
 const courseChanges = courseBody.extend({ published: z.boolean() }).partial();
 
 function updateCourse(courseId: string, body: unknown) {

@@ -17,7 +17,6 @@ export function FilterDropdown({ value, onValueChange, children }: FilterDropdow
 }
 
 export interface FilterDropdownTriggerProps {
-  /** Names the filter for screen readers, which otherwise only hear the chosen value. */
   label?: string;
   placeholder?: string;
   className?: string;

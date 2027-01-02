@@ -94,7 +94,7 @@ export function OrganizationsPage() {
           {hasError ? (
             <ErrorState
               title="Organizations could not be loaded."
-              onRetry={() => void organizationsQuery.refetch()}
+              onRetry={() => organizationsQuery.refetch()}
             />
           ) : (
             <OrganizationsTable

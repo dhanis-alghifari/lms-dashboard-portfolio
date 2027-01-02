@@ -6,7 +6,6 @@ interface CourseThumbnailProps {
   className?: string;
 }
 
-// The course title is always shown next to the image, so the image itself is decorative.
 export function CourseThumbnail({ src, className }: CourseThumbnailProps) {
   if (src) {
     return (

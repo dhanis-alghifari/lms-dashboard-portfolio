@@ -26,7 +26,6 @@ const DAYS_BETWEEN_DUE_DATES = 9;
 const FIRST_DUE_DAYS_AGO = 19;
 const DAYS_TO_WORK = 7;
 
-// Due dates are counted from today, like the live sessions of the demo.
 export const assignmentsSeed: DemoAssignment[] = organizationsSeed.flatMap(
   (organization, cohortIndex) =>
     TASKS.map(([title, shortDescription], index) => {

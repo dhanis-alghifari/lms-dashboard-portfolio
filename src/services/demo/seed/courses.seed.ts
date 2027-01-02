@@ -14,7 +14,6 @@ export interface DemoSection {
   modules: DemoModule[];
 }
 
-// A position is never stored. It comes from the array order, so it cannot repeat or skip.
 export interface DemoCourse {
   id: string;
   mentorId: string;
@@ -41,7 +40,6 @@ const ENGLISH_CLASS_THUMBNAIL = createThumbnail('EN', '#065f46', '#0f172a');
 const CODING_THUMBNAIL = createThumbnail('&lt;/&gt;', '#5b21b6', '#0f172a');
 const FUNDAMENTALS_THUMBNAIL = createThumbnail('01', '#9a3412', '#0f172a');
 
-// Public lessons by VOA Learning English, BBC Learning English and Learn Easy English.
 function lesson(title: string, description: string, videoId: string, duration: number): DemoModule {
   return {
     title,
@@ -152,7 +150,6 @@ function recordingsCourse(
   };
 }
 
-// Newest first, the same order the API uses.
 export const coursesSeed: DemoCourse[] = [
   {
     id: '7',

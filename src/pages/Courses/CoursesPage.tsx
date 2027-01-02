@@ -47,7 +47,6 @@ export function CoursesPage() {
       showToast('Course updated', title);
       return;
     }
-    // A new course can fall outside the active search, so the search is cleared to reveal it.
     setSearch('');
     showToast('Course created', `${title} is saved as unpublished.`);
   };
@@ -85,7 +84,7 @@ export function CoursesPage() {
           {hasError ? (
             <ErrorState
               title="Courses could not be loaded."
-              onRetry={() => void coursesQuery.refetch()}
+              onRetry={() => coursesQuery.refetch()}
             />
           ) : (
             <CoursesTable

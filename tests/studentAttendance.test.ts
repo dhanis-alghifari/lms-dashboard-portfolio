@@ -10,7 +10,6 @@ const MINUTE = 60_000;
 const START = Date.parse('2026-08-03T12:00:00Z');
 const at = (minute: number) => new Date(START + minute * MINUTE).toISOString();
 
-// A session of 1000 minutes, so 0.1% is exactly one minute.
 function session(segments: [number, number][], isRequired = true) {
   return {
     id: '1',

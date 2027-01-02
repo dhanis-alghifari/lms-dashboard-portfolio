@@ -5,7 +5,6 @@ import { parsePage, parsePageSize } from '@/utils/parsePagination';
 
 type FilterName = 'search' | 'cohort' | 'page' | 'pageSize';
 
-// Search, cohort and pagination live in the URL so a list can be shared and restored with Back.
 export function useListFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
   const pageSize = parsePageSize(searchParams.get('pageSize'));

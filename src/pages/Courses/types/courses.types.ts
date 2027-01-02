@@ -1,7 +1,6 @@
 import type { QueryParams } from '@/utils/queryParams';
 import type { OrganizationItem } from '@/types/organization.types';
 
-/** The values the course form can change. */
 export interface EditableCourse {
   id: string;
   title: string;
@@ -48,8 +47,8 @@ export interface MentorOption {
   name: string;
 }
 
-export interface ListPage<T> {
-  items: T[];
+export interface ListPage<Item> {
+  items: Item[];
   total: number;
 }
 
@@ -64,7 +63,6 @@ export interface PageParams extends QueryParams {
   limit: number;
 }
 
-// Sections and modules have no id in the API. Their 1-based position is the address.
 export interface SectionAddress {
   courseId: string;
   sectionPosition: number;

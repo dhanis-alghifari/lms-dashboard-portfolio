@@ -72,8 +72,8 @@ export function SectionDetailPage() {
       <ErrorState
         title="The section could not be loaded."
         onRetry={() => {
-          void courseQuery.refetch();
-          void sectionQuery.refetch();
+          courseQuery.refetch();
+          sectionQuery.refetch();
         }}
       />
     );
@@ -101,8 +101,7 @@ export function SectionDetailPage() {
   const handleDeleteSection = () => {
     if (deleteSectionMutation.isPending) return;
     deleteSectionMutation.mutate(section, {
-      // The next section takes over this address, so Back must not return here.
-      onSuccess: () => void navigate(coursePath, { replace: true }),
+      onSuccess: () => navigate(coursePath, { replace: true }),
     });
   };
 
@@ -139,10 +138,7 @@ export function SectionDetailPage() {
           onCreate={() => setModuleForm({ module: null })}
         />
         {modulesQuery.isError ? (
-          <ErrorState
-            title="Modules could not be loaded."
-            onRetry={() => void modulesQuery.refetch()}
-          />
+          <ErrorState title="Modules could not be loaded." onRetry={() => modulesQuery.refetch()} />
         ) : (
           <ModulesTable
             modules={modulesQuery.data?.items ?? []}

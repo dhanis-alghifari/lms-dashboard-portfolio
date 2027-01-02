@@ -16,7 +16,6 @@ import { INITIAL_LIVE_SESSION_FORM } from '../constants/liveSessions.constants';
 import { liveSessionFormSchema, type LiveSessionFormData } from '../schema/liveSession.schema';
 
 interface LiveSessionFormDialogProps {
-  /** The session being edited, or null to create one. */
   session: LiveSession | null;
   cohorts: OrganizationItem[];
   onClose: () => void;
@@ -33,7 +32,6 @@ function toFormValues({ startAt, endAt, ...session }: LiveSession): LiveSessionF
   };
 }
 
-// Rendered only while open, so every opening starts from fresh default values.
 export function LiveSessionFormDialog({
   session,
   cohorts,

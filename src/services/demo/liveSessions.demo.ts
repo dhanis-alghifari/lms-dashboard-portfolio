@@ -7,7 +7,6 @@ import { liveSessionsSeed } from './seed/liveSessions.seed';
 
 const sessions = [...liveSessionsSeed];
 
-// The demo creates no Zoom meeting. Join Meeting opens the public page where Zoom asks for an id.
 const DEMO_JOIN_URL = 'https://zoom.us/join';
 
 const requiredText = (label: string) => z.string().trim().min(1, `${label} is required`);
@@ -31,7 +30,6 @@ export function getFinishedSessions(organizationId: string) {
   );
 }
 
-// Like the API, the list is empty without a cohort and starts with the newest session.
 function listSessions(query: URLSearchParams) {
   const organizationId = query.get('organizationId');
   const from = query.get('startAtFrom') ?? '';

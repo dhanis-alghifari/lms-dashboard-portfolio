@@ -50,10 +50,7 @@ export function CourseDetailPage() {
   }
   if (courseQuery.isError) {
     return (
-      <ErrorState
-        title="The course could not be loaded."
-        onRetry={() => void courseQuery.refetch()}
-      />
+      <ErrorState title="The course could not be loaded." onRetry={() => courseQuery.refetch()} />
     );
   }
   if (!course) return <Skeleton className="h-75 w-full" />;
@@ -106,7 +103,7 @@ export function CourseDetailPage() {
           {sectionsQuery.isError ? (
             <ErrorState
               title="Sections could not be loaded."
-              onRetry={() => void sectionsQuery.refetch()}
+              onRetry={() => sectionsQuery.refetch()}
             />
           ) : (
             <SectionsTable
@@ -151,7 +148,7 @@ export function CourseDetailPage() {
         <DeleteCourseDialog
           course={course}
           onClose={() => setIsDeleteOpen(false)}
-          onDeleted={() => void navigate('/courses', { replace: true })}
+          onDeleted={() => navigate('/courses', { replace: true })}
         />
       )}
 

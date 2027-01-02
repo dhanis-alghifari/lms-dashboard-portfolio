@@ -11,10 +11,8 @@ import { FIELD_BOX_STYLES, FIELD_STATE_STYLES, getFieldMessageId } from './formF
 
 interface DateTimeFieldProps {
   label: string;
-  /** Jakarta date and time as YYYY-MM-DDTHH:mm, or an empty string. */
   value: string;
   onChange: (value: string) => void;
-  /** The time a date starts with, as HH:mm. */
   defaultTime: string;
   error?: string;
   disabled?: boolean;
@@ -39,7 +37,6 @@ export function DateTimeField({
         <Popover.Trigger
           id={id}
           disabled={disabled}
-          // The visible label alone would hide the chosen date from screen readers.
           aria-label={value ? `${label}: ${formatWibInput(value)}` : label}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? getFieldMessageId(id) : undefined}
@@ -76,7 +73,6 @@ export function DateTimeField({
                 aria-label={`${label}, hour and minute`}
                 value={time}
                 disabled={!date}
-                // Clearing the time keeps the last one, because a session always needs a time.
                 onChange={(event) =>
                   event.target.value && onChange(`${date}T${event.target.value}`)
                 }

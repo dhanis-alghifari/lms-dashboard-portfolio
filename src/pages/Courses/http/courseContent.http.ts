@@ -58,8 +58,6 @@ export function moveSection(address: SectionAddress, position: number) {
   return api.post(`${getSectionPath(address)}/move`, buildApiBody({ position }));
 }
 
-// Positions shift when another admin edits the course. Checking the name first avoids
-// deleting whichever item now sits at the old position.
 export async function deleteSection(address: SectionAddress, expectedName: string) {
   const section = await fetchSection(address);
   if (section.name !== expectedName) throw new ApiError(409);
@@ -103,7 +101,6 @@ export function updateModule(
   const body = buildApiBody({
     title,
     description,
-    // The API reads the video again only when the link really changes.
     ...(hasNewVideo ? { source: 'youtube_url', assetUrl: nextUrl } : {}),
   });
   return api.patch(getModulePath(address), body);

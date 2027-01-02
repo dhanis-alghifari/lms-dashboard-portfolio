@@ -22,7 +22,6 @@ const STATUS_OPTIONS = LEARNING_STATUSES.map((status) => ({
   content: <StatusPill variant={status} />,
 }));
 
-// Rendered only while open, so every opening starts from the student's current status.
 export function UpdateStatusDialog({ student, onClose, onUpdateSuccess }: UpdateStatusDialogProps) {
   const updateMutation = useUpdateStudentStatus(student.id);
   const { control, handleSubmit } = useForm<UpdateStatusFormData>({

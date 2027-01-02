@@ -5,7 +5,6 @@ import { formatWibLongDate, formatWibTime } from '@/utils/wibDate';
 import { ACTIVITY_KINDS } from '../constants/activity.constants';
 import type { Activity } from '../types/activity.types';
 
-// The panel writes times as "7:00 pm", while the tables use "07:00 PM".
 const formatTime = (isoDate: string) => formatWibTime(isoDate).replace(/^0/, '').toLowerCase();
 
 function JoinMeeting({ joinUrl }: { joinUrl: string | null }) {

@@ -24,18 +24,18 @@ const moveBody = z.object({ position: z.number().int().positive() });
 
 const now = () => new Date().toISOString();
 
-function getAt<T>(items: T[], position: string): T {
+function getAt<Item>(items: Item[], position: string): Item {
   const item = items[Number(position) - 1];
   if (!item) throw new ApiError(404);
   return item;
 }
 
-function removeAt<T>(items: T[], position: string) {
+function removeAt<Item>(items: Item[], position: string) {
   getAt(items, position);
   items.splice(Number(position) - 1, 1);
 }
 
-function move<T>(items: T[], from: string, body: unknown) {
+function move<Item>(items: Item[], from: string, body: unknown) {
   const { position: to } = parseBody(moveBody, body);
   if (to > items.length) throw new ApiError(400, { position: ['position is out of range'] });
   const item = getAt(items, from);
@@ -81,7 +81,6 @@ function listModules(request: DemoRequest) {
 
 function createModule(request: DemoRequest) {
   const { title, description, source, assetUrl } = parseBody(moduleBody, request.body);
-  // The real API reads the duration from YouTube. The demo stays offline, so it is unknown here.
   const video = { source, assetUrl, duration: null, isPreparing: false };
   locate(request).section.modules.push({ title, description, ...video, updatedAt: now() });
 }

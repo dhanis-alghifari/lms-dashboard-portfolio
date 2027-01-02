@@ -41,7 +41,6 @@ export async function fetchEnrolledStudents(filters: StudentFilterParams) {
       avatarUrl: null,
       organizationId: student.organizationId ?? null,
       organizationName: student.organization?.name ?? EMPTY_TABLE_VALUE,
-      // A student account is created when the invitation is accepted.
       enrolledAt: student.createdAt ?? null,
       country: student.country ?? null,
       learningStatus: student.learningStatus ?? null,
@@ -82,7 +81,6 @@ export async function fetchPendingInvitations(filters: StudentFilterParams) {
   };
 }
 
-/** Loads every finished session the student was expected at in one cohort. */
 export async function fetchStudentSessions(studentId: string, organizationId: string) {
   const sessions: StudentSession[] = [];
   const path = `${API_ENDPOINTS.STUDENTS}/${apiIdSchema.parse(studentId)}/attendances`;
@@ -97,8 +95,6 @@ export async function fetchStudentSessions(studentId: string, organizationId: st
   }
 }
 
-// The API has no endpoint for this yet, so only the sample data answers. The client for the real
-// API refuses it, and the dialog shows that message.
 export function updateStudentStatus(studentId: string, learningStatus: StatusPillVariantType) {
   return api.patch(
     `${API_ENDPOINTS.STUDENTS}/${apiIdSchema.parse(studentId)}`,

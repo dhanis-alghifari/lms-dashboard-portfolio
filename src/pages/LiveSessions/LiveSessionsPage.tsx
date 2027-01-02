@@ -58,14 +58,13 @@ export function LiveSessionsPage() {
   const hasError = cohortsQuery.isError || (!isSearchPending && sessionsQuery.isError);
 
   const handleRetry = () => {
-    if (cohortsQuery.isError) void cohortsQuery.refetch();
-    else void sessionsQuery.refetch();
+    if (cohortsQuery.isError) cohortsQuery.refetch();
+    else sessionsQuery.refetch();
   };
 
   const handleSaved = ({ title, organizationId, startAt }: NewLiveSession) => {
     const month = toWibDateKey(startAt).slice(0, 7);
     setSchedulePath(`/schedule?${createQueryParams({ month, cohort: organizationId })}`);
-    // The saved session can belong to another cohort, so the list moves there to reveal it.
     if (!form?.session || organizationId !== cohortId) {
       filters.updateFilters({ cohort: organizationId, search: '' });
     }

@@ -52,7 +52,6 @@ export function useGetSectionTotals(address: SectionAddress) {
   return useQuery(sectionTotalsOptions(address));
 }
 
-/** Module counts by section position. */
 export function useGetSectionModuleCounts(courseId: string, sections: CourseSection[]) {
   const results = useQueries({
     queries: sections.map(({ position }) =>
@@ -100,8 +99,6 @@ export function useDeleteSection(courseId: string) {
   });
 }
 
-/** For the section's own page, which closes right after. Dropping the cache instead of
- * refreshing it avoids asking for a section that no longer exists. */
 export function useDeleteOpenSection(courseId: string) {
   const queryClient = useQueryClient();
 

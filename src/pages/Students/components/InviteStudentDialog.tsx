@@ -96,12 +96,11 @@ export function InviteStudentDialog({
                 <span className="text-error text-xs">
                   Organization options could not be loaded.
                 </span>
-                <Button variant="secondary" onClick={() => void refetchOrganizations()}>
+                <Button variant="secondary" onClick={() => refetchOrganizations()}>
                   <Button.Label>Try Again</Button.Label>
                 </Button>
               </div>
             )}
-            {/* The API sends a fixed email and takes no message, so the field is off there. */}
             <TextAreaField
               label="Invitation Message"
               placeholder={

@@ -15,7 +15,6 @@ export interface DemoRoute {
   handle: (request: DemoRequest) => unknown;
 }
 
-// Turns "/v1/courses/:id" into a pattern that captures one path segment per parameter.
 export function route(
   method: DemoMethod,
   path: string,
@@ -24,7 +23,7 @@ export function route(
   return { method, pattern: new RegExp(`^${path.replace(/:\w+/g, '([^/]+)')}$`), handle };
 }
 
-export function parseBody<T>(schema: z.ZodType<T>, body: unknown): T {
+export function parseBody<Body>(schema: z.ZodType<Body>, body: unknown): Body {
   const result = schema.safeParse(body);
   if (result.success) return result.data;
   const errors: FieldErrors = {};
@@ -35,7 +34,7 @@ export function parseBody<T>(schema: z.ZodType<T>, body: unknown): T {
   throw new ApiError(400, errors);
 }
 
-export function paginate<T>(rows: T[], query: URLSearchParams) {
+export function paginate<Row>(rows: Row[], query: URLSearchParams) {
   const offset = Number(query.get('offset') ?? 0);
   const limit = Number(query.get('limit') ?? 10);
   return { data: rows.slice(offset, offset + limit), meta: { total: rows.length } };

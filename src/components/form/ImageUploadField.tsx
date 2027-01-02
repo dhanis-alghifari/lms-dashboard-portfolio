@@ -41,7 +41,6 @@ export function ImageUploadField({
 
   const openFilePicker = () => inputRef.current?.click();
 
-  // Dropped files skip the accept attribute, so every file goes through the same check.
   async function selectFile(file?: File) {
     if (!file || disabled) return;
     if (!ACCEPTED_TYPES.includes(file.type) || file.size > MAX_SIZE_BYTES) {
@@ -67,7 +66,7 @@ export function ImageUploadField({
         onDrop={(event) => {
           event.preventDefault();
           setIsDragging(false);
-          void selectFile(event.dataTransfer.files[0]);
+          selectFile(event.dataTransfer.files[0]);
         }}
         className={cn(
           'border-muted-foreground/25 flex max-w-lg items-center gap-3 rounded-lg border border-dashed p-4',
@@ -77,7 +76,6 @@ export function ImageUploadField({
         {value ? (
           <div className="border-line group relative aspect-video w-72 min-w-0 overflow-hidden rounded-lg border">
             <img src={value} alt="Selected thumbnail" className="size-full object-cover" />
-            {/* Hover, keyboard focus or a touch screen shows the actions, as the design only has the image. */}
             <div className="absolute inset-0 flex items-center justify-center gap-3 bg-black/60 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
               <button
                 type="button"
@@ -126,8 +124,7 @@ export function ImageUploadField({
           aria-describedby={error ? getFieldMessageId(id) : undefined}
           className="sr-only"
           onChange={(event) => {
-            void selectFile(event.target.files?.[0]);
-            // Clearing the input lets the same file be chosen again after Remove.
+            selectFile(event.target.files?.[0]);
             event.target.value = '';
           }}
         />

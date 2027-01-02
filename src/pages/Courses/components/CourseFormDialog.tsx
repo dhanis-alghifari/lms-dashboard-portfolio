@@ -15,7 +15,6 @@ import { courseFormSchema, type CourseFormData } from '../schema/course.schema';
 import type { EditableCourse } from '../types/courses.types';
 
 interface CourseFormDialogProps {
-  /** The course being edited, or null to create one. */
   course: EditableCourse | null;
   onClose: () => void;
   onSaved: (title: string) => void;
@@ -26,7 +25,6 @@ function toFormValues(course: EditableCourse): CourseFormData {
   return { title, description, thumbnailUrl: thumbnailUrl ?? '', mentorId, organizationIds };
 }
 
-// Rendered only while open, so every opening starts from fresh default values.
 export function CourseFormDialog({ course, onClose, onSaved }: CourseFormDialogProps) {
   const mentorsQuery = useGetMentors();
   const organizationsQuery = useOrganizations();
@@ -86,7 +84,6 @@ export function CourseFormDialog({ course, onClose, onSaved }: CourseFormDialogP
                   label="Thumbnail"
                   value={field.value}
                   onChange={field.onChange}
-                  // The API can replace a saved thumbnail but has no way to clear it.
                   canRemove={!course?.thumbnailUrl}
                   disabled={isPending}
                 />

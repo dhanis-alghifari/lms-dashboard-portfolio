@@ -36,7 +36,6 @@ export function MultiSelectField({
   return (
     <FormField id={id} label={label} error={error}>
       <Popover.Root>
-        {/* Remove buttons sit beside the trigger because a button cannot contain another button. */}
         <Popover.Anchor asChild>
           <div
             className={cn(

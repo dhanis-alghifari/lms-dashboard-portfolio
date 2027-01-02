@@ -14,7 +14,6 @@ async function loadClient(): Promise<ApiClient> {
   return (await import('./demo/demoClient')).demoClient;
 }
 
-// Features call this single entry point and never know which source answers.
 export const api: ApiClient = {
   get: async (path) => (await loadClient()).get(path),
   post: async (path, body) => (await loadClient()).post(path, body),

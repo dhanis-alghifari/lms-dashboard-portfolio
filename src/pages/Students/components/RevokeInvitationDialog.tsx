@@ -8,7 +8,6 @@ interface RevokeInvitationDialogProps {
   onRevokeSuccess?: (email: string) => void;
 }
 
-// Rendered by the page, not the row: the row unmounts once its invitation is revoked.
 export function RevokeInvitationDialog({
   invitation,
   onClose,

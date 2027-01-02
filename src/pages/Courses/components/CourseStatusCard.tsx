@@ -39,7 +39,6 @@ export function CourseStatusCard({ course, onChanged }: CourseStatusCardProps) {
           <StatusPill variant={course.isPublished ? 'published' : 'unpublished'} />
         </div>
         <div className="flex items-center justify-between">
-          {/* The design links to the page students see, but the API has no address for it yet. */}
           <span
             title="The address of the student page isn't available yet"
             className="flex items-center gap-1.5"

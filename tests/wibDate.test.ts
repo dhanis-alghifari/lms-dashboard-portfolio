@@ -1,4 +1,3 @@
-// Runs as if the computer were in New York, to prove the device timezone has no effect.
 process.env.TZ = 'America/New_York';
 
 import assert from 'node:assert/strict';

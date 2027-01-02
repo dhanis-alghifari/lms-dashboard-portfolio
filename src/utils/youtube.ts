@@ -1,7 +1,6 @@
 const VIDEO_ID = /^[\w-]{11}$/;
 const YOUTUBE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com'];
 
-/** Returns the video id of a YouTube link, or null for playlists, other sites and plain text. */
 export function getYouTubeId(value: string): string | null {
   const text = value.trim();
   if (!URL.canParse(text)) return null;
@@ -19,7 +18,6 @@ export function getYouTubeId(value: string): string | null {
   return id && VIDEO_ID.test(id) ? id : null;
 }
 
-/** Turns every accepted link shape into one watch URL, or null when the link is not valid. */
 export function toYouTubeWatchUrl(value: string): string | null {
   const id = getYouTubeId(value);
   return id && `https://www.youtube.com/watch?v=${id}`;

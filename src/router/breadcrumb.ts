@@ -53,7 +53,6 @@ function getStudentStatusLabel(searchParams: URLSearchParams): string {
   return 'Enrolled';
 }
 
-// "/courses/4/sections/1" becomes Courses > 4 > Sections > 1.
 function getCourseItems(currentPath: string): BreadcrumbItem[] {
   const match = /^\/courses\/([^/]+)(?:\/sections\/([^/]+))?$/.exec(currentPath);
   if (!match) return [];

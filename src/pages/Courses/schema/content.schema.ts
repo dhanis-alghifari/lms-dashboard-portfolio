@@ -5,7 +5,6 @@ export const sectionFormSchema = z.object({
   name: z.string().trim().min(1, 'Section name is required'),
 });
 
-// Field names match the API payload, so its validation errors land on the right inputs.
 export const moduleFormSchema = z
   .object({
     source: z.enum(['youtube_url', 'live_session']),

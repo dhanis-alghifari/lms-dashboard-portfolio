@@ -11,13 +11,11 @@ import type { CourseSection } from '../types/courses.types';
 
 interface SectionFormDialogProps {
   courseId: string;
-  /** The section being edited, or null to create one. */
   section: CourseSection | null;
   onClose: () => void;
   onSaved: (message: string) => void;
 }
 
-// Rendered only while open, so every opening starts from fresh default values.
 export function SectionFormDialog({ courseId, section, onClose, onSaved }: SectionFormDialogProps) {
   const saveMutation = useSaveSection(courseId, section);
   const { register, handleSubmit, setError, formState } = useForm<SectionFormData>({

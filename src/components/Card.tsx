@@ -22,7 +22,6 @@ export function CardHeader({ children, className }: CardProps) {
   return <div className={cn('border-line border-b', className)}>{children}</div>;
 }
 
-/** Title of a card that holds a list, with the number of items. */
 export function CardTitle({ children, count }: { children: React.ReactNode; count: number }) {
   return (
     <h2 className="text-foreground text-sm">

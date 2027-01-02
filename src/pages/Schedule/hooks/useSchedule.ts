@@ -35,7 +35,6 @@ function toActivities(sessions: LiveSession[], assignments: Assignment[]): Activ
 
 function groupByDate(activities: Activity[]) {
   const activitiesByDate = new Map<string, Activity[]>();
-  // The API starts with the newest item, while a day reads from morning to evening.
   const inOrder = [...activities].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   for (const activity of inOrder) {
     const dateKey = toWibDateKey(activity.at);
@@ -44,7 +43,6 @@ function groupByDate(activities: Activity[]) {
   return activitiesByDate;
 }
 
-// The month and cohort live in the URL, so a link can open the calendar at the right place.
 export function useSchedule() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [today] = useState(getWibToday);
@@ -52,7 +50,6 @@ export function useSchedule() {
   const month = parseMonthKey(monthKey) ?? parseMonthKey(today.slice(0, 7))!;
   const cohortsQuery = useActiveCohort(searchParams.get('cohort') ?? '');
 
-  // The grid also shows days of the previous and next month, so those are loaded too.
   const days = getCalendarWeeks(month, MONDAY).flat();
   const { from, to } = getWibRange(days[0].dateKey, days[days.length - 1].dateKey);
   const sessionsQuery = useGetLiveSessionsBetween(cohortsQuery.cohortId, from, to);
@@ -88,7 +85,7 @@ export function useSchedule() {
     isLoading: queries.some((query) => query.isLoading),
     isError: queries.some((query) => query.isError),
     retry: () => {
-      for (const query of queries) if (query.isError) void query.refetch();
+      for (const query of queries) if (query.isError) query.refetch();
     },
   };
 }

@@ -11,7 +11,6 @@ export interface ToastProps {
   description?: string;
   variant?: ToastVariant;
   duration?: number;
-  /** An optional link to where the change can be seen. */
   action?: { label: string; to: string };
 }
 

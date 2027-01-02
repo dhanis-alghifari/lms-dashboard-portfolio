@@ -29,17 +29,21 @@ async function send(method: DemoMethod, path: string, body?: string): Promise<un
         query: new URLSearchParams(search),
         body: body ? JSON.parse(body) : undefined,
       });
-      // A copy keeps the screens from changing the sample data by reference.
       return structuredClone(response);
     }
   }
   throw new ApiError(404);
 }
 
-// Responses keep the API shape, so the same Zod schemas and query hooks run in the demo.
 export const demoClient: ApiClient = {
   get: (path) => send('GET', path),
-  post: async (path, body) => void (await send('POST', path, body)),
-  patch: async (path, body) => void (await send('PATCH', path, body)),
-  delete: async (path) => void (await send('DELETE', path)),
+  post: async (path, body) => {
+    await send('POST', path, body);
+  },
+  patch: async (path, body) => {
+    await send('PATCH', path, body);
+  },
+  delete: async (path) => {
+    await send('DELETE', path);
+  },
 };

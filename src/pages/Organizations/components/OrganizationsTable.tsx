@@ -31,7 +31,6 @@ export function OrganizationsTable({
       const message = isSearching ? 'No organizations match your search' : 'No organizations yet';
       return <Table.Empty colSpan={ORGANIZATION_COLUMNS.length} message={message} />;
     }
-    // Keep the first click ascending while the initial view shows names descending.
     const rows = sort
       ? sortedRows
       : organizations.toSorted((a, b) =>

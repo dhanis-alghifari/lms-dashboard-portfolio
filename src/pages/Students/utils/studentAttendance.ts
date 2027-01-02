@@ -1,10 +1,7 @@
 import type { AttendanceMarks, StudentSession } from '../types/attendance.types.ts';
 
-// KodingUp counts a student as present after 70% of the time the meeting actually ran.
-// Whole percentages avoid rounding errors right at the limit.
 const REQUIRED_PERCENT = 70;
 
-/** Adds up the time in the meeting. Overlapping stretches, such as two devices, count once. */
 export function getAttendedMs({ startAt, endAt, segments }: StudentSession): number {
   const windowEnd = Date.parse(endAt);
   let countedUntil = Date.parse(startAt);
@@ -29,7 +26,6 @@ export function isPresent(session: StudentSession): boolean {
   return durationMs > 0 && getAttendedMs(session) * 100 >= durationMs * REQUIRED_PERCENT;
 }
 
-/** Optional sessions are neither attended nor missed, so they leave no mark. */
 export function getMarksByDate(
   sessions: StudentSession[],
   toDateKey: (iso: string) => string

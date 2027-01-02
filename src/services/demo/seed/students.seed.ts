@@ -55,7 +55,6 @@ export function buildInvitation(
   };
 }
 
-// One invitation per hour keeps all of them inside the 24-hour window.
 export const invitationsSeed = Array.from({ length: 12 }, (_, index) =>
   buildInvitation(
     String(index + 1),

@@ -4,8 +4,6 @@ import type { CourseFilterParams, PageParams, SectionAddress } from '../types/co
 
 const courseDetailKey = (courseId: string) => ['courses', 'detail', courseId] as const;
 
-// Everything inside a course sits under its detail key, so one invalidation refreshes
-// positions, counts and durations together after content is added, moved or removed.
 export const COURSE_QUERY_KEYS = {
   lists: ['courses', 'list'] as const,
   list: (filters: CourseFilterParams) => ['courses', 'list', filters] as const,

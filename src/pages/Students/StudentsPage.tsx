@@ -103,11 +103,11 @@ export function StudentsPage() {
   const activeColumns = isEnrolledTab ? ENROLLED_STUDENT_COLUMNS : PENDING_STUDENT_COLUMNS;
 
   const handleRetryStudents = useCallback(() => {
-    void refetchStudents();
+    refetchStudents();
   }, [refetchStudents]);
 
   const handleRetryOrganizations = useCallback(() => {
-    void refetchOrganizations();
+    refetchOrganizations();
   }, [refetchOrganizations]);
 
   return (
