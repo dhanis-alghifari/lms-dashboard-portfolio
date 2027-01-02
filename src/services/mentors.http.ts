@@ -1,0 +1,49 @@
+import * as z from 'zod';
+import type { Mentor } from '@/types/mentor.types';
+import { createQueryParams } from '@/utils/queryParams';
+import { api } from './api';
+import { API_ENDPOINTS } from './apiEndpoints';
+import { apiIdSchema } from './apiId';
+import { isApiMode } from './dataSource';
+
+const MENTOR_LIMIT = 100;
+
+const imageUrlSchema = z
+  .union([
+    z.url({ protocol: /^https$/ }),
+    z.string().refine((url) => !isApiMode && url.startsWith('data:image/svg+xml,')),
+  ])
+  .nullable()
+  .catch(null);
+
+const mentorSchema = z
+  .object({
+    id: apiIdSchema,
+    firstName: z.string().trim(),
+    lastName: z.string().trim().nullish(),
+    title: z.string(),
+    companyLogoUrl: imageUrlSchema,
+    shortDescription: z.string(),
+    longDescription: z.string(),
+    avatarUrl: imageUrlSchema,
+    expertises: z.array(z.string()).nullish(),
+  })
+  .transform((mentor) => ({
+    ...mentor,
+    lastName: mentor.lastName ?? '',
+    fullName: [mentor.firstName, mentor.lastName].filter(Boolean).join(' '),
+    expertises: mentor.expertises ?? [],
+  }));
+
+const mentorListSchema = z.object({ data: z.array(mentorSchema) });
+
+export async function fetchMentors() {
+  const mentors: Mentor[] = [];
+  while (true) {
+    const params = createQueryParams({ offset: mentors.length, limit: MENTOR_LIMIT });
+    const response = await api.get(`${API_ENDPOINTS.MENTORS}?${params}`);
+    const { data } = mentorListSchema.parse(response);
+    mentors.push(...data);
+    if (data.length < MENTOR_LIMIT) return mentors;
+  }
+}
