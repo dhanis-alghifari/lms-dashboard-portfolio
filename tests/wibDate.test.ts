@@ -62,3 +62,28 @@ test('durations count calendar days in Jakarta', () => {
     '0 days duration'
   );
 });
+
+test('negative: unreadable dates throw instead of showing a wrong day', () => {
+  assert.throws(() => wibInputToIso('2026-13-01T10:00'), RangeError);
+  assert.throws(() => wibInputToIso(''), RangeError);
+  assert.throws(() => toWibDateKey('tomorrow'), RangeError);
+});
+
+test('edge: ordinals 11 to 13 and the end of a month', () => {
+  const ordinals = ['01', '02', '11', '12', '13', '21', '23', '31'].map((day) =>
+    formatWibInput(`2026-08-${day}T12:00`, false)
+  );
+  assert.deepEqual(
+    ordinals,
+    ['1st', '2nd', '11th', '12th', '13th', '21st', '23rd', '31st'].map(
+      (day) => `August ${day}, 2026`
+    )
+  );
+});
+
+test('edge: February 29 counts in a leap year', () => {
+  assert.equal(
+    formatDaysBetween('2028-02-28T05:00:00Z', '2028-03-01T05:00:00Z'),
+    '2 days duration'
+  );
+});

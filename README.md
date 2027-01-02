@@ -72,7 +72,7 @@ In the demo, **Join Meeting** opens Zoom's own join page, because sample classes
 
 ## Tests
 
-`pnpm test` checks the rules behind dates, attendance, text formatting and YouTube links.
+`pnpm test` checks the rules behind dates, attendance, forms, pagination, IDs, links and the demo data. Test names say whether they cover a normal case (positive), wrong input (negative) or a limit (edge). One test builds the demo with test values in the environment and fails if an API address or Firebase setting ends up in the files.
 
 The Playwright tests open the built demo in Chromium and use every feature like a visitor: signing in, filling in forms, publishing, deleting, and opening pages that don't exist. A test also fails when the browser logs an error or the demo calls the API.
 
