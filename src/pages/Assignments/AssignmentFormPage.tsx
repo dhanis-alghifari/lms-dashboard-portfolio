@@ -1,21 +1,43 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { Button } from '@/components/Button';
+import { ContentNotFound } from '@/components/ContentNotFound';
 import { DateTimeField } from '@/components/form/DateTimeField';
 import { SelectField } from '@/components/form/SelectField';
 import { TextAreaField } from '@/components/form/TextAreaField';
 import { TextField } from '@/components/form/TextField';
 import { PageHeader } from '@/components/PageHeader';
 import { PublishCard } from '@/components/PublishCard';
+import { assignmentsSeed, type DemoAssignment } from '@/services/demo/seed/assignments.seed';
+import { isoToWibInput } from '@/utils/wibDate';
 import { cn } from '@/utils/cn';
 import { createQueryParams } from '@/utils/queryParams';
 import { assignmentFormSchema, type AssignmentFormData } from './schema/assignment.schema';
 
 export function AssignmentFormPage() {
+  const { assignmentId } = useParams();
+  const assignment = assignmentsSeed.find((item) => item.id === assignmentId);
+  if (assignmentId && !assignment) {
+    return (
+      <ContentNotFound
+        title="Assignment not found"
+        backTo="/assignments"
+        backLabel="Back to assignments"
+      />
+    );
+  }
+  return <AssignmentForm key={assignmentId} assignment={assignment} />;
+}
+
+interface AssignmentFormProps {
+  assignment?: DemoAssignment;
+}
+
+function AssignmentForm({ assignment }: AssignmentFormProps) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const cohort = params.get('cohort') ?? '';
+  const cohort = assignment?.organizationId ?? params.get('cohort') ?? '';
   const options = ['1', '2', '3'].map((value) => ({ value, label: `Cohort ${value}` }));
   const {
     register,
@@ -25,12 +47,12 @@ export function AssignmentFormPage() {
   } = useForm<AssignmentFormData>({
     resolver: zodResolver(assignmentFormSchema),
     defaultValues: {
-      title: '',
-      shortDescription: '',
+      title: assignment?.title ?? '',
+      shortDescription: assignment?.shortDescription ?? '',
       organizationId: cohort,
-      availableAt: '',
-      dueAt: '',
-      longDescription: '',
+      availableAt: assignment ? isoToWibInput(assignment.availableAt) : '',
+      dueAt: assignment ? isoToWibInput(assignment.dueAt) : '',
+      longDescription: assignment?.longDescription ?? '',
     },
   });
 
@@ -40,9 +62,13 @@ export function AssignmentFormPage() {
     <div className="flex w-full min-w-0 flex-col gap-7.5 [font-optical-sizing:none]">
       <PageHeader>
         <div className="flex flex-col gap-2">
-          <PageHeader.Title className="tracking-[0.06px]">Create assignment</PageHeader.Title>
+          <PageHeader.Title className="tracking-[0.06px]">
+            {assignment ? 'Edit assignment' : 'Create assignment'}
+          </PageHeader.Title>
           <PageHeader.Description className="tracking-[-0.04px]">
-            Track your coursework progress and submissions.
+            {assignment
+              ? 'Update assignment details and content.'
+              : 'Track your coursework progress and submissions.'}
           </PageHeader.Description>
         </div>
       </PageHeader>
@@ -119,14 +145,14 @@ export function AssignmentFormPage() {
             )}
           />
         </div>
-        <PublishCard title="Assignment Status" isPublished={false}>
+        <PublishCard title="Assignment Status" isPublished={Boolean(assignment?.publishedAt)}>
           <PublishCard.Info itemName="Assignment" />
           <PublishCard.Actions>
-            <Button variant="secondary" className="w-17.25" onClick={handleBack}>
+            <Button variant="secondary" onClick={handleBack}>
               <Button.Label>Cancel</Button.Label>
             </Button>
-            <Button type="submit" className="w-22.5 tracking-[0.1px]">
-              <Button.Label>Save Draft</Button.Label>
+            <Button type="submit" className="tracking-[0.1px]">
+              <Button.Label>{assignment ? 'Update' : 'Save Draft'}</Button.Label>
             </Button>
           </PublishCard.Actions>
         </PublishCard>

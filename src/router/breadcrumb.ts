@@ -80,6 +80,15 @@ export function getBreadcrumbItems(
       return [{ label: 'Mentors', to: '/mentors' }, { label: 'Create' }];
     }
 
+    const editId = /^\/assignments\/([^/]+)\/edit$/.exec(currentPath)?.[1];
+    if (editId) {
+      return [
+        { label: 'Assignments', to: '/assignments' },
+        { label: editId, to: `/assignments/${editId}` },
+        { label: 'Edit' },
+      ];
+    }
+
     const assignmentId = /^\/assignments\/([^/]+)$/.exec(currentPath)?.[1];
     if (assignmentId) {
       return [

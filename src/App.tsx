@@ -149,6 +149,10 @@ const router = createBrowserRouter([
         lazy: assignmentDetailPage,
       },
       {
+        path: 'assignments/:assignmentId/edit',
+        lazy: assignmentFormPage,
+      },
+      {
         path: 'mentors',
         lazy: mentorsPage,
       },
