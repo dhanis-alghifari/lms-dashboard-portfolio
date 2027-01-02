@@ -43,3 +43,7 @@ export function createOrganization(name: string): Promise<void> {
 export function updateOrganization(id: string, name: string): Promise<void> {
   return api.patch(`${API_ENDPOINTS.ORGANIZATIONS}/${id}`, JSON.stringify({ name }));
 }
+
+export function deleteOrganization(id: string): Promise<void> {
+  return api.delete(`${API_ENDPOINTS.ORGANIZATIONS}/${id}`);
+}

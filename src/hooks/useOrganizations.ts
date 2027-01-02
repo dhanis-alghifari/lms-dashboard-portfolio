@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createOrganization,
+  deleteOrganization,
   fetchOrganizationPage,
   fetchOrganizations,
   updateOrganization,
@@ -21,18 +22,30 @@ export function useGetOrganizations(filters: OrganizationFilterParams, isEnabled
   });
 }
 
-export function useSaveOrganization(organization: Organization | null) {
+function useRefreshOrganizations() {
   const queryClient = useQueryClient();
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ORGANIZATION_KEY }),
+      queryClient.invalidateQueries({ queryKey: ['courses', 'list'] }),
+    ]);
+}
+
+export function useSaveOrganization(organization: Organization | null) {
+  const refreshOrganizations = useRefreshOrganizations();
   return useMutation({
     mutationFn: (name: string) => {
       if (organization) return updateOrganization(organization.id, name);
       return createOrganization(name);
     },
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ORGANIZATION_KEY }),
-        organization && queryClient.invalidateQueries({ queryKey: ['courses', 'list'] }),
-      ]);
-    },
+    onSuccess: refreshOrganizations,
+  });
+}
+
+export function useDeleteOrganization() {
+  const refreshOrganizations = useRefreshOrganizations();
+  return useMutation({
+    mutationFn: deleteOrganization,
+    onSuccess: refreshOrganizations,
   });
 }

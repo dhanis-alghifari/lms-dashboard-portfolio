@@ -10,7 +10,7 @@ import { SearchInput } from '@/components/SearchInput';
 import { Toast } from '@/components/Toast';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useListFilters } from '@/hooks/useListFilters';
-import { useGetOrganizations } from '@/hooks/useOrganizations';
+import { useDeleteOrganization, useGetOrganizations } from '@/hooks/useOrganizations';
 import { usePageGuard } from '@/hooks/usePageGuard';
 import { useToast } from '@/hooks/useToast';
 import type { Organization } from '@/types/organization.types';
@@ -20,6 +20,7 @@ import { OrganizationsTable } from './components/OrganizationsTable';
 export function OrganizationsPage() {
   const [form, setForm] = useState<{ organization: Organization | null } | null>(null);
   const [organizationToDelete, setOrganizationToDelete] = useState<Organization | null>(null);
+  const deleteMutation = useDeleteOrganization();
   const { toast, showToast, hideToast } = useToast();
   const filters = useListFilters();
   const { search, page, pageSize, setPage } = filters;
@@ -41,6 +42,21 @@ export function OrganizationsPage() {
   });
   const isLoading = isSearchPending || organizationsQuery.isLoading || isPageOutOfRange;
   const hasError = !isSearchPending && organizationsQuery.isError;
+
+  const handleOpenDelete = (organization: Organization) => {
+    deleteMutation.reset();
+    setOrganizationToDelete(organization);
+  };
+
+  const handleDelete = () => {
+    if (!organizationToDelete || deleteMutation.isPending) return;
+    deleteMutation.mutate(organizationToDelete.id, {
+      onSuccess: () => {
+        setOrganizationToDelete(null);
+        showToast('Organization deleted', organizationToDelete.name);
+      },
+    });
+  };
 
   const handleSaved = (name: string) => {
     setForm(null);
@@ -86,7 +102,7 @@ export function OrganizationsPage() {
               isLoading={isLoading}
               isSearching={debouncedQuery !== ''}
               onEdit={(organization) => setForm({ organization })}
-              onDelete={setOrganizationToDelete}
+              onDelete={handleOpenDelete}
             />
           )}
         </Card.Body>
@@ -114,11 +130,11 @@ export function OrganizationsPage() {
       <ConfirmDialog
         isOpen={organizationToDelete !== null}
         title="Delete Organization"
-        description={`Delete "${organizationToDelete?.name}"? This can't be undone.`}
+        description={`Delete "${organizationToDelete?.name}"? This can't be undone. The effect on linked students and courses is unknown.`}
         confirmLabel="Delete"
-        isPending={false}
-        error={null}
-        onConfirm={() => setOrganizationToDelete(null)}
+        isPending={deleteMutation.isPending}
+        error={deleteMutation.error}
+        onConfirm={handleDelete}
         onClose={() => setOrganizationToDelete(null)}
       />
 

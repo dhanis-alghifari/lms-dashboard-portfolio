@@ -35,4 +35,9 @@ export const organizationRoutes: DemoRoute[] = [
     organization.name = name;
     organization.updatedAt = new Date().toISOString();
   }),
+  route('DELETE', `${API_ENDPOINTS.ORGANIZATIONS}/:id`, ({ params: [id] }) => {
+    const index = organizations.findIndex((organization) => organization.id === id);
+    if (index === -1) throw new ApiError(404);
+    organizations.splice(index, 1);
+  }),
 ];
