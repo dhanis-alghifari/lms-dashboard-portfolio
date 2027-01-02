@@ -162,7 +162,7 @@ const router = createBrowserRouter([
       },
       {
         path: 'mentors/:mentorId/edit',
-        element: <DashboardPlaceholder title="Edit Mentor" />,
+        lazy: mentorFormPage,
       },
       {
         path: 'organizations',
