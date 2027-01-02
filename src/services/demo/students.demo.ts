@@ -3,11 +3,11 @@ import { API_ENDPOINTS } from '../apiEndpoints';
 import { ApiError } from '../apiError';
 import { createDemoId } from './demoId';
 import { matchesText, paginate, parseBody, route } from './demoRouter';
-import { organizationsSeed } from './seed/organizations.seed';
 import { getFinishedSessions } from './liveSessions.demo';
+import { findOrganization } from './organizations.demo';
 import { buildInvitation, invitationsSeed, studentsSeed } from './seed/students.seed';
 
-const { ORGANIZATIONS, STUDENTS, STUDENT_INVITATIONS } = API_ENDPOINTS;
+const { STUDENTS, STUDENT_INVITATIONS } = API_ENDPOINTS;
 
 let students = [...studentsSeed];
 let invitations = [...invitationsSeed];
@@ -88,7 +88,7 @@ function listInvitations(query: URLSearchParams) {
 
 function createInvitation(body: unknown) {
   const { email, organizationId } = parseBody(invitationBody, body);
-  const organization = organizationsSeed.find((item) => item.id === String(organizationId));
+  const organization = findOrganization(String(organizationId));
   if (!organization) throw new ApiError(400, { organizationId: ['Select a valid cohort'] });
   const normalizedEmail = email.toLowerCase();
   const isTaken =
@@ -107,7 +107,6 @@ function revokeInvitation(id: string) {
 }
 
 export const studentRoutes = [
-  route('GET', ORGANIZATIONS, ({ query }) => paginate(organizationsSeed, query)),
   route('GET', STUDENTS, ({ query }) => listStudents(query)),
   route('PATCH', `${STUDENTS}/:id`, ({ params, body }) => updateStudentStatus(params[0], body)),
   route('GET', `${STUDENTS}/:id/attendances`, ({ params, query }) =>

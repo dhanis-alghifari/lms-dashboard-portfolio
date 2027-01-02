@@ -3,9 +3,9 @@ import { API_ENDPOINTS } from '../apiEndpoints';
 import { ApiError } from '../apiError';
 import { createDemoId } from './demoId';
 import { matchesText, paginate, parseBody, route } from './demoRouter';
+import { findOrganization } from './organizations.demo';
 import { coursesSeed, type DemoCourse, type DemoModule } from './seed/courses.seed';
 import { mentorsSeed } from './seed/mentors.seed';
-import { organizationsSeed } from './seed/organizations.seed';
 
 const { COURSES, MENTORS } = API_ENDPOINTS;
 const courses = [...coursesSeed];
@@ -47,7 +47,7 @@ function listCourses(query: URLSearchParams) {
     data: data.map((course) => ({
       ...toCourseResponse(course),
       organizationCourses: course.organizationIds.map((id) => ({
-        organization: organizationsSeed.find((organization) => organization.id === id),
+        organization: findOrganization(id),
       })),
     })),
     meta,
