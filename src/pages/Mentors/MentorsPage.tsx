@@ -71,7 +71,7 @@ export function MentorsPage() {
           </Button>
         </PageHeader.Action>
       </PageHeader>
-      <div className="grid gap-6 xl:grid-cols-2 [&_ul]:-mb-0.5">{renderMentors()}</div>
+      <div className="grid gap-6 xl:grid-cols-2">{renderMentors()}</div>
       <Toast
         isOpen={Boolean(message)}
         title={message ?? ''}

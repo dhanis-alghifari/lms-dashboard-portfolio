@@ -3,6 +3,8 @@ import { Dialog } from '@/components/Dialog';
 import { RichText } from '@/components/RichText';
 import type { Mentor } from '@/types/mentor.types';
 import { ExpertiseList } from './ExpertiseList';
+import { MentorAvatar } from './MentorAvatar';
+import { MentorBanner } from './MentorBanner';
 import { MentorIdentity } from './MentorIdentity';
 
 interface MentorDialogProps {
@@ -15,8 +17,10 @@ export function MentorDialog({ mentor, onClose, onEdit }: MentorDialogProps) {
   return (
     <Dialog open onOpenChange={onClose}>
       <Dialog.Content maxWidth="max-w-250" className="flex flex-col p-0">
+        <MentorBanner className="shrink-0" />
         <Dialog.Close />
-        <div className="shrink-0">
+        <div className="relative -mt-15 shrink-0 space-y-5 px-6">
+          <MentorAvatar mentor={mentor} />
           <MentorIdentity
             mentor={mentor}
             renderName={(name) => (
