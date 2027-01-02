@@ -81,4 +81,8 @@ export const assignmentRoutes = [
   route('PATCH', `${API_ENDPOINTS.ASSIGNMENTS}/:id`, ({ params, body }) =>
     updateAssignment(params[0], body)
   ),
+  route('DELETE', `${API_ENDPOINTS.ASSIGNMENTS}/:id`, ({ params }) => {
+    const assignment = findAssignment(params[0]);
+    assignments.splice(assignments.indexOf(assignment), 1);
+  }),
 ];

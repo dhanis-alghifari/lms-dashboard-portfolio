@@ -11,7 +11,7 @@ import { Pagination } from '@/components/pagination';
 import { SearchInput } from '@/components/SearchInput';
 import { Toast } from '@/components/Toast';
 import { useActiveCohort } from '@/hooks/useActiveCohort';
-import { useGetAssignments } from '@/hooks/useAssignments';
+import { useDeleteAssignment, useGetAssignments } from '@/hooks/useAssignments';
 import { useDebounce } from '@/hooks/useDebounce';
 import { usePageGuard } from '@/hooks/usePageGuard';
 import { useListFilters } from '@/hooks/useListFilters';
@@ -64,12 +64,23 @@ export function AssignmentsPage() {
   };
 
   const [assignmentToDelete, setAssignmentToDelete] = useState<AssignmentListItem | null>(null);
+  const deleteMutation = useDeleteAssignment();
 
   const handleCreate = () => {
     navigate(`/assignments/create?${createQueryParams({ cohort: cohortId })}`);
   };
 
+  const handleOpenDelete = (assignment: AssignmentListItem) => {
+    deleteMutation.reset();
+    setAssignmentToDelete(assignment);
+  };
+
   const handleClose = () => setAssignmentToDelete(null);
+
+  const handleDelete = () => {
+    if (!assignmentToDelete || deleteMutation.isPending) return;
+    deleteMutation.mutate(assignmentToDelete.id, { onSuccess: handleClose });
+  };
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-7.5">
@@ -111,7 +122,7 @@ export function AssignmentsPage() {
               cohorts={cohorts}
               isLoading={isLoading}
               isSearching={debouncedQuery !== ''}
-              onDelete={setAssignmentToDelete}
+              onDelete={handleOpenDelete}
             />
           )}
         </Card.Body>
@@ -134,9 +145,9 @@ export function AssignmentsPage() {
         title="Delete Assignment"
         description={`Delete "${assignmentToDelete?.title}"? This can't be undone.`}
         confirmLabel="Delete"
-        isPending={false}
-        error={null}
-        onConfirm={handleClose}
+        isPending={deleteMutation.isPending}
+        error={deleteMutation.error}
+        onConfirm={handleDelete}
         onClose={handleClose}
       />
     </div>

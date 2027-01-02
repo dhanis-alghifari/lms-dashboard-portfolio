@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createAssignment,
+  deleteAssignment,
   fetchAssignment,
   fetchAssignments,
   setAssignmentPublished,
@@ -10,6 +11,14 @@ import {
 import type { AssignmentFilterParams } from '@/types/assignment.types';
 
 const ASSIGNMENT_KEY = ['assignments'];
+
+export function useDeleteAssignment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteAssignment,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ASSIGNMENT_KEY }),
+  });
+}
 
 export function useGetAssignments(filters: AssignmentFilterParams, isEnabled: boolean) {
   return useQuery({

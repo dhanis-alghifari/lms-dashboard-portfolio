@@ -93,3 +93,7 @@ export function updateAssignment(
     organizationId === undefined ? buildApiBody(fields) : buildApiBody(fields, { organizationId });
   return api.patch(getAssignmentPath(id), body);
 }
+
+export function deleteAssignment(id: string) {
+  return api.delete(getAssignmentPath(id));
+}
