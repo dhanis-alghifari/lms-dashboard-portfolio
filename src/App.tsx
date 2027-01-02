@@ -3,7 +3,6 @@ import { watchSession } from '@/services/session';
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router';
 import { useAuthStatus } from '@/store/useLoginStore';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
-import { DashboardPlaceholder } from './layouts/DashboardPlaceholder';
 
 const loginPage = async () => {
   const { Login } = await import('@/pages/Login');
@@ -40,6 +39,12 @@ const liveSessionsPage = async () => {
   const { LiveSessionsPage } = await import('@/pages/LiveSessions');
 
   return { Component: LiveSessionsPage };
+};
+
+const settingsPage = async () => {
+  const { SettingsPage } = await import('@/pages/Settings');
+
+  return { Component: SettingsPage };
 };
 
 const assignmentsPage = async () => {
@@ -170,7 +175,7 @@ const router = createBrowserRouter([
       },
       {
         path: 'settings',
-        element: <DashboardPlaceholder title="Settings" />,
+        lazy: settingsPage,
       },
       {
         path: '*',
