@@ -49,3 +49,12 @@ test('unsafe links and images remain plain text', () => {
     assert.deepEqual(parseRichText(text), [{ type: 'paragraph', spans: [{ text }] }]);
   }
 });
+
+test('images accept uploaded pictures and reject other data links', () => {
+  const upload = 'data:image/png;base64,iVBORw0KGgo=';
+  assert.deepEqual(parseRichText(`![Chart](${upload})`), [
+    { type: 'image', alt: 'Chart', src: upload },
+  ]);
+  const script = '![Chart](data:text/html;base64,PGI+)';
+  assert.deepEqual(parseRichText(script), [{ type: 'paragraph', spans: [{ text: script }] }]);
+});

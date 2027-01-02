@@ -6,6 +6,7 @@ import { ContentNotFound } from '@/components/ContentNotFound';
 import { ErrorState } from '@/components/ErrorState';
 import { FormError } from '@/components/FormError';
 import { PageHeader } from '@/components/PageHeader';
+import { RichTextEditor } from '@/components/richTextEditor';
 import { PublishCard } from '@/components/PublishCard';
 import { Skeleton } from '@/components/Skeleton';
 import { DateTimeField } from '@/components/form/DateTimeField';
@@ -16,7 +17,6 @@ import { useGetAssignment, useSaveAssignment } from '@/hooks/useAssignments';
 import { useOrganizations } from '@/hooks/useOrganizations';
 import { isNotFound } from '@/services/apiError';
 import type { AssignmentDetail } from '@/types/assignment.types';
-import { cn } from '@/utils/cn';
 import { createQueryParams } from '@/utils/queryParams';
 import { isoToWibInput, wibInputToIso } from '@/utils/wibDate';
 import { assignmentFormSchema, type AssignmentFormData } from './schema/assignment.schema';
@@ -180,14 +180,25 @@ function AssignmentForm({ assignment }: AssignmentFormProps) {
               )}
             />
           </div>
-          <TextAreaField
-            label="Long Description"
-            placeholder="Please enter..."
-            {...register('longDescription')}
-            error={errors.longDescription?.message}
-            className={cn(
-              'field-sizing-content h-auto min-h-40.5 rounded-sm bg-[#1b1c1d] px-31 py-17',
-              'inset-ring-main text-base text-[#f8f9ff] inset-ring-4 placeholder:text-[#404040]'
+          <Controller
+            control={control}
+            name="longDescription"
+            render={({ field }) => (
+              <div ref={(element) => field.ref(element?.querySelector('[contenteditable]'))}>
+                <RichTextEditor
+                  label="Long Description"
+                  defaultValue={field.value}
+                  onChange={field.onChange}
+                  error={errors.longDescription?.message}
+                  className="rounded-sm p-1"
+                >
+                  <RichTextEditor.Content
+                    label="Long Description"
+                    placeholder="Please enter..."
+                    className="min-h-38 bg-[#1b1c1d] px-30 py-16 text-[#f8f9ff]"
+                  />
+                </RichTextEditor>
+              </div>
             )}
           />
         </div>

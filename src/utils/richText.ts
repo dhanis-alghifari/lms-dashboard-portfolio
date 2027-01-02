@@ -4,6 +4,10 @@ function isSecureUrl(url: string) {
   return url.startsWith('https://') && URL.canParse(url);
 }
 
+function isSafeImage(source: string) {
+  return isSecureUrl(source) || /^data:image\/(png|jpeg|webp);base64,/.test(source);
+}
+
 function parseSpans(line: string) {
   const spans: RichTextSpan[] = [];
   const pattern = /\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\((https:\/\/[^\s)]*)\)/g;
@@ -67,7 +71,7 @@ export function parseRichText(source: string): RichTextBlock[] {
     }
 
     const image = line.match(/^!\[([^\]]*)\]\((\S+)\)$/);
-    if (image && isSecureUrl(image[2])) {
+    if (image && isSafeImage(image[2])) {
       blocks.push({ type: 'image', alt: image[1], src: image[2] });
       continue;
     }
