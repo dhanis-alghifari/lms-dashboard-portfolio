@@ -2,8 +2,12 @@ import { useState } from 'react';
 import { PageHeader } from '@/components/PageHeader';
 import { AvatarUploadField } from './components/AvatarUploadField';
 
+import { LogoUploadField } from './components/LogoUploadField';
+
 export function MentorFormPage() {
   const [avatar, setAvatar] = useState('');
+
+  const [logo, setLogo] = useState('');
 
   return (
     <>
@@ -14,6 +18,9 @@ export function MentorFormPage() {
         </div>
       </PageHeader>
       <AvatarUploadField value={avatar} onChange={setAvatar} />
+      <div className="max-w-89.25">
+        <LogoUploadField label="Company Thumbnail" value={logo} onChange={setLogo} />
+      </div>
     </>
   );
 }

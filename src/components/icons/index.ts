@@ -33,6 +33,7 @@ import { IconSidebarToggle } from './IconSidebarToggle';
 import { IconStudents } from './IconStudents';
 import { IconTrash } from './IconTrash';
 import { IconUpdateStatus } from './IconUpdateStatus';
+import { IconUpload } from './IconUpload';
 import { IconUser } from './IconUser';
 import { IconVerified } from './IconVerified';
 
@@ -72,6 +73,7 @@ export const Icon = {
   Students: IconStudents,
   Trash: IconTrash,
   UpdateStatus: IconUpdateStatus,
+  Upload: IconUpload,
   User: IconUser,
   Verified: IconVerified,
 };
