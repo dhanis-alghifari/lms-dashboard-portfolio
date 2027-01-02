@@ -42,6 +42,12 @@ const liveSessionsPage = async () => {
   return { Component: LiveSessionsPage };
 };
 
+const organizationsPage = async () => {
+  const { OrganizationsPage } = await import('@/pages/Organizations');
+
+  return { Component: OrganizationsPage };
+};
+
 const schedulePage = async () => {
   const { SchedulePage } = await import('@/pages/Schedule');
 
@@ -110,7 +116,7 @@ const router = createBrowserRouter([
       },
       {
         path: 'organizations',
-        element: <DashboardPlaceholder title="Organizations" />,
+        lazy: organizationsPage,
       },
       {
         path: 'settings',
